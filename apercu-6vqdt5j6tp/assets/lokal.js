@@ -287,19 +287,83 @@ function correspond(q, texte) {
   return qs.length > 0 && qs.every((x) => ws.some((w) => motTrouve(x, w)));
 }
 
-// Une ligne de lieux-be.json : [nom, commune, latitude, longitude, importance].
+// Une ligne de lieux-be.json (même liste que l'appli) :
+// [nom, ancienne commune ou section, latitude, longitude, importance, code postal, commune d'aujourd'hui].
 export const lireLieux = (lignes) =>
-  lignes.map(([nom, commune, lat, lng, importance]) => ({
+  lignes.map(([nom, commune, lat, lng, importance, cp, officielle]) => ({
     nom,
     commune: commune || nom,
     lat,
     lng,
     importance,
     estCommune: normaliser(nom) === normaliser(commune || nom),
+    cp: cp ?? "",
+    communeOfficielle: officielle || commune || nom,
   }));
 export const libelleLieu = (l) => (l.estCommune ? l.nom : `${l.nom} (${l.commune})`);
+// Ajouter : le code postal se met tout seul avec le village choisi (Arnaud, 30 nov. 2026, comme l'appli).
+// Pas pour une grande ville (importance 0) : elle a plusieurs codes, celui du centre serait souvent faux.
+export const codePostalDuLieu = (l) => (l && l.importance > 0 ? l.cp : "");
+
+// Un code postal (4 chiffres, Arnaud 30 nov. 2026) : les lieux de ce code, la commune d'abord (comme l'appli).
+export const estCodePostal = (q) => /^\d{4}$/.test(String(q ?? "").trim());
+
+// Tout un code postal (Arnaud, 30 nov. 2026 : « il dézoome sur toute la commune et la liste correspond
+// à toute la commune ») : la ou les communes des lieux de ce code (6927 -> Tellin ; 5377 -> Somme-Leuze).
+// Mêmes règles que l'appli (src/lib/recherche.ts).
+export function communesDuCode(cp, lieux) {
+  return [...new Set(lieux.filter((x) => x.cp === String(cp).trim()).map((x) => x.communeOfficielle))].sort((a, b) => a.localeCompare(b, "fr"));
+}
+
+// Le cadre qui contient tous les lieux de ces communes, [[ouest, sud], [est, nord]].
+export function cadreCommunes(communes, lieux) {
+  const l = lieux.filter((x) => communes.includes(x.communeOfficielle));
+  if (!l.length) return null;
+  const marge = 0.01; // environ 1 km autour des villages du bord
+  return [
+    [Math.min(...l.map((x) => x.lng)) - marge, Math.min(...l.map((x) => x.lat)) - marge],
+    [Math.max(...l.map((x) => x.lng)) + marge, Math.max(...l.map((x) => x.lat)) + marge],
+  ];
+}
+
+// « Tellin » ou « Rochefort et Wellin ».
+export const nomsCommunes = (communes) =>
+  communes.length <= 1 ? communes[0] ?? "" : `${communes.slice(0, -1).join(", ")} et ${communes[communes.length - 1]}`;
+
+export function indexerParNom(lieux) {
+  const m = new Map();
+  for (const l of lieux) {
+    const k = normaliser(l.nom);
+    m.set(k, [...(m.get(k) ?? []), l]);
+  }
+  return m;
+}
+
+// La commune d'un événement : celle du lieu de son village (« Bure (Tellin) » ou « Bure »), en prenant le lieu
+// de ce nom le plus proche de l'événement (plusieurs villages portent le même nom, 15 km au plus).
+export function communeEvenement(e, parNom) {
+  const m = String(e.village ?? "").match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  const nom = normaliser(m ? m[1] : e.village ?? "");
+  const tous = parNom.get(nom) ?? [];
+  const avecCommune = m ? tous.filter((l) => normaliser(l.commune) === normaliser(m[2])) : [];
+  const memes = avecCommune.length ? avecCommune : tous;
+  if (!memes.length) return "";
+  let meilleur = memes[0];
+  for (const l of memes) if (distanceKm(e, l) < distanceKm(e, meilleur)) meilleur = l;
+  return distanceKm(e, meilleur) <= 15 ? meilleur.communeOfficielle : "";
+}
+
+// La liste d'un code postal : les événements de ces communes, plus ceux dont l'adresse a exactement ce code.
+export const evenementsDuCode = (evs, cp, communes, parNom) =>
+  evs.filter((e) => (e.codePostal && e.codePostal.trim() === cp) || communes.includes(communeEvenement(e, parNom)));
 
 export function chercherLieux(q, lieux, max = 8) {
+  if (estCodePostal(q)) {
+    return lieux
+      .filter((l) => l.cp === q.trim())
+      .sort((a, b) => Number(b.estCommune) - Number(a.estCommune) || a.importance - b.importance || a.nom.localeCompare(b.nom, "fr"))
+      .slice(0, max);
+  }
   const nq = normaliser(q);
   if (nq.length < 2) return [];
   const scored = [];
