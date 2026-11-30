@@ -101,8 +101,9 @@ test("horaires sur plusieurs jours : jamais « Chaque jour de 20:00 à 17:00 » 
 
 // ---- Code postal (Arnaud, 30 nov. 2026, comme l'appli 27.4) ----
 import { readFileSync } from "node:fs";
-import { estCodePostal, communesDuCode, cadreDesLieux, evenementsDesVillages, codePostalDuLieu } from "../assets/lokal.js";
+import { estCodePostal, communesDuCode, cadreCommunes, nomsCommunes, indexerParNom, communeEvenement, evenementsDuCode, codePostalDuLieu } from "../assets/lokal.js";
 const VRAIS_LIEUX = lireLieux(JSON.parse(readFileSync(new URL("../assets/carte/lieux-be.json", import.meta.url))));
+const PAR_NOM = indexerParNom(VRAIS_LIEUX);
 
 test("code postal : 4 chiffres seulement", () => {
   assert.equal(estCodePostal(" 6927 "), true);
@@ -114,32 +115,39 @@ test("code postal : 6927 propose Tellin d'abord, puis Bure, Grupont et Resteigne
   assert.equal(noms[0], "Tellin");
   assert.deepEqual(noms.slice(1).sort(), ["Bure", "Grupont", "Resteigne"]);
 });
-test("code postal : 6927 donne toute la commune de Tellin", () => {
-  const c = communesDuCode("6927", VRAIS_LIEUX);
-  assert.equal(c.length, 1);
-  assert.equal(c[0].commune, "Tellin");
-  assert.deepEqual(c[0].villages.map((l) => l.nom).sort(), ["Bure", "Grupont", "Resteigne", "Tellin"]);
-});
-test("code postal : 5377 donne TOUTE la commune de Somme-Leuze, pas seulement les villages du code", () => {
-  const c = communesDuCode("5377", VRAIS_LIEUX);
-  assert.deepEqual(c.map((x) => x.commune), ["Somme-Leuze"]);
-  assert.ok(c[0].villages.length >= 5);
-});
-test("code postal inconnu : rien", () => {
+test("code postal : la commune d'aujourd'hui (mêmes réponses que l'appli)", () => {
+  assert.deepEqual(communesDuCode("6927", VRAIS_LIEUX), ["Tellin"]);
+  assert.deepEqual(communesDuCode("5377", VRAIS_LIEUX), ["Somme-Leuze"]);
+  assert.deepEqual(communesDuCode("5580", VRAIS_LIEUX), ["Rochefort"]);
+  assert.deepEqual(communesDuCode("5362", VRAIS_LIEUX), ["Hamois"]);
+  assert.deepEqual(communesDuCode("5530", VRAIS_LIEUX), ["Yvoir"]);
   assert.deepEqual(communesDuCode("0000", VRAIS_LIEUX), []);
-  assert.deepEqual(communesDuCode("Tellin", VRAIS_LIEUX), []);
 });
-test("cadre de la commune : contient tous les villages", () => {
-  const [[o, s], [e, n]] = cadreDesLieux(communesDuCode("6927", VRAIS_LIEUX)[0].villages);
-  assert.ok(o <= 5.178 && e >= 5.279 && s <= 50.083 && n >= 50.092);
-  assert.equal(cadreDesLieux([]), null);
+test("noms de communes : « Tellin » ou « Rochefort et Wellin »", () => {
+  assert.equal(nomsCommunes(["Tellin"]), "Tellin");
+  assert.equal(nomsCommunes(["Rochefort", "Wellin"]), "Rochefort et Wellin");
+  assert.equal(nomsCommunes(["A", "B", "C"]), "A, B et C");
 });
-test("événements de la commune : par nom de village, sans accents, noms en deux langues compris", () => {
-  const tellin = communesDuCode("6927", VRAIS_LIEUX)[0].villages;
-  const evs = [{ id: 1, village: "Bure" }, { id: 2, village: "GRUPONT" }, { id: 3, village: "Rochefort" }, { id: 4, village: "" }];
-  assert.deepEqual(evenementsDesVillages(evs, tellin).map((e) => e.id), [1, 2]);
-  const mouscron = communesDuCode("7700", VRAIS_LIEUX)[0].villages;
-  assert.deepEqual(evenementsDesVillages([{ id: 5, village: "Mouscron" }, { id: 6, village: "Dottignies" }], mouscron).map((e) => e.id), [5, 6]);
+test("cadre de la commune : tous ses villages, avec 0,01° de marge", () => {
+  const [[o, s], [e, n]] = cadreCommunes(["Tellin"], VRAIS_LIEUX);
+  assert.ok(Math.abs(o - (5.17782 - 0.01)) < 1e-9 && Math.abs(e - (5.27979 + 0.01)) < 1e-9);
+  assert.ok(Math.abs(s - (50.08102 - 0.01)) < 1e-9 && Math.abs(n - (50.09234 + 0.01)) < 1e-9);
+  assert.equal(cadreCommunes(["Nulle-part"], VRAIS_LIEUX), null);
+});
+test("commune d'un événement : par son village, le plus proche à 15 km au plus", () => {
+  assert.equal(communeEvenement({ village: "Bure (Tellin)", lat: 50.088, lng: 5.261 }, PAR_NOM), "Tellin");
+  assert.equal(communeEvenement({ village: "Han-sur-Lesse", lat: 50.126, lng: 5.186 }, PAR_NOM), "Rochefort");
+  assert.equal(communeEvenement({ village: "Bure", lat: 51.2, lng: 4.4 }, PAR_NOM), ""); // trop loin
+  assert.equal(communeEvenement({ village: "Inconnu", lat: 50, lng: 5 }, PAR_NOM), "");
+});
+test("liste d'un code postal : les événements de la commune, plus ceux qui ont ce code dans l'adresse", () => {
+  const evs = [
+    { id: 1, village: "Bure", lat: 50.088, lng: 5.261, codePostal: "" },
+    { id: 2, village: "Resteigne", lat: 50.083, lng: 5.178, codePostal: null },
+    { id: 3, village: "Rochefort", lat: 50.162, lng: 5.222, codePostal: "5580" },
+    { id: 4, village: "Ailleurs", lat: 50.5, lng: 4.5, codePostal: "6927" },
+  ];
+  assert.deepEqual(evenementsDuCode(evs, "6927", ["Tellin"], PAR_NOM).map((e) => e.id), [1, 2, 4]);
 });
 test("Ajouter : le code postal vient du village, pas pour une grande ville", () => {
   assert.equal(codePostalDuLieu(VRAIS_LIEUX.find((l) => l.nom === "Bure")), "6927");
