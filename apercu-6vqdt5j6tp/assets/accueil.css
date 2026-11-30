@@ -102,6 +102,7 @@
 .suggestions button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: var(--r-champ); background: none; text-align: left; cursor: pointer; }
 .suggestions button:hover, .suggestions button[aria-selected="true"] { background: var(--bg); }
 .suggestions small { color: var(--muted); }
+.suggestions .ico-commune { flex: none; width: 28px; font-size: 20px; line-height: 1; text-align: center; }
 .suggestions .vide { padding: 10px; color: var(--muted); font-size: 14px; }
 .puces { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .puce-date { position: relative; }
@@ -138,7 +139,9 @@
 .corps { position: relative; z-index: 1; display: grid; gap: 14px; padding: 0 22px 24px; margin-top: -18px; }
 .corps.seul { margin-top: 0; padding-top: 72px; }
 .note-quand { margin: 0; font: 700 13px var(--police); color: var(--rose); }
+.titre-fiche:focus { outline: none; }
 .titre-fiche { margin: 0; font: 900 italic 26px/1.08 var(--police); letter-spacing: -.3px; text-wrap: balance; overflow-wrap: anywhere; }
+.note-commune { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
 .tableau { margin: 0; border: 1.5px solid var(--line); border-radius: var(--r-carte); overflow: hidden; }
 .rang { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: 13px 16px; }
 .rang + .rang { border-top: 1.5px solid var(--line); }

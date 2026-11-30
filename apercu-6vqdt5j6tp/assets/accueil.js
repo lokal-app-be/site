@@ -2,8 +2,8 @@
 import {
   SUPABASE_URL, SUPABASE_CLE, TELLIN, CATEGORIES, COLONNES, svgIcone, depuisLigne, ecarter,
   aujourdhuiBelgique, periode, dansPeriode, pastilleDate, bientot, formatJour, texteEntree, texteQuand,
-  adresseComplete, distanceKm, lireLieux, chercherLieux, libelleLieu,
-} from "./lokal.js?v=06877d421e";
+  adresseComplete, distanceKm, lireLieux, chercherLieux, libelleLieu, estCodePostal, communesDuCode, cadreCommunes, nomsCommunes, indexerParNom, evenementsDuCode,
+} from "./lokal.js?v=07ba34ee2c";
 
 const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
@@ -97,12 +97,17 @@ async function api(chemin, options = {}) {
   return r.json();
 }
 
+const quandPeriode = () => (mode === "today" ? "aujourd'hui" : mode === "weekend" ? "ce week-end" : `le ${formatJour(dateChoisie).toLowerCase()}`);
+let communeEnAttente = null; // la liste d'une commune, à rouvrir quand la nouvelle période est chargée
+let evenementsPrets = false;
+
 // Les événements de la période, partout en Belgique (comme l'appli).
 async function chargerEvenements() {
   const n = ++demande;
   const p = periode(mode, aujourdhui, dateChoisie);
   const debut = p.jours[0];
   const fin = p.jours[p.jours.length - 1];
+  evenementsPrets = false;
   etat("Chargement des sorties…");
   try {
     const q = new URLSearchParams({
@@ -116,9 +121,14 @@ async function chargerEvenements() {
     const lignes = await api(`evenements?${q}`);
     if (n !== demande) return;
     evenements = lignes.map(depuisLigne).filter((e) => Number.isFinite(e.lat) && Number.isFinite(e.lng) && dansPeriode(e, p));
+    evenementsPrets = true;
     afficherSurCarte();
-    const quand = mode === "today" ? "aujourd'hui" : mode === "weekend" ? "ce week-end" : `le ${formatJour(dateChoisie).toLowerCase()}`;
-    etat(evenements.length ? "" : `Pas encore de sortie ${quand} sur Lokal.`);
+    etat(evenements.length ? "" : `Pas encore de sortie ${quandPeriode()} sur Lokal.`);
+    if (communeEnAttente) {
+      const c = communeEnAttente;
+      communeEnAttente = null;
+      ouvrirCommune(c, { cadrer: false });
+    }
   } catch {
     if (n === demande) etat("Les sorties n'ont pas pu être chargées. Réessaie dans un moment.");
   }
@@ -339,7 +349,7 @@ function noteNonCertifie(e) {
 }
 
 let ficheDansHistorique = false;
-let groupeOuvert = null; // { liste, centre, zoom } : la fiche ouverte depuis la liste d'un rond revient à cette liste
+let groupeOuvert = null; // { liste, centre, zoom } ou { liste, commune } : la fiche ouverte depuis cette liste y revient
 
 // Montre le panneau (à droite sur tablette et ordinateur, en plein écran sur téléphone).
 function montrerPanneau(contenu, titre) {
@@ -372,14 +382,20 @@ function ouvrirGroupe(g) {
   fermer.innerHTML = telephone ? SVG_RETOUR : SVG_FERMER;
   fermer.addEventListener("click", () => fermerFiche());
   const tries = [...g.liste].sort((a, b) => `${a.date} ${a.heure || ""}`.localeCompare(`${b.date} ${b.heure || ""}`) || a.titre.localeCompare(b.titre));
-  const titre = el("h3", "titre-fiche", `${tries.length} événements ici`);
+  const c = g.commune;
+  const titre = el("h3", "titre-fiche", c ? `${c.communes.length > 1 ? "Communes" : "Commune"} de ${nomsCommunes(c.communes)} (${c.cp})` : `${tries.length} événements ici`);
   titre.id = "titre-groupe";
   titre.tabIndex = -1;
-  const zoomer = el("button", "btn sec petit", "Zoomer sur la carte");
+  const zoomer = el("button", "btn sec petit", c ? "Revenir à la zone de la carte" : "Zoomer sur la carte");
   zoomer.type = "button";
   zoomer.addEventListener("click", () => {
     const g2 = groupeOuvert;
     fermerFiche();
+    // Code postal : on ferme la liste de la commune et la carte revient où elle était avant (comme l'appli).
+    if (g2?.commune) {
+      if (carte && g2.commune.vueAvant) carte.easeTo({ ...g2.commune.vueAvant, duration: doux ? 600 : 0 });
+      return;
+    }
     if (carte && g2) carte.easeTo({ center: g2.centre, zoom: g2.zoom, duration: doux ? 600 : 0 });
   });
   const liste = el("div", "proches");
@@ -387,7 +403,14 @@ function ouvrirGroupe(g) {
   const actions = el("div", "actions");
   actions.append(zoomer);
   const corps = el("div", "corps seul");
-  corps.append(titre, actions, liste);
+  corps.append(titre);
+  if (c) {
+    const n = tries.length;
+    corps.append(el("p", "note-commune", n
+      ? `${n} ${n > 1 ? "événements" : "événement"} ${quandPeriode()} dans ${c.communes.length > 1 ? "ces communes" : "toute la commune"}.`
+      : `Aucun événement ${quandPeriode()} dans ${c.communes.length > 1 ? "ces communes" : "la commune"}. Choisis une autre période au-dessus de la carte.`));
+  }
+  corps.append(actions, liste);
   montrerPanneau([fermer, corps], titre);
 }
 
@@ -520,6 +543,7 @@ function choisirMode(m) {
     p.setAttribute("aria-pressed", oui ? "true" : "false");
   });
   puceDate.textContent = m === "date" && dateChoisie ? formatJour(dateChoisie) : "Autre date";
+  communeEnAttente = groupeOuvert?.commune ?? null;
   fermerFiche();
   chargerEvenements();
 }
@@ -583,6 +607,29 @@ async function rechercher() {
   ]);
   if (n !== rechercheNo) return;
   const items = [];
+  // Un code postal : d'abord toute la commune (Arnaud, 30 nov. 2026, comme l'appli), puis ses villages.
+  const tous = estCodePostal(q) ? await chargerLieux().catch(() => []) : [];
+  const communes = estCodePostal(q) ? communesDuCode(q, tous) : [];
+  if (n !== rechercheNo) return;
+  if (communes.length) {
+    const li = el("li");
+    li.setAttribute("role", "presentation");
+    const b = el("button");
+    b.type = "button";
+    b.setAttribute("role", "option");
+    const t = el("span");
+    t.append(el("span", "", `${communes.length > 1 ? "Les communes de" : "Toute la commune de"} ${nomsCommunes(communes)}`), el("br"), el("small", "", "Carte et liste de tous ses villages"));
+    const ic = el("span", "ico-commune", "🗺️");
+    ic.setAttribute("aria-hidden", "true");
+    b.append(ic, t);
+    b.addEventListener("click", () => {
+      champ.value = `${q.trim()} ${nomsCommunes(communes)}`;
+      fermerSuggestions();
+      ouvrirCommune({ cp: q.trim(), communes, cadre: cadreCommunes(communes, tous) });
+    });
+    li.append(b);
+    items.push(li);
+  }
   if (ls.length) {
     items.push(el("li", "groupe", "Villages"));
     for (const l of ls) {
@@ -591,9 +638,10 @@ async function rechercher() {
       const b = el("button");
       b.type = "button";
       b.setAttribute("role", "option");
-      b.append(el("span", "", libelleLieu(l)));
+      const libelle = estCodePostal(q) && l.cp ? `${l.cp} ${libelleLieu(l)}` : libelleLieu(l);
+      b.append(el("span", "", libelle));
       b.addEventListener("click", () => {
-        champ.value = libelleLieu(l);
+        champ.value = libelle;
         fermerSuggestions();
         if (carte) carte.flyTo({ center: [l.lng, l.lat], zoom: l.estCommune ? 12.5 : 14, duration: doux ? 900 : 0 });
       });
@@ -625,6 +673,24 @@ async function rechercher() {
   sugg.hidden = false;
   champ.setAttribute("aria-expanded", "true");
   choixActif = -1;
+}
+// Toute une commune : la carte la montre en entier et la liste donne ses événements de la période.
+let parNom = null;
+function cadrerCommune(c) {
+  if (carte && c.cadre) carte.fitBounds(c.cadre, { padding: deuxColonnes.matches ? 48 : 24, duration: doux ? 900 : 0 });
+}
+async function ouvrirCommune(c, { cadrer = true } = {}) {
+  if (cadrer && carte && !c.vueAvant) c.vueAvant = { center: carte.getCenter(), zoom: carte.getZoom() };
+  if (!evenementsPrets) {
+    // Les sorties ne sont pas encore là : la liste s'ouvrira dès qu'elles arrivent.
+    communeEnAttente = c;
+    demarrer();
+    return setTimeout(() => cadrerCommune(c), carte ? 0 : 400);
+  }
+  parNom ??= indexerParNom(await chargerLieux());
+  ouvrirGroupe({ liste: evenementsDuCode(evenements, c.cp, c.communes, parNom), commune: c });
+  // Sur téléphone, la liste prend l'écran : la carte se cadre derrière, prête au retour.
+  if (cadrer) cadrerCommune(c);
 }
 champ.addEventListener("focus", () => chargerLieux().catch(() => undefined), { once: true });
 champ.addEventListener("input", () => {
