@@ -287,19 +287,60 @@ function correspond(q, texte) {
   return qs.length > 0 && qs.every((x) => ws.some((w) => motTrouve(x, w)));
 }
 
-// Une ligne de lieux-be.json : [nom, commune, latitude, longitude, importance].
+// Une ligne de lieux-be.json : [nom, commune, latitude, longitude, importance, code postal] (même liste que l'appli).
 export const lireLieux = (lignes) =>
-  lignes.map(([nom, commune, lat, lng, importance]) => ({
+  lignes.map(([nom, commune, lat, lng, importance, cp]) => ({
     nom,
     commune: commune || nom,
     lat,
     lng,
     importance,
     estCommune: normaliser(nom) === normaliser(commune || nom),
+    cp: cp ?? "",
   }));
 export const libelleLieu = (l) => (l.estCommune ? l.nom : `${l.nom} (${l.commune})`);
+// Ajouter : le code postal se met tout seul avec le village choisi (Arnaud, 30 nov. 2026, comme l'appli).
+// Pas pour une grande ville (importance 0) : elle a plusieurs codes, celui du centre serait souvent faux.
+export const codePostalDuLieu = (l) => (l && l.importance > 0 ? l.cp : "");
+
+// Un code postal (4 chiffres, Arnaud 30 nov. 2026) : les lieux de ce code, la commune d'abord (comme l'appli).
+export const estCodePostal = (q) => /^\d{4}$/.test(String(q ?? "").trim());
+
+// La ou les communes d'un code postal, avec tous leurs villages (même ceux d'un autre code) :
+// taper le code montre toute la commune sur la carte et dans la liste (Arnaud, 30 nov. 2026).
+export function communesDuCode(q, lieux) {
+  const cp = String(q ?? "").trim();
+  if (!estCodePostal(cp)) return [];
+  const noms = [...new Set(lieux.filter((l) => l.cp === cp).map((l) => l.commune))].sort((a, b) => a.localeCompare(b, "fr"));
+  return noms.map((commune) => ({ commune, cp, villages: lieux.filter((l) => l.commune === commune) }));
+}
+// Le cadre [[ouest, sud], [est, nord]] qui contient tous ces lieux.
+export function cadreDesLieux(ls) {
+  if (!ls.length) return null;
+  const lng = ls.map((l) => l.lng);
+  const lat = ls.map((l) => l.lat);
+  return [[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]];
+}
+// Les événements qui se passent dans un de ces villages (nom sans accents ni majuscules).
+// Un nom en deux langues compte pour chaque langue : « Mouscron - Moeskroen » couvre « Mouscron ».
+export function evenementsDesVillages(evs, villages) {
+  const noms = new Set();
+  for (const l of villages) {
+    for (const n of [l.nom, l.commune]) {
+      noms.add(normaliser(n));
+      for (const partie of n.split(" - ")) noms.add(normaliser(partie));
+    }
+  }
+  return evs.filter((e) => e.village && noms.has(normaliser(e.village)));
+}
 
 export function chercherLieux(q, lieux, max = 8) {
+  if (estCodePostal(q)) {
+    return lieux
+      .filter((l) => l.cp === q.trim())
+      .sort((a, b) => Number(b.estCommune) - Number(a.estCommune) || a.importance - b.importance || a.nom.localeCompare(b.nom, "fr"))
+      .slice(0, max);
+  }
   const nq = normaliser(q);
   if (nq.length < 2) return [];
   const scored = [];

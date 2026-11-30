@@ -1,5 +1,5 @@
 // Page « Ajouter un événement » : connexion au compte Lokal, puis le formulaire (mêmes règles que l'appli).
-import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu } from "./lokal.js";
+import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu, codePostalDuLieu } from "./lokal.js";
 import { sb, moi, seDeconnecter } from "./compte.js";
 import { $, erreur, occupe, brancherConnexion } from "./connexion.js";
 import {
@@ -246,13 +246,13 @@ function apercu() {
 ["titre", "lieu", "heure", "dateFin", "cacher"].forEach((n) => form[n].addEventListener("input", apercu));
 
 // Publier
-const CHAMPS = { titre: "titre", date: "date", codePostal: "codePostal", dateFin: "dateFin", createur: "createur" };
+const CHAMPS = { titre: "titre", date: "date", dateFin: "dateFin", createur: "createur" };
 form.addEventListener("submit", (ev) => {
   ev.preventDefault();
   form.querySelectorAll(".faux").forEach((n) => n.classList.remove("faux"));
   const s = {
     titre: form.titre.value, categorie, date: form.date.value, heure: form.heure.value || "20:00", village: champVillage.value,
-    lieu: form.lieu.value, rue: form.rue.value, numero: form.numero.value, codePostal: form.codePostal.value,
+    lieu: form.lieu.value, rue: form.rue.value, numero: form.numero.value, codePostal: "",
     heureFin: form.heureFin.value, dateFin: form.dateFin.value, payant: form.payant.checked, prix: lignesPrix, description: form.description.value,
   };
   const pb = profils.length && !form.createur.value ? { message: "Choisis le profil avec lequel publier.", champ: "createur" } : verifier(s);
@@ -278,6 +278,8 @@ async function publier(s) {
     const village = s.village.trim();
     const choisi = lieuChoisi && libelleLieu(lieuChoisi) === village ? lieuChoisi : null;
     const liste = await chargerLieux();
+    // Plus de case « Code postal » : il vient du village choisi (Arnaud, 30 nov. 2026, comme l'appli).
+    s.codePostal = codePostalDuLieu(choisi ?? chercherLieux(village, liste, 1)[0]);
     let pos = choisi && !s.rue.trim() ? choisi : null;
     if (!pos) pos = await positionDepuisAdresse({ village: choisi ? choisi.nom : village, rue: s.rue, numero: s.numero, codePostal: s.codePostal }, liste);
     if (!pos) {

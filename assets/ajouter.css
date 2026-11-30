@@ -34,8 +34,8 @@ select.champ { padding-right: 8px; }
 .champ.faux, .faux .champ, .faux .types { border-color: var(--rose); }
 .code { letter-spacing: .3em; font-weight: 700; max-width: 220px; }
 .f-ligne { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-@media (min-width: 760px) { .f-ligne { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } .f-ligne.adresse { grid-template-columns: 3fr 1fr 1.3fr; } }
-@media (max-width: 759px) { .f-ligne.adresse { grid-template-columns: 1fr 1fr; } .f-ligne.adresse .f:first-child { grid-column: 1 / -1; } }
+@media (min-width: 760px) { .f-ligne { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } .f-ligne.adresse { grid-template-columns: 3fr 1fr; } }
+@media (max-width: 759px) { .f-ligne.adresse { grid-template-columns: minmax(0, 1fr) 96px; } }
 .f-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
 
 .types { display: flex; flex-wrap: wrap; gap: 8px; border-radius: var(--r-carte); }
