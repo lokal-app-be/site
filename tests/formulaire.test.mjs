@@ -93,3 +93,10 @@ test("messages d'erreur et taille de l'affiche", () => {
   assert.deepEqual(tailleReduite(2800, 4000), { l: 1400, h: 2000 });
   assert.deepEqual(tailleReduite(800, 600), { l: 800, h: 600 });
 });
+
+test("Prix : un nombre infini (1e500) est refusé comme un texte", () => {
+  const payant = { ...base, payant: true };
+  assert.equal(verifier({ ...payant, prix: [{ nom: "", montant: "1e500" }] }).champ, "prix");
+  assert.equal(verifier({ ...payant, prix: [{ nom: "", montant: "-2" }] }).champ, "prix");
+  assert.equal(verifier({ ...payant, prix: [{ nom: "", montant: "5,50" }] }), null);
+});

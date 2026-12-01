@@ -19,6 +19,7 @@ function el(tag, cls, txt) {
 
 function montrer(vue) {
   for (const v of VUES) $("#" + v).hidden = v !== vue;
+  if (vue !== "connexion") $("#t-cnx").textContent = "Connecte-toi";
   for (const v of BLOCS_COMPTE) $("#" + v).hidden = vue !== "compte";
   const lien = $("#lien-compte");
   if (lien) lien.textContent = vue === "compte" ? "Mon compte" : "Se connecter";
@@ -132,8 +133,13 @@ $("#oui-supprimer").addEventListener("click", (ev) => occupe(ev.currentTarget, a
     const id = compte?.id;
     if (!id) throw new Error("Pas de compte");
     for (const seau of ["photos-profil", "affiches"]) {
-      const { data: fichiers } = await sb().storage.from(seau).list(id, { limit: 1000 });
-      if (fichiers?.length) await sb().storage.from(seau).remove(fichiers.map((f) => `${id}/${f.name}`));
+      // Une photo qui ne s'efface pas : on s'arrête avant de supprimer le compte, pour ne rien laisser derrière.
+      const { data: fichiers, error: e1 } = await sb().storage.from(seau).list(id, { limit: 1000 });
+      if (e1) throw e1;
+      if (fichiers?.length) {
+        const { error: e2 } = await sb().storage.from(seau).remove(fichiers.map((f) => `${id}/${f.name}`));
+        if (e2) throw e2;
+      }
     }
     const { error } = await sb().rpc("supprimer_mon_compte");
     if (error) throw error;

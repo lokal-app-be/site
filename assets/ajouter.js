@@ -90,6 +90,7 @@ function fermerVillages() {
 }
 champVillage.addEventListener("input", async () => {
   lieuChoisi = null;
+  choixVillage = -1;
   apercu();
   const q = champVillage.value;
   const trouves = q.trim().length >= 2 ? chercherLieux(q, await chargerLieux(), 5) : [];

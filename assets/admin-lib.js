@@ -99,7 +99,16 @@ const coupe = (s, n) => (typeof s === "string" ? s.trim().slice(0, n) : "");
 const BELGIQUE = /^(be|bel|belgique|belgium|belgie|belgië)$/i;
 export const TEXTE_MIN = 20;
 export const TEXTE_MAX = 6000;
-export const lienSourceValide = (u) => u.trim().length <= 300 && /^https?:\/\/[^\s]+$/.test(u.trim());
+export const lienSourceValide = (u) => {
+  const t = u.trim();
+  if (t.length > 300 || !/^https?:\/\/[^\s]+$/.test(t)) return false;
+  try {
+    const l = new URL(t);
+    return !l.username && !l.password; // pas d'identifiant caché dans le lien
+  } catch {
+    return false;
+  }
+};
 export function nomSource(u) {
   const t = u.trim();
   if (/facebook\.com|fb\.com|fb\.me/i.test(t)) return "Facebook";

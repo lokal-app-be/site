@@ -857,18 +857,26 @@ async function publierScan(g, bouton) {
       p.publie = true;
     }
   } catch (err) {
-    toast(messageErreur(err));
     if (!publies.length) {
+      toast(messageErreur(err));
       bouton.disabled = false;
       bouton.removeAttribute("aria-busy");
       bouton.textContent = "Publier la sélection";
       return;
     }
+    // Une partie seulement est publiée : on retire ces brouillons-là et on garde les autres, pour réessayer.
+    toast(`${pluriel(publies.length, "événement publié", "événements publiés")}. Les autres n'ont pas marché : réessaie.`);
+    nonCertifies = null;
+    if (!lot?.groupes.includes(g)) return;
+    g.prets = g.prets.filter((p) => !p.publie);
+    g.dejaPublies = [...(g.dejaPublies ?? []), ...publies];
+    afficherGroupe(g);
+    return;
   }
   nonCertifies = null;
   if (!lot?.groupes.includes(g)) return;
   liberer(g);
-  Object.assign(g, { etat: "publie", publies });
+  Object.assign(g, { etat: "publie", publies: [...(g.dejaPublies ?? []), ...publies] });
   afficherGroupe(g);
 }
 
@@ -878,12 +886,12 @@ async function scannerPhotos(liste) {
   const fichiers = [...(liste ?? [])];
   if (!fichiers.length) return;
   placerResultat($("erreur-scan"));
-  const bonnes = fichiers.filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+  const bonnes = fichiers.filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= 15 * 1024 * 1024);
   if (!bonnes.length) return erreurScan(fichiers.length > 1 ? "Choisis des photos (JPEG, PNG ou WebP)." : "Choisis une photo (JPEG, PNG ou WebP).");
   const lien = $("lien-photo").value.trim();
   if (lien && !lienSourceValide(lien)) return erreurScan("Le lien doit commencer par https://");
   const ecartees = fichiers.length - bonnes.length;
-  if (ecartees) toast(`${pluriel(ecartees, "fichier ignoré", "fichiers ignorés")} : ce n'est pas une photo JPEG, PNG ou WebP`);
+  if (ecartees) toast(`${pluriel(ecartees, "fichier ignoré", "fichiers ignorés")} : pas une photo JPEG, PNG ou WebP, ou plus de 15 Mo`);
   if (bonnes.length > MAX_PHOTOS) toast(`${MAX_PHOTOS} photos au maximum à la fois : les ${MAX_PHOTOS} premières sont lues`);
   const source = { type: "affiche", url: lien || null, nom: lien ? nomSource(lien) : null };
   const groupes = bonnes.slice(0, MAX_PHOTOS).map((f) => ({ fichier: f, nom: bonnes.length > 1 ? f.name.slice(0, 60) : "", etat: "attente", source }));

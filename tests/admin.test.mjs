@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   texteMotif, lireActivite, resumeActivite, detailAlerte, parCommune, communeDuVillage, nomSource, lirePrixTexte, versBrouillons,
   trouverLieu, titresProches, dejaSurLokal, messageScan, cadreValide, cadrePixels, tailleScan, natureTexte, texteOrigine, pluriel,
-  filtrerNonCertifies, dureeImport, emailAdminValide, formatNombre, LIGNES_STATS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, natureLien,
+  filtrerNonCertifies, dureeImport, emailAdminValide, formatNombre, LIGNES_STATS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, natureLien, lienSourceValide,
 } from "../assets/admin-lib.js";
 import { lireLieux } from "../assets/lokal.js";
 
@@ -153,4 +153,12 @@ test("lire la page d'un lien : https seulement, pas Facebook ni Instagram", () =
   assert.match(natureLien("www.tellin.be").erreur, /https/);
   assert.match(natureLien("http://www.tellin.be").erreur, /https/);
   assert.match(natureLien("https://www.facebook.com/events/1").erreur, /Facebook/);
+});
+
+test("Lien source : http ou https, sans identifiant caché dans le lien", () => {
+  assert.equal(lienSourceValide("https://www.facebook.com/events/123"), true);
+  assert.equal(lienSourceValide("http://tellin.be/agenda"), true);
+  assert.equal(lienSourceValide("javascript:alert(1)"), false);
+  assert.equal(lienSourceValide("https://moi:secret@exemple.be/"), false);
+  assert.equal(lienSourceValide("https://" + "a".repeat(300)), false);
 });
