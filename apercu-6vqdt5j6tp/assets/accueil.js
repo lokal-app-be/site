@@ -3,7 +3,7 @@ import {
   SUPABASE_URL, SUPABASE_CLE, TELLIN, CATEGORIES, COLONNES, svgIcone, depuisLigne, ecarter,
   aujourdhuiBelgique, periode, dansPeriode, pastilleDate, bientot, formatJour, texteEntree, texteQuand,
   adresseComplete, distanceKm, lireLieux, chercherLieux, libelleLieu, estCodePostal, communesDuCode, cadreCommunes, nomsCommunes, indexerParNom, evenementsDuCode,
-} from "./lokal.js?v=949670c283";
+} from "./lokal.js?v=2e65eb3d01";
 
 const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
@@ -314,7 +314,17 @@ function rang(dl, etiquette, valeur) {
 }
 function lien(href, texte, cls) {
   const a = el("a", cls || "", texte);
-  a.href = href;
+  // Deuxième contrôle, ici aussi (le premier est dans lokal.js, depuisLigne) : seulement http et https,
+  // jamais « javascript: » ni « data: » (relectures Gemini et ChatGPT du 1er déc. 2026).
+  let sur = null;
+  try {
+    const u = new URL(href);
+    if (u.protocol === "https:" || u.protocol === "http:") sur = u.href;
+  } catch {
+    // adresse illisible : pas de lien
+  }
+  if (!sur) return el("span", cls || "", texte);
+  a.href = sur;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
   return a;
