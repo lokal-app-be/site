@@ -1,6 +1,6 @@
 // « Ajouter un événement » sur le site : les mêmes règles que le formulaire de l'appli (src/app/evenement/formulaire.tsx).
 // Fonctions sans écran, testées automatiquement (tests/formulaire.test.mjs).
-import { ajouterJours, isoLocal, chercherLieux, distanceKm } from "./lokal.js?v=949670c283";
+import { ajouterJours, isoLocal, chercherLieux, distanceKm } from "./lokal.js?v=2e65eb3d01";
 
 // Les règles du prototype, dans le même ordre. Renvoie le message et le champ fautif.
 export function verifier(s) {
@@ -10,7 +10,7 @@ export function verifier(s) {
   if (!s.village.trim()) return { message: "Ajoute le village pour publier.", champ: "village" };
   if (s.codePostal.trim() && !/^\d{4}$/.test(s.codePostal.trim())) return { message: "Le code postal doit avoir 4 chiffres.", champ: "codePostal" };
   if (s.payant && !s.prix.some((p) => p.montant.trim() !== "")) return { message: "Indique au moins un prix, ou décoche « Entrée payante ».", champ: "prix" };
-  if (s.payant && s.prix.some((p) => p.montant.trim() !== "" && !(Number(p.montant.replace(",", ".")) >= 0))) return { message: "Un prix n'est pas un nombre.", champ: "prix" };
+  if (s.payant && s.prix.some((p) => p.montant.trim() !== "" && !(Number.isFinite(Number(p.montant.replace(",", "."))) && Number(p.montant.replace(",", ".")) >= 0))) return { message: "Un prix n'est pas un nombre.", champ: "prix" };
   return null;
 }
 

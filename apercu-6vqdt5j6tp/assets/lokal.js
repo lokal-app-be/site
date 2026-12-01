@@ -172,7 +172,8 @@ function lirePrix(v) {
   if (!Array.isArray(v)) return [];
   return v
     .filter((x) => typeof x === "object" && x !== null)
-    .map((x) => ({ nom: String(x.nom ?? "Entrée").slice(0, 30), montant: Number(x.montant) }))
+    // Un montant absent n'est pas « gratuit » : Number(null) vaudrait 0, donc on l'écarte (relecture du 1er déc. 2026).
+    .map((x) => ({ nom: String(x.nom ?? "Entrée").slice(0, 30), montant: x.montant === null || x.montant === "" ? NaN : Number(x.montant) }))
     .filter((x) => Number.isFinite(x.montant) && x.montant >= 0);
 }
 
@@ -195,8 +196,9 @@ export function depuisLigne(l) {
     rue: l.rue,
     numero: l.numero,
     codePostal: l.code_postal,
-    lat: Number(l.lat),
-    lng: Number(l.lng),
+    // Sans coordonnées, pas de point en « 0, 0 » : NaN, et la carte écarte l'événement (Number(null) vaudrait 0).
+    lat: l.lat === null || l.lat === undefined ? NaN : Number(l.lat),
+    lng: l.lng === null || l.lng === undefined ? NaN : Number(l.lng),
     description: l.description,
     prix: lirePrix(l.prix),
     photo: l.source === "agenda" ? (imageAgendaOk(l.image_url) ? l.image_url : null) : urlAffiche(l.photo),
@@ -369,6 +371,7 @@ export const evenementsDuCode = (evs, cp, communes, parNom) =>
   evs.filter((e) => (e.codePostal && e.codePostal.trim() === cp) || communes.includes(communeEvenement(e, parNom)));
 
 export function chercherLieux(q, lieux, max = 8) {
+  q = String(q ?? "").slice(0, 60); // un nom de village tient en 60 signes : la recherche reste rapide
   if (estCodePostal(q)) {
     return lieux
       .filter((l) => l.cp === q.trim())

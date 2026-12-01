@@ -2,17 +2,17 @@
 // chaque lecture et chaque décision passe par une fonction de la base qui vérifie le rôle de la personne
 // connectée (admin ou fondateur). Un compte qui n'est pas de l'équipe ne reçoit rien.
 // Aucune donnée n'est insérée comme du code dans la page : tout passe par textContent.
-import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=949670c283";
+import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=2e65eb3d01";
 import {
   SUPABASE_URL, SUPABASE_CLE, COLONNES, CATEGORIES, svgIcone, depuisLigne, formatJour, aujourdhuiBelgique, lireLieux,
   libelleLieu, chercherLieux, adresseComplete, texteEntree, texteQuand, pastilleDate,
-} from "./lokal.js?v=949670c283";
+} from "./lokal.js?v=2e65eb3d01";
 import {
   texteMotif, SIGNALEMENTS_POUR_MASQUER, LIGNES_STATS, formatNombre, lireActivite, NOMS_ECRANS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, natureLien, JOURS_COURTS, resumeActivite,
   detailAlerte, parCommune, communeDuVillage, nomSource, lienSourceValide, versBrouillons, trouverLieu, dejaSurLokal, messageScan,
   cadrePixels, tailleScan, natureTexte, texteOrigine, pluriel, filtrerNonCertifies, dureeImport, emailAdminValide,
-} from "./admin-lib.js?v=949670c283";
-import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=949670c283";
+} from "./admin-lib.js?v=2e65eb3d01";
+import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=2e65eb3d01";
 
 const $ = (id) => document.getElementById(id);
 
@@ -857,18 +857,26 @@ async function publierScan(g, bouton) {
       p.publie = true;
     }
   } catch (err) {
-    toast(messageErreur(err));
     if (!publies.length) {
+      toast(messageErreur(err));
       bouton.disabled = false;
       bouton.removeAttribute("aria-busy");
       bouton.textContent = "Publier la sélection";
       return;
     }
+    // Une partie seulement est publiée : on retire ces brouillons-là et on garde les autres, pour réessayer.
+    toast(`${pluriel(publies.length, "événement publié", "événements publiés")}. Les autres n'ont pas marché : réessaie.`);
+    nonCertifies = null;
+    if (!lot?.groupes.includes(g)) return;
+    g.prets = g.prets.filter((p) => !p.publie);
+    g.dejaPublies = [...(g.dejaPublies ?? []), ...publies];
+    afficherGroupe(g);
+    return;
   }
   nonCertifies = null;
   if (!lot?.groupes.includes(g)) return;
   liberer(g);
-  Object.assign(g, { etat: "publie", publies });
+  Object.assign(g, { etat: "publie", publies: [...(g.dejaPublies ?? []), ...publies] });
   afficherGroupe(g);
 }
 
@@ -878,12 +886,12 @@ async function scannerPhotos(liste) {
   const fichiers = [...(liste ?? [])];
   if (!fichiers.length) return;
   placerResultat($("erreur-scan"));
-  const bonnes = fichiers.filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+  const bonnes = fichiers.filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= 15 * 1024 * 1024);
   if (!bonnes.length) return erreurScan(fichiers.length > 1 ? "Choisis des photos (JPEG, PNG ou WebP)." : "Choisis une photo (JPEG, PNG ou WebP).");
   const lien = $("lien-photo").value.trim();
   if (lien && !lienSourceValide(lien)) return erreurScan("Le lien doit commencer par https://");
   const ecartees = fichiers.length - bonnes.length;
-  if (ecartees) toast(`${pluriel(ecartees, "fichier ignoré", "fichiers ignorés")} : ce n'est pas une photo JPEG, PNG ou WebP`);
+  if (ecartees) toast(`${pluriel(ecartees, "fichier ignoré", "fichiers ignorés")} : pas une photo JPEG, PNG ou WebP, ou plus de 15 Mo`);
   if (bonnes.length > MAX_PHOTOS) toast(`${MAX_PHOTOS} photos au maximum à la fois : les ${MAX_PHOTOS} premières sont lues`);
   const source = { type: "affiche", url: lien || null, nom: lien ? nomSource(lien) : null };
   const groupes = bonnes.slice(0, MAX_PHOTOS).map((f) => ({ fichier: f, nom: bonnes.length > 1 ? f.name.slice(0, 60) : "", etat: "attente", source }));
