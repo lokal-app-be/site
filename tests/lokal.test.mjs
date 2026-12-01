@@ -154,3 +154,19 @@ test("Ajouter : le code postal vient du village, pas pour une grande ville", () 
   assert.equal(codePostalDuLieu(VRAIS_LIEUX.find((l) => l.nom === "Charleroi")), "");
   assert.equal(codePostalDuLieu(null), "");
 });
+
+// ---- Relecture du 1er déc. 2026 ----
+test("prix : un montant absent n'est pas « gratuit »", () => {
+  const e = depuisLigne({ id: "x", titre: "T", categorie: "fete", date_debut: "2026-12-05", lat: 50, lng: 5, prix: [{ nom: "Entrée", montant: null }, { nom: "Enfant", montant: 0 }, { nom: "Adulte", montant: 8 }] });
+  assert.deepEqual(e.prix.map((p) => p.montant), [0, 8]);
+});
+test("coordonnées absentes : pas de point en 0, 0", () => {
+  const e = depuisLigne({ id: "x", titre: "T", categorie: "fete", date_debut: "2026-12-05", lat: null, lng: undefined, prix: [] });
+  assert.equal(Number.isFinite(e.lat), false);
+  assert.equal(Number.isFinite(e.lng), false);
+});
+test("recherche : une saisie très longue reste rapide", () => {
+  const debut = Date.now();
+  chercherLieux("a".repeat(5000) + " bure", VRAIS_LIEUX, 5);
+  assert.ok(Date.now() - debut < 1000);
+});
