@@ -3,7 +3,7 @@ import {
   SUPABASE_URL, SUPABASE_CLE, TELLIN, CATEGORIES, COLONNES, svgIcone, depuisLigne, ecarter,
   aujourdhuiBelgique, periode, dansPeriode, pastilleDate, bientot, formatJour, texteEntree, texteQuand,
   adresseComplete, distanceKm, lireLieux, chercherLieux, libelleLieu, estCodePostal, communesDuCode, cadreCommunes, nomsCommunes, indexerParNom, evenementsDuCode,
-} from "./lokal.js?v=07ba34ee2c";
+} from "./lokal.js?v=949670c283";
 
 const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
@@ -101,6 +101,8 @@ const quandPeriode = () => (mode === "today" ? "aujourd'hui" : mode === "weekend
 let communeEnAttente = null; // la liste d'une commune, à rouvrir quand la nouvelle période est chargée
 let evenementsPrets = false;
 
+const PAGE = 1000; // le plafond de Supabase par requête
+
 // Les événements de la période, partout en Belgique (comme l'appli).
 async function chargerEvenements() {
   const n = ++demande;
@@ -115,11 +117,16 @@ async function chargerEvenements() {
       visibilite: "eq.visible",
       date_debut: `lte.${fin}`,
       or: `(date_fin.gte.${debut},and(date_fin.is.null,date_debut.gte.${debut}))`,
-      order: "date_debut,heure_debut",
-      limit: "2000",
+      order: "date_debut,heure_debut,id",
     });
-    const lignes = await api(`evenements?${q}`);
-    if (n !== demande) return;
+    // Supabase rend au plus 1000 lignes à la fois : on lit page par page (10 pages au plus).
+    const lignes = [];
+    for (let page = 0; page < 10; page++) {
+      const morceau = await api(`evenements?${q}&limit=${PAGE}&offset=${page * PAGE}`);
+      if (n !== demande) return;
+      lignes.push(...morceau);
+      if (morceau.length < PAGE) break;
+    }
     evenements = lignes.map(depuisLigne).filter((e) => Number.isFinite(e.lat) && Number.isFinite(e.lng) && dansPeriode(e, p));
     evenementsPrets = true;
     afficherSurCarte();
@@ -175,6 +182,7 @@ const PROCHAINEMENT = [
   { pays: "Luxembourg", lng: 6.27, lat: 49.62 },
 ];
 
+let essaisCarte = 0;
 async function demarrerCarte() {
   if (!window.maplibregl) {
     etat("La carte n'a pas pu s'afficher sur ce navigateur.");
@@ -186,7 +194,10 @@ async function demarrerCarte() {
   try {
     prep = await preparerStyle();
   } catch {
-    etat("La carte n'a pas pu s'afficher. Réessaie dans un moment.");
+    // Réseau coupé : la carte réessaie toute seule, 3 fois au plus, toutes les 5 secondes.
+    etat("La carte n'a pas pu s'afficher. Nouvel essai dans un moment…");
+    if (++essaisCarte < 3) setTimeout(() => ((demarree = false), demarrer()), 5000);
+    else etat("La carte n'a pas pu s'afficher. Recharge la page dans un moment.");
     return;
   }
   const souris = matchMedia("(pointer: fine)").matches;
@@ -232,7 +243,8 @@ async function demarrerCarte() {
     });
 
     // Les vrais repères de l'appli (assets/markers, en 3x).
-    await Promise.all(
+    // Une image manquante ne doit pas empêcher les sorties de s'afficher (le repère sera juste absent).
+    await Promise.allSettled(
       Object.keys(CATEGORIES).map(async (cat) => {
         const img = await carte.loadImage(`/apercu-6vqdt5j6tp/assets/reperes/${cat}.png`);
         if (!carte.hasImage(cat)) carte.addImage(cat, img.data, { pixelRatio: 3 });
@@ -584,6 +596,7 @@ async function chargerLieux() {
 function fermerSuggestions() {
   sugg.hidden = true;
   champ.setAttribute("aria-expanded", "false");
+  champ.removeAttribute("aria-activedescendant");
   choixActif = -1;
 }
 function boutonsSugg() {
@@ -592,8 +605,15 @@ function boutonsSugg() {
 function surligner(i) {
   const bs = boutonsSugg();
   choixActif = bs.length ? (i + bs.length) % bs.length : -1;
-  bs.forEach((b, j) => b.setAttribute("aria-selected", j === choixActif ? "true" : "false"));
-  if (choixActif >= 0) bs[choixActif].scrollIntoView({ block: "nearest" });
+  bs.forEach((b, j) => {
+    b.id = `choix-${j}`;
+    b.setAttribute("aria-selected", j === choixActif ? "true" : "false");
+  });
+  // Lecteurs d'écran : le choix surligné est annoncé sans quitter la case de recherche.
+  if (choixActif >= 0) {
+    champ.setAttribute("aria-activedescendant", bs[choixActif].id);
+    bs[choixActif].scrollIntoView({ block: "nearest" });
+  } else champ.removeAttribute("aria-activedescendant");
 }
 async function rechercher() {
   const q = champ.value.trim();
@@ -673,6 +693,11 @@ async function rechercher() {
   sugg.hidden = false;
   champ.setAttribute("aria-expanded", "true");
   choixActif = -1;
+  boutonsSugg().forEach((b, j) => {
+    b.id = `choix-${j}`;
+    b.setAttribute("aria-selected", "false");
+  });
+  champ.removeAttribute("aria-activedescendant");
 }
 // Toute une commune : la carte la montre en entier et la liste donne ses événements de la période.
 let parNom = null;

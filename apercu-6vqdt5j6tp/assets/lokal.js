@@ -4,6 +4,17 @@
 // ---------- Base de données (Supabase, Francfort) ----------
 // Clé « publishable » : c'est la clé publique, la même que dans l'appli. Elle ne donne accès qu'à ce que
 // les règles d'accès de la base permettent à un visiteur : les événements publics et visibles.
+// Jamais à l'intérieur d'un autre site (protection contre le « clickjacking ») : GitHub Pages ne permet pas
+// l'en-tête qui l'interdit, donc la page se cache et s'ouvre en entier à la place (avis de relecture du 1er déc. 2026).
+if (typeof window !== "undefined" && window.top !== window.self) {
+  document.documentElement.style.display = "none";
+  try {
+    window.top.location.replace(window.self.location.href);
+  } catch {
+    // le site qui nous encadre bloque la redirection : la page reste cachée
+  }
+}
+
 export const SUPABASE_URL = "https://ggubfbpiqmbzakyywezf.supabase.co";
 export const SUPABASE_CLE = "sb_publishable_FCD3P6-hoMV-9RgHQq5VAw_4rhAQZUP";
 

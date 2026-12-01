@@ -1,9 +1,9 @@
 // Page « Mon compte » (choix 1 d'Arnaud du 24 nov. 2026) : se connecter avec le même compte que l'appli,
 // voir son profil et ses événements publiés, se déconnecter, supprimer son compte (comme dans l'appli).
 // Les règles d'accès de la base (RLS) ne donnent que MES événements et MON profil.
-import { CATEGORIES, COLONNES, svgIcone, aujourdhuiBelgique, depuisLigne, pastilleDate } from "./lokal.js?v=07ba34ee2c";
-import { sb, moi, seDeconnecter, etatMien, trierMiens } from "./compte.js?v=07ba34ee2c";
-import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=07ba34ee2c";
+import { CATEGORIES, COLONNES, svgIcone, aujourdhuiBelgique, depuisLigne, pastilleDate } from "./lokal.js?v=949670c283";
+import { sb, moi, seDeconnecter, etatMien, trierMiens } from "./compte.js?v=949670c283";
+import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=949670c283";
 
 const aujourdhui = aujourdhuiBelgique();
 const VUES = ["chargement", "connexion", "creer", "code", "oubli"];
