@@ -17,14 +17,14 @@ if (haut) {
   });
 }
 
-// En-tête : « Mon compte » au lieu de « Se connecter » quand ce navigateur garde une session Lokal
+// En-tête : « Profil » (comme l'onglet de l'appli, Arnaud 1er déc. 2026) au lieu de « Se connecter » quand ce navigateur garde une session Lokal
 // (la clé de connexion du site, voir la politique de confidentialité). Lecture seule, rien n'est envoyé.
 const lienCompte = document.getElementById("lien-compte");
 if (lienCompte) {
   try {
     const cle = `sb-${new URL(SUPABASE_URL).hostname.split(".")[0]}-auth-token`;
     const session = JSON.parse(localStorage.getItem(cle) || "null");
-    if (session?.user && !session.user.is_anonymous) lienCompte.textContent = "Mon compte";
+    if (session?.user && !session.user.is_anonymous) lienCompte.textContent = "Profil";
   } catch {
     // stockage bloqué : on garde « Se connecter »
   }

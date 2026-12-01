@@ -7,15 +7,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="robots" content="noindex">
-<title>Mon compte · Lokal</title>
-<meta name="description" content="Ton compte Lokal sur le site : ton profil, tes événements publiés, te déconnecter ou supprimer ton compte.">
+<title>Profil · Lokal</title>
+<meta name="description" content="Ton profil Lokal sur le site : ton compte, tes événements publiés, ton espace créateur, te déconnecter ou supprimer ton compte.">
 <link rel="canonical" href="https://lokalapp.be/compte">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lokal">
 <meta property="og:locale" content="fr_BE">
 <meta property="og:url" content="https://lokalapp.be/compte">
-<meta property="og:title" content="Mon compte · Lokal">
-<meta property="og:description" content="Ton compte Lokal sur le site : ton profil, tes événements publiés, te déconnecter ou supprimer ton compte.">
+<meta property="og:title" content="Profil · Lokal">
+<meta property="og:description" content="Ton profil Lokal sur le site : ton compte, tes événements publiés, ton espace créateur, te déconnecter ou supprimer ton compte.">
 <meta property="og:image" content="https://lokalapp.be/partage.png">
 <link rel="preload" href="/assets/polices/rubik-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
@@ -42,7 +42,7 @@
 <main class="page cadre">
 <div class="page-tete">
   <p class="kicker">Ton compte Lokal</p>
-  <h1>Mon compte</h1>
+  <h1>Profil</h1>
   <p class="intro">Le même compte que dans l'appli.</p>
 </div>
 <div class="compte-grille" id="mon-compte">
@@ -103,10 +103,10 @@
     </form>
   </section>
 
-  <!-- 5. Mon compte -->
+  <!-- 5. Profil : mon compte -->
   <section class="bloc carte-compte profil-compte" id="compte" hidden aria-labelledby="t-compte">
     <div class="connecte"><span>Connecté · <b id="mon-nom"></b></span><button class="lien-btn" type="button" id="deconnexion">Me déconnecter</button></div>
-    <h2 class="cs-titre" id="t-compte" tabindex="-1">Mon profil</h2>
+    <h2 class="cs-titre" id="t-compte" tabindex="-1">Mon compte</h2>
     <dl class="infos-compte" id="infos"></dl>
     <p class="note-f">Ton prénom et ton nom restent privés. Les autres voient ton pseudo, ou ton prénom et l'initiale de ton nom. Pour changer ton pseudo ou ta photo : dans l'appli, Profil.</p>
     <p class="note-f" id="message-compte" role="status" hidden></p>
@@ -126,6 +126,13 @@
     <div><a class="btn petit" href="/ajouter">+ Ajouter un événement</a></div>
   </section>
 
+  <!-- Espace créateur : le même que dans l'appli (Arnaud, 1er déc. 2026) -->
+  <section class="bloc carte-compte createur" id="createur" hidden aria-labelledby="t-createur">
+    <div><p class="kicker">pour les organisateurs…</p><h2 class="cs-titre" id="t-createur">Espace créateur</h2></div>
+    <div class="cr-invitations" id="cr-invitations"></div>
+    <div class="cr-corps" id="cr-corps"></div>
+  </section>
+
   <section class="bloc carte-compte danger-compte" id="supprimer" hidden aria-labelledby="t-supprimer">
     <h2 class="cs-titre" id="t-supprimer">Supprimer mon compte</h2>
     <p class="note-f">Ton compte, ton profil, tes événements et tes sorties sont effacés pour de bon, dans l'appli aussi. Impossible de revenir en arrière.</p>
@@ -139,6 +146,7 @@
   <p class="note-f">Ton compte, ton profil, tes événements et tes sorties sont effacés pour de bon. Impossible de revenir en arrière.</p>
   <div class="f-bas"><button class="btn danger" type="button" id="oui-supprimer">Supprimer</button><button class="btn sec" type="button" id="non-supprimer">Annuler</button></div>
 </dialog>
+<p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
 </main>
 
 <footer class="pied cadre">

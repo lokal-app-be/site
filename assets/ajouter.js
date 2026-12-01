@@ -63,6 +63,9 @@ async function chargerProfils() {
   const sel = form.createur;
   sel.replaceChildren(new Option("Choisis…", ""), new Option(`Moi (${compte.nom})`, "moi"), ...profils.map((p) => new Option(String(p.nom), String(p.id))));
   $("#ligne-profil").hidden = profils.length === 0;
+  // « + Créer un événement » depuis l'espace créateur (Profil) : ce profil est déjà choisi.
+  const demande = new URLSearchParams(location.search).get("profil");
+  if (demande && profils.some((p) => String(p.id) === demande)) sel.value = demande;
 }
 
 // Type de sortie
