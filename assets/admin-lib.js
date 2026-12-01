@@ -1,7 +1,7 @@
 // Admin Lokal sur le site : les règles et les textes de l'écran Admin de l'appli (src/lib/admin.ts, src/lib/scan.ts).
 // Fonctions sans écran, testées automatiquement (tests/admin.test.mjs). Toute la sécurité est dans la base :
 // chaque fonction « admin_… » ou « fondateur_… » vérifie le rôle de la personne connectée.
-import { normaliser, estCategorie, chercherLieux, distanceKm } from "./lokal.js";
+import { normaliser, estCategorie, chercherLieux, distanceKm, ajouterJours, formatJour } from "./lokal.js";
 
 export const MOTIFS = [
   { code: "infos_fausses", texte: "Les infos sont fausses ou ont changé" },
@@ -141,7 +141,8 @@ export function versBrouillons(l, aujourdhui) {
       titre: coupe(x.titre, 60),
       categorie: estCategorie(x.categorie) ? x.categorie : "autre",
       date, dateFin,
-      heure: HEURE.test(x.heure) ? x.heure : "20:00",
+      // Heure pas écrite : vide, l'événement sera « Heure à préciser » (comme l'appli depuis la v26).
+      heure: HEURE.test(x.heure) ? x.heure : "",
       heureFin: HEURE.test(x.heure_fin) ? x.heure_fin : null,
       lieu: coupe(x.lieu, 50), rue: coupe(x.rue, 60), numero: coupe(x.numero, 8),
       codePostal: /^\d{4}$/.test(x.code_postal?.trim() ?? "") ? x.code_postal.trim() : "",
@@ -236,6 +237,28 @@ export function trouverLieu(b, lieux) {
 export const RAYON_DOUBLON_KM = 3;
 const motsTitre = (t) => normaliser(t).replace(/[^a-z0-9]+/g, " ").trim();
 const motsUtiles = (t) => new Set(motsTitre(t).split(" ").filter((m) => m.length > 2));
+// Même village et même jour, titres différents (« La Tournée des Corridas » et « Corrida de Noël Wellin »,
+// remarque d'Arnaud du 1er déc. 2026) : un mot distinctif en commun suffit (corrida = corridas).
+// Les mots trop courants (noël, fête, soirée…) et le nom du village ne comptent pas. Même liste que l'appli.
+const MOTS_COURANTS = new Set([
+  "noel", "fete", "fetes", "soiree", "soirees", "grand", "grande", "edition", "saison", "annuel", "annuelle", "nouvel", "nouvelle",
+  "journee", "village", "commune", "place", "salle", "decembre", "janvier", "fevrier", "novembre", "octobre", "septembre",
+  "vendredi", "samedi", "dimanche", "retour", "special", "speciale", "sainte", "saint", "annee",
+  // Genres d'activités : deux concerts différents le même soir dans le même village restent deux événements.
+  "concert", "spectacle", "theatre", "balade", "marche", "souper", "diner", "repas", "tournoi", "brocante", "cinema",
+  "exposition", "atelier", "ateliers", "stage", "conference", "course", "animation", "animations", "festival",
+]);
+const racine = (m) => m.replace(/(s|x)$/, "");
+const motsDistinctifs = (t, village) => {
+  const v = new Set(motsTitre(village).split(" ").map(racine));
+  return new Set([...motsUtiles(t)].filter((m) => m.length >= 5 && !MOTS_COURANTS.has(m)).map(racine).filter((m) => !v.has(m)));
+};
+export function titresLies(a, b, village) {
+  if (titresProches(a, b)) return true;
+  const ma = motsDistinctifs(a, village);
+  for (const m of motsDistinctifs(b, village)) if (ma.has(m)) return true;
+  return false;
+}
 export function titresProches(a, b) {
   const t = motsTitre(a);
   const u = motsTitre(b);
@@ -253,8 +276,9 @@ export function dejaSurLokal(b, existants, lieu) {
   return (
     existants.find((e) => {
       if (!(e.date <= b.date && (e.dateFin ?? e.date) >= b.date)) return false;
-      if (lieu && normaliser(e.village) !== normaliser(lieu.nom) && distanceKm(e, lieu) > RAYON_DOUBLON_KM) return false;
-      return titresProches(b.titre, e.titre);
+      const memeVillage = !!lieu && normaliser(e.village) === normaliser(lieu.nom);
+      if (lieu && !memeVillage && distanceKm(e, lieu) > RAYON_DOUBLON_KM) return false;
+      return memeVillage && e.date === b.date ? titresLies(b.titre, e.titre, lieu.nom) : titresProches(b.titre, e.titre);
     }) ?? null
   );
 }
@@ -301,4 +325,164 @@ export function imageQr(brut) {
     }
   }
   return svg.trimStart().startsWith("<svg") || svg.trimStart().startsWith("<?xml") ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` : "";
+}
+
+// ---------- Capture d'écran (appli 28.1-28.2, 1er déc. 2026) ----------
+// Facebook, Instagram, site web : jamais la photo sur la fiche (noms, photos de profil, commentaires…),
+// Lokal dessine l'affiche à la place. Reconnue par la lecture (capture_ecran) ou par le nom du fichier.
+export const NOM_CAPTURE = /screen[\s_-]?shot|capture[\s_-]?d?[\s_'-]?[ée]cran|bildschirmfoto|schermafbeelding/i;
+export const estCapture = (nomFichier) => !!nomFichier && NOM_CAPTURE.test(nomFichier);
+
+// ---------- Compléter un événement déjà sur Lokal (choix 1 d'Arnaud, 1er déc. 2026, appli 28.3) ----------
+// Le scan remplit seulement les cases vides d'un événement non certifié (affiche scannée, infos importées,
+// agenda d'une commune). La base revérifie tout (completer_evenement) : ceci montre d'avance ce qui sera ajouté.
+export const NOMS_COMPLEMENTS = {
+  heure: "l'heure", heure_fin: "l'heure de fin", prix: "le prix", lieu: "la salle", rue: "l'adresse", description: "la description", photo: "l'affiche",
+};
+const plein = (s) => !!s && String(s).trim() !== "";
+export function aCompleter(b, photo, e) {
+  if (e.certifie || e.prive || e.statut === "annule" || !["affiche", "import", "agenda"].includes(e.source)) return [];
+  const r = [];
+  const heure = plein(b.heure) && !plein(e.heure);
+  if (heure) r.push("heure");
+  if (plein(b.heureFin) && !plein(e.heureFin) && (plein(e.heure) || heure)) r.push("heure_fin");
+  if (b.prix.length && !(e.prix ?? []).length) r.push("prix");
+  if (plein(b.lieu) && !plein(e.lieu)) r.push("lieu");
+  if (plein(b.rue) && !plein(e.rue)) r.push("rue");
+  if (plein(b.description) && !plein(e.description)) r.push("description");
+  if (photo && !e.photo) r.push("photo");
+  return r;
+}
+// « l'heure, le prix et l'affiche »
+export function listeAjouts(champs) {
+  const n = champs.filter((c) => c in NOMS_COMPLEMENTS).map((c) => NOMS_COMPLEMENTS[c]);
+  return n.length <= 1 ? n[0] ?? "" : `${n.slice(0, -1).join(", ")} et ${n[n.length - 1]}`;
+}
+// « L'heure et le prix ajoutés à « Bal du Patro » »
+export function texteComplement(champs, titre) {
+  const liste = listeAjouts(champs);
+  if (!liste) return `Rien de nouveau à ajouter à « ${titre} »`;
+  const n = champs.filter((c) => c in NOMS_COMPLEMENTS).length;
+  return `${liste.charAt(0).toUpperCase()}${liste.slice(1)} ajouté${n > 1 ? "s" : ""} à « ${titre} »`;
+}
+
+// ---------- Plusieurs lectures du même événement dans un même scan (appli 28.4 à 28.5, 1er déc. 2026) ----------
+const INCONNU = "Organisateur inconnu";
+const villagesCompatibles = (a, b) => !a.trim() || !b.trim() || normaliser(a) === normaliser(b);
+const finDe = (x) => x.dateFin ?? x.date;
+// Même événement : titre proche, village identique ou inconnu, et des jours qui se recouvrent ou se suivent
+// (« Noël à Saint-Hubert » ven. 11, sam. 12 et dim. 13 = un seul événement).
+export function memeEvenementLu(a, b) {
+  const seSuivent = b.date <= ajouterJours(finDe(a), 1) && a.date <= ajouterJours(finDe(b), 1);
+  if (!seSuivent || !villagesCompatibles(a.village, b.village)) return false;
+  // Le même jour, dans le même village connu : un mot distinctif en commun suffit.
+  const village = a.village.trim() && b.village.trim() ? a.village : "";
+  return a.date === b.date && village ? titresLies(a.titre, b.titre, village) : titresProches(a.titre, b.titre);
+}
+const joursDe = (x) => x.horaires ?? (x.dateFin ? [] : [{ date: x.date, heure: x.heure, heureFin: x.heureFin }]);
+export function fusionnerBrouillons(a, b) {
+  const texte = (x, y) => (x.trim() ? x : y);
+  const plusLong = (x, y) => (y.trim().length > x.trim().length ? y : x);
+  const description = plusLong(a.description, b.description);
+  const prixDe = b.prix.length > a.prix.length ? b : a;
+  const horaires = [...joursDe(a)];
+  for (const j of joursDe(b)) {
+    const k = horaires.findIndex((h) => h.date === j.date);
+    if (k < 0) horaires.push(j);
+    else if ((!horaires[k].heure && j.heure) || (horaires[k].heure === j.heure && !horaires[k].heureFin && j.heureFin)) horaires[k] = j;
+  }
+  horaires.sort((x, y) => (x.date < y.date ? -1 : 1));
+  const progDe = (x) => x.programme ?? (x.heure ? [{ heure: x.heure, titre: x.titre }] : []);
+  const programme = a.date === b.date ? [...progDe(a)] : undefined;
+  if (programme) for (const q of progDe(b)) if (!programme.some((x) => x.heure === q.heure && normaliser(x.titre) === normaliser(q.titre))) programme.push(q);
+  programme?.sort((x, y) => (x.heure < y.heure ? -1 : 1));
+  const memeJourDeuxHeures = a.date === b.date && !!a.heure && !!b.heure && a.heure !== b.heure;
+  const debut = a.date < b.date ? a.date : b.date;
+  const fin = finDe(a) > finDe(b) ? finDe(a) : finDe(b);
+  return {
+    ...a,
+    categorie: a.categorie === "autre" ? b.categorie : a.categorie,
+    date: debut,
+    dateFin: fin > debut ? fin : null,
+    // Même jour, deux heures (deux concerts d'une même fête) : de la première heure à la dernière.
+    heure: memeJourDeuxHeures ? (a.heure < b.heure ? a.heure : b.heure) : texte(a.heure, b.heure),
+    heureFin: memeJourDeuxHeures ? [a.heureFin, b.heureFin, a.heure, b.heure].filter(Boolean).sort().pop() ?? null : a.heureFin || b.heureFin,
+    lieu: texte(a.lieu, b.lieu),
+    rue: texte(a.rue, b.rue),
+    numero: a.rue.trim() ? a.numero : texte(a.numero, b.numero),
+    codePostal: texte(a.codePostal, b.codePostal),
+    village: texte(a.village, b.village),
+    commune: texte(a.commune, b.commune),
+    organisateur: a.organisateur && a.organisateur !== INCONNU ? a.organisateur : b.organisateur || a.organisateur,
+    email: texte(a.email, b.email),
+    prixTexte: prixDe.prixTexte,
+    prix: prixDe.prix,
+    description,
+    resume: description === a.description ? a.resume : b.resume,
+    etranger: a.etranger && b.etranger,
+    passe: a.passe && b.passe,
+    horaires,
+    programme,
+  };
+}
+// Le programme d'une même journée (« 19:00 Gary Gang · 21:00 la Sono du Borq »), ajouté à la description.
+export function finaliserProgramme(b) {
+  const p = b.programme ?? [];
+  if (p.length < 2 || new Set(p.map((x) => x.heure)).size < 2) return b;
+  const ligne = p.map((x) => `${x.heure} ${x.titre}`).join(" · ");
+  const sans = b.description.replace(/\n?Programme : [^\n]*$/, "").trim();
+  return { ...b, description: `${sans}${sans ? "\n" : ""}Programme : ${ligne}.`.slice(0, 2000) };
+}
+// Après la fusion de plusieurs jours : l'heure du premier jour, et l'horaire de chaque jour dans la description
+// quand il change d'un jour à l'autre (un événement Lokal n'a qu'une heure de début et de fin).
+export function finaliserJours(b) {
+  const h = (b.horaires ?? []).filter((x) => x.date >= b.date && x.date <= finDe(b));
+  if (h.length < 2) return b;
+  const premier = h.find((x) => x.heure) ?? h[0];
+  const memes = h.every((x) => x.heure === premier.heure && x.heureFin === premier.heureFin);
+  const heure = premier.heure || b.heure;
+  if (memes) return { ...b, heure, heureFin: premier.heureFin ?? b.heureFin };
+  const jour = (iso) => formatJour(iso).replace(/^./, (c) => c.toLowerCase());
+  const ligne = h
+    .filter((x) => x.heure)
+    .map((x) => `${jour(x.date)} ${x.heureFin ? `de ${x.heure} à ${x.heureFin}` : `dès ${x.heure}`}`)
+    .join(", ");
+  const sans = b.description.replace(/\n?Horaires : [^\n]*$/, "").trim();
+  const description = ligne ? `${sans}${sans ? "\n" : ""}Horaires : ${ligne}.`.slice(0, 2000) : b.description;
+  return { ...b, heure, heureFin: null, description };
+}
+// Deux lectures du même jour, venues du même endroit d'une même photo (cadres qui se recouvrent en grande partie) :
+// c'est une seule affiche, par exemple un programme de plusieurs concerts.
+export function memeAffiche(x, p) {
+  if (!x.origine || x.origine !== p.origine || x.b.date !== p.b.date) return false;
+  const a = x.b.cadre;
+  const c = p.b.cadre;
+  if (!cadreValide(a) || !cadreValide(c)) return false;
+  const inter = Math.max(0, Math.min(a[2], c[2]) - Math.max(a[0], c[0])) * Math.max(0, Math.min(a[3], c[3]) - Math.max(a[1], c[1]));
+  const plusPetit = Math.min((a[2] - a[0]) * (a[3] - a[1]), (c[2] - c[0]) * (c[3] - c[1]));
+  return inter / plusPetit >= 0.6;
+}
+// Plusieurs lectures du même événement : une seule fiche. Chaque lecture : { b, lieu, photo, doublon, origine }.
+// La photo gardée est la première trouvée ; « Déjà sur Lokal » et les ajouts sont recalculés.
+// perdu(p) : appelé quand la photo d'une lecture absorbée n'est pas gardée (pour la libérer).
+// groupes : les cases (photos) d'où viennent les lectures réunies (champ g de chaque lecture).
+export function fusionnerLectures(liste, perdu = () => undefined) {
+  const avecAjouts = (x) => {
+    const ajouts = x.doublon && !x.b.passe ? aCompleter(x.b, x.photo, x.doublon) : [];
+    return { ...x, ajouts, coche: !x.b.passe && (!x.doublon || ajouts.length > 0) };
+  };
+  const r = [];
+  for (const p of [...liste].sort((x, y) => (x.b.date < y.b.date ? -1 : x.b.date > y.b.date ? 1 : 0))) {
+    const i = r.findIndex((x) => (memeEvenementLu(x.b, p.b) || memeAffiche(x, p)) && (!x.lieu || !p.lieu || x.lieu.nom === p.lieu.nom));
+    if (i < 0) {
+      // Déjà préparée (une première réunion photo par photo) : on garde sa case cochée ou non.
+      r.push(p.ajouts ? p : avecAjouts(p));
+      continue;
+    }
+    const x = r[i];
+    if (x.photo && p.photo && x.photo !== p.photo) perdu(p);
+    const groupes = [...new Set([...(x.groupes ?? [x.g]), ...(p.groupes ?? [p.g])])];
+    r[i] = avecAjouts({ ...x, b: fusionnerBrouillons(x.b, p.b), lieu: x.lieu ?? p.lieu, photo: x.photo ?? p.photo, url: x.url ?? p.url, cleCadre: x.photo ? x.cleCadre : p.cleCadre, doublon: x.doublon ?? p.doublon, groupes });
+  }
+  return r.map((x) => ((x.b.horaires?.length ?? 0) < 2 && (x.b.programme?.length ?? 0) < 2 ? x : avecAjouts({ ...x, b: finaliserProgramme(finaliserJours(x.b)) })));
 }

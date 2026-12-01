@@ -62,7 +62,7 @@ test("les brouillons lus par Claude : prix, date passée, étranger, valeurs net
     { titre: "Brocante", date: "2026-11-01", heure: "08:00", pays: "BE", categorie: "pirate" },
     { titre: "Fête à Givet", date: "2026-11-28", pays: "France" },
   ] }, "2026-11-23");
-  assert.equal(a.heure, "20:00");
+  assert.equal(a.heure, ""); // heure pas écrite (ou fausse) : « Heure à préciser », comme l'appli depuis la v26
   assert.equal(a.codePostal, "");
   assert.equal(a.organisateur, "Organisateur inconnu");
   assert.equal(a.passe, false);

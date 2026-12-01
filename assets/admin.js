@@ -11,6 +11,7 @@ import {
   texteMotif, SIGNALEMENTS_POUR_MASQUER, LIGNES_STATS, formatNombre, lireActivite, NOMS_ECRANS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, natureLien, JOURS_COURTS, resumeActivite,
   detailAlerte, parCommune, communeDuVillage, nomSource, lienSourceValide, versBrouillons, trouverLieu, dejaSurLokal, messageScan,
   cadrePixels, tailleScan, natureTexte, texteOrigine, pluriel, filtrerNonCertifies, dureeImport, emailAdminValide,
+  estCapture, listeAjouts, texteComplement, fusionnerLectures,
 } from "./admin-lib.js";
 import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js";
 
@@ -656,15 +657,20 @@ async function traiter(g, lecture, canvas) {
   const jours = belges.map((b) => b.date).sort();
   const existants = await evenementsEntre(jours[0], jours[jours.length - 1]).catch(() => []);
   const mauvaise = lecture.qualite === "mauvaise";
-  const prets = [];
+  // Capture d'écran (Facebook, Instagram, site web) : jamais la photo sur la fiche, Lokal dessine l'affiche
+  // (appli 28.1, demande d'Arnaud du 1er déc. 2026). Reconnue par la lecture ou par le nom du fichier.
+  const capture = photo && (lecture.capture_ecran === true || g.capture === true);
+  const lues = [];
   for (const b of belges) {
     const lieu = trouverLieu(b, ls);
     const doublon = dejaSurLokal(b, existants, lieu);
-    // Photo floue ou trop sombre, ou texte : pas de photo, l'appli dessine une affiche dans le style Lokal.
-    const blob = mauvaise || !canvas ? null : await recadrer(canvas, b.cadre).catch(() => null);
-    prets.push({ b, lieu, blob, url: blob ? URL.createObjectURL(blob) : null, cleCadre: JSON.stringify(b.cadre), doublon, coche: !doublon && !b.passe });
+    // Photo floue ou trop sombre, capture d'écran, ou texte : pas de photo, Lokal dessine une affiche dans son style.
+    const blob = mauvaise || capture || !canvas ? null : await recadrer(canvas, b.cadre).catch(() => null);
+    lues.push({ b, lieu, photo: blob, url: blob ? URL.createObjectURL(blob) : null, cleCadre: JSON.stringify(b.cadre), doublon, origine: g.id, g });
   }
-  return Object.assign(g, { etat: "pret", prets, mauvaise });
+  // Plusieurs lectures du même événement sur cette photo (jours qui se suivent, programme d'une même fête) : une seule fiche.
+  const prets = fusionnerLectures(lues, (x) => x.url && URL.revokeObjectURL(x.url));
+  return Object.assign(g, { etat: "pret", prets, mauvaise, capture });
 }
 
 function choisirVillage(g, p, conteneur) {
@@ -690,6 +696,9 @@ function afficherEntete() {
   );
 }
 
+// À publier, ou à compléter quand l'événement est déjà sur Lokal et que le scan apporte des infos qui manquent.
+const aTraiter = (p) => p.coche && !p.b.passe && (!p.doublon || p.ajouts.length > 0);
+
 function afficherGroupe(g) {
   const n = lot.groupes.length;
   const i = lot.groupes.indexOf(g);
@@ -701,14 +710,19 @@ function afficherGroupe(g) {
   if (g.etat === "erreur") {
     return vider(g.noeud, kicker, el("div", { class: "bandeau danger", role: "alert" }, el("b", { texte: "Pas d'événement à publier" }), el("span", { texte: g.message })), el("div", { class: "actions" }, ignorer("Retirer cette photo")));
   }
+  if (g.etat === "reuni") {
+    return vider(g.noeud, kicker, el("div", { class: "bandeau" }, el("b", { texte: "Même événement qu'une autre photo" }), el("span", { texte: g.message })), el("div", { class: "actions" }, ignorer("Retirer cette photo")));
+  }
   if (g.etat === "publie") {
     const pub = g.publies;
+    const comp = g.completes ?? [];
     return vider(
       g.noeud,
       kicker,
-      el("h2", { class: "h-bloc", texte: `${pluriel(pub.length, "événement publié", "événements publiés")} · non certifié${pub.length > 1 ? "s" : ""}` }),
+      el("h2", { class: "h-bloc", texte: pub.length ? `${pluriel(pub.length, "événement publié", "événements publiés")} · non certifié${pub.length > 1 ? "s" : ""}` : pluriel(comp.length, "événement complété", "événements complétés") }),
+      ...comp.map((c) => el("div", { class: "membre" }, el("div", {}, el("span", { class: "titre-ev", texte: c.texte })), el("button", { class: "btn sec petit", type: "button", texte: "Voir", onclick: () => voir(c.id) }))),
       ...pub.map((e) =>
-        el("div", { class: "membre" }, el("div", {}, el("span", { class: "titre-ev" }, icone(e.categorie, true), e.titre), el("span", { class: "detail", texte: `${formatJour(e.date_debut)} · ${String(e.heure_debut).slice(0, 5)} · ${e.village}` })), el("button", { class: "btn sec petit", type: "button", texte: "Voir", onclick: () => voir(e.id) })),
+        el("div", { class: "membre" }, el("div", {}, el("span", { class: "titre-ev" }, icone(e.categorie, true), e.titre), el("span", { class: "detail", texte: `${formatJour(e.date_debut)} · ${e.journee ? "Heure à préciser" : String(e.heure_debut).slice(0, 5)} · ${e.village}` })), el("button", { class: "btn sec petit", type: "button", texte: "Voir", onclick: () => voir(e.id) })),
       ),
       n > 1 ? null : el("div", { class: "actions" }, el("button", { class: "btn sec", type: "button", texte: "Scanner autre chose", onclick: fermerResultat })),
     );
@@ -716,15 +730,18 @@ function afficherGroupe(g) {
   const { prets, mauvaise, source } = g;
   const depuisTexte = source.type === "import";
   const nb = prets.length;
-  const aPublier = prets.filter((p) => p.coche && !p.doublon && !p.b.passe);
+  const aPublier = prets.filter(aTraiter);
   const ligne = (t, v) => el("p", { class: "ligne-lue" }, el("span", { class: "detail", texte: `${t} : ` }), v);
-  const publier = el("button", { class: "btn", type: "button", texte: "Publier la sélection", onclick: () => publierScan(g, publier) });
+  const nbComp = aPublier.filter((p) => p.doublon).length;
+  const titreBouton = nbComp === aPublier.length ? (nbComp > 1 ? `Compléter ${nbComp} événements` : "Compléter l'événement") : "Publier la sélection";
+  const publier = el("button", { class: "btn", type: "button", texte: titreBouton, onclick: () => publierScan(g, publier) });
   vider(
     g.noeud,
     kicker,
     el("h2", { class: "h-bloc", texte: depuisTexte ? `${nb} événement${nb > 1 ? "s" : ""} trouvé${nb > 1 ? "s" : ""}` : `${nb} affiche${nb > 1 ? "s" : ""} trouvée${nb > 1 ? "s" : ""}` }),
     el("p", { class: "note", texte: `Source : ${source.nom ?? (depuisTexte ? "texte collé" : "photo")}.${depuisTexte ? " Chaque événement aura une fiche dans le style Lokal à la place d'une photo d'affiche." : ""}` }),
     mauvaise ? el("p", { class: "note" }, el("b", { texte: "Photo peu lisible : " }), "on affiche une reproduction de l'affiche dans le style Lokal à la place.") : null,
+    g.capture && !mauvaise ? el("p", { class: "note" }, el("b", { texte: "Capture d'écran : " }), "Lokal dessine l'affiche à la place de la photo.") : null,
     ...prets.map((p) => {
       const b = p.b;
       const corps = el(
@@ -734,7 +751,7 @@ function afficherGroupe(g) {
         b.passe
           ? el("div", { class: "bandeau danger" }, el("b", { texte: "Date passée" }), el("span", { texte: "Cet événement est déjà passé : il ne sera pas ajouté à la carte." }))
           : p.doublon
-            ? el("div", { class: "bandeau" }, el("b", { texte: "Déjà sur Lokal" }), el("span", { texte: "Ton scan confirme l'événement. Il n'est pas publié une deuxième fois." }), el("button", { class: "btn sec petit", type: "button", texte: "Voir l'événement", onclick: () => voir(p.doublon.id) }))
+            ? el("div", { class: "bandeau" }, el("b", { texte: "Déjà sur Lokal" }), el("span", { texte: p.ajouts.length ? `Il n'est pas publié une deuxième fois, mais ton scan peut lui ajouter ${listeAjouts(p.ajouts)}. Ce qui est déjà écrit ne change pas.` : "Ton scan confirme l'événement. Il n'est pas publié une deuxième fois." }), el("button", { class: "btn sec petit", type: "button", texte: "Voir l'événement", onclick: () => voir(p.doublon.id) }))
             : null,
         // L'affiche à côté de ce qui a été lu (l'une sous l'autre quand la place manque), pour comparer.
         el(
@@ -745,7 +762,7 @@ function afficherGroupe(g) {
             "div",
             { class: "lu-infos" },
             ligne("Date", b.dateFin ? `Du ${formatJour(b.date)} au ${formatJour(b.dateFin)}` : formatJour(b.date)),
-            ligne("Heure", b.heureFin ? `${b.heure} → ${b.heureFin}` : b.heure),
+            ligne("Heure", !b.heure ? "pas écrite · « Heure à préciser »" : b.heureFin ? `${b.heure} → ${b.heureFin}` : b.heure),
             ligne("Lieu", [b.lieu, p.lieu ? libelleLieu(p.lieu) : b.village || "à préciser"].filter(Boolean).join(", ")),
             ligne("Organisateur", b.organisateur),
             b.prixTexte ? ligne("Prix", b.prixTexte) : null,
@@ -756,8 +773,8 @@ function afficherGroupe(g) {
         ),
       );
       if (!b.passe && !p.doublon && !p.lieu) choisirVillage(g, p, corps);
-      const caseP = !b.passe && !p.doublon
-        ? el("input", { type: "checkbox", checked: p.coche, "aria-label": `Publier « ${b.titre} »`, onchange: (e) => ((p.coche = e.target.checked), afficherGroupe(g)) })
+      const caseP = !b.passe && (!p.doublon || p.ajouts.length)
+        ? el("input", { type: "checkbox", checked: p.coche, "aria-label": `${p.doublon ? "Compléter" : "Publier"} « ${b.titre} »`, onchange: (e) => ((p.coche = e.target.checked), afficherGroupe(g)) })
         : el("span");
       return el("article", { class: "brouillon" }, caseP, corps);
     }),
@@ -803,13 +820,15 @@ function finLot() {
 }
 
 async function publierScan(g, bouton) {
-  const aPublier = g.prets.filter((p) => p.coche && !p.doublon && !p.b.passe);
-  const sansLieu = aPublier.find((p) => !p.lieu);
+  const aPublier = g.prets.filter(aTraiter);
+  const sansLieu = aPublier.find((p) => !p.doublon && !p.lieu);
   if (sansLieu) return toast(`Choisis d'abord la commune de « ${sansLieu.b.titre} »`);
+  const texteBouton = bouton.textContent;
   bouton.disabled = true;
   bouton.setAttribute("aria-busy", "true");
-  bouton.textContent = "Publication…";
+  bouton.textContent = aPublier.every((p) => p.doublon) ? "Envoi…" : "Publication…";
   const publies = [];
+  const completes = [];
   try {
     const { data: s } = await sb().auth.getSession();
     const uid = s.session?.user?.id;
@@ -817,9 +836,45 @@ async function publierScan(g, bouton) {
     const ls = await chargerLieux();
     const photos = {}; // une même affiche à plusieurs dates : une seule photo
     const salles = {}; // une même salle : une seule recherche
+    const envoyerPhoto = async (p) => {
+      if (!p.photo) return null;
+      if (!(p.cleCadre in photos)) {
+        const c = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+        const up = await sb().storage.from("affiches").upload(c, p.photo, { contentType: "image/jpeg", upsert: false });
+        if (up.error) throw up.error;
+        photos[p.cleCadre] = c;
+      }
+      return photos[p.cleCadre];
+    };
     for (const p of aPublier) {
-      const lieu = p.lieu;
       let b = p.b;
+      if (p.doublon) {
+        // Déjà sur Lokal : on complète seulement les cases vides (la base revérifie tout, appli 28.3).
+        const d = p.doublon;
+        const infos = {};
+        if (p.ajouts.includes("heure")) infos.heure = b.heure;
+        if (p.ajouts.includes("heure_fin") && b.heureFin) infos.heure_fin = b.heureFin;
+        if (p.ajouts.includes("prix")) infos.prix = b.prix;
+        if (p.ajouts.includes("lieu")) infos.lieu = b.lieu;
+        if (p.ajouts.includes("description")) infos.description = b.description;
+        if (p.ajouts.includes("rue")) {
+          Object.assign(infos, { rue: b.rue, ...(b.numero ? { numero: b.numero } : {}), ...(b.codePostal ? { code_postal: b.codePostal } : {}) });
+          const pos = await positionDepuisAdresse({ village: d.village, rue: b.rue, numero: b.numero, codePostal: b.codePostal || d.codePostal || "" }, ls);
+          if (pos) Object.assign(infos, { lat: pos.lat, lng: pos.lng });
+        }
+        if (p.ajouts.includes("photo")) {
+          const chemin = await envoyerPhoto(p);
+          if (chemin) infos.photo = chemin;
+        }
+        const { data, error } = await sb().rpc("completer_evenement", { ev: d.id, infos });
+        if (error) throw error;
+        const texte = texteComplement(Array.isArray(data) ? data : [], d.titre);
+        toast(texte);
+        completes.push({ id: d.id, texte });
+        p.publie = true;
+        continue;
+      }
+      const lieu = p.lieu;
       // La position vient de l'adresse. Sans rue mais avec le nom de la salle : on cherche la salle. Sinon le centre du village.
       let pos = lieu;
       if (b.rue) pos = (await positionDepuisAdresse({ village: lieu.nom, rue: b.rue, numero: b.numero, codePostal: b.codePostal }, ls)) ?? lieu;
@@ -832,51 +887,45 @@ async function publierScan(g, bouton) {
           b = { ...b, rue: t.rue, numero: t.numero, codePostal: b.codePostal || t.codePostal };
         }
       }
-      let chemin = null;
-      if (p.blob) {
-        if (!(p.cleCadre in photos)) {
-          const c = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-          const up = await sb().storage.from("affiches").upload(c, p.blob, { contentType: "image/jpeg", upsert: false });
-          if (up.error) throw up.error;
-          photos[p.cleCadre] = c;
-        }
-        chemin = photos[p.cleCadre];
-      }
+      const chemin = await envoyerPhoto(p);
+      // Heure pas écrite : enregistré sans heure, « Heure à préciser » (comme l'appli depuis la v26).
+      const sansHeure = !b.heure;
       const ligne = versLigne({
-        organisateur: b.organisateur, titre: b.titre, categorie: b.categorie, date: b.date, dateFin: b.dateFin, heure: b.heure, heureFin: b.heureFin,
+        organisateur: b.organisateur, titre: b.titre, categorie: b.categorie, date: b.date, dateFin: b.dateFin, heure: sansHeure ? "00:00" : b.heure, heureFin: sansHeure ? null : b.heureFin,
         village: lieu.nom, lieu: b.lieu, rue: b.rue, numero: b.numero, codePostal: b.codePostal, lat: pos.lat, lng: pos.lng,
         description: b.description, prix: b.prix, photo: chemin,
       });
       const { data, error } = await sb()
         .from("evenements")
-        .insert({ ...ligne, source: g.source.type, source_url: g.source.url, source_nom: g.source.nom })
-        .select("id,titre,categorie,date_debut,heure_debut,village")
+        .insert({ ...ligne, source: g.source.type, source_url: g.source.url, source_nom: g.source.nom, ...(sansHeure ? { journee: true } : {}) })
+        .select("id,titre,categorie,date_debut,heure_debut,village,journee")
         .single();
       if (error) throw error;
       publies.push(data);
       p.publie = true;
     }
   } catch (err) {
-    if (!publies.length) {
+    if (!publies.length && !completes.length) {
       toast(messageErreur(err));
       bouton.disabled = false;
       bouton.removeAttribute("aria-busy");
-      bouton.textContent = "Publier la sélection";
+      bouton.textContent = texteBouton;
       return;
     }
-    // Une partie seulement est publiée : on retire ces brouillons-là et on garde les autres, pour réessayer.
-    toast(`${pluriel(publies.length, "événement publié", "événements publiés")}. Les autres n'ont pas marché : réessaie.`);
+    // Une partie seulement est faite : on retire ces brouillons-là et on garde les autres, pour réessayer.
+    toast(`${pluriel(publies.length + completes.length, "événement traité", "événements traités")}. Les autres n'ont pas marché : réessaie.`);
     nonCertifies = null;
     if (!lot?.groupes.includes(g)) return;
     g.prets = g.prets.filter((p) => !p.publie);
     g.dejaPublies = [...(g.dejaPublies ?? []), ...publies];
+    g.dejaCompletes = [...(g.dejaCompletes ?? []), ...completes];
     afficherGroupe(g);
     return;
   }
   nonCertifies = null;
   if (!lot?.groupes.includes(g)) return;
   liberer(g);
-  Object.assign(g, { etat: "publie", publies: [...(g.dejaPublies ?? []), ...publies] });
+  Object.assign(g, { etat: "publie", publies: [...(g.dejaPublies ?? []), ...publies], completes: [...(g.dejaCompletes ?? []), ...completes] });
   afficherGroupe(g);
 }
 
@@ -894,7 +943,8 @@ async function scannerPhotos(liste) {
   if (ecartees) toast(`${pluriel(ecartees, "fichier ignoré", "fichiers ignorés")} : pas une photo JPEG, PNG ou WebP, ou plus de 15 Mo`);
   if (bonnes.length > MAX_PHOTOS) toast(`${MAX_PHOTOS} photos au maximum à la fois : les ${MAX_PHOTOS} premières sont lues`);
   const source = { type: "affiche", url: lien || null, nom: lien ? nomSource(lien) : null };
-  const groupes = bonnes.slice(0, MAX_PHOTOS).map((f) => ({ fichier: f, nom: bonnes.length > 1 ? f.name.slice(0, 60) : "", etat: "attente", source }));
+  // capture : le nom du fichier dit que c'est une capture d'écran (« Screenshot_…_Facebook.jpg »), appli 28.2.
+  const groupes = bonnes.slice(0, MAX_PHOTOS).map((f, i) => ({ id: `photo-${Date.now()}-${i}`, fichier: f, capture: estCapture(f.name), nom: bonnes.length > 1 ? f.name.slice(0, 60) : "", etat: "attente", source }));
   nouveauLot(groupes);
   const monLot = lot;
   let arret = null;
@@ -930,7 +980,28 @@ async function scannerPhotos(liste) {
     else liberer(g);
     afficherEntete();
   }
+  reunirPhotos(monLot);
   finLot();
+}
+
+// Plusieurs photos du même événement (captures et affiche d'une même sortie, ou un jour par photo) : une seule fiche,
+// dans la case de la première photo ; les autres cases le disent (appli 28.4, remarque d'Arnaud du 1er déc. 2026).
+function reunirPhotos(monLot) {
+  if (lot !== monLot) return;
+  const groupes = monLot.groupes.filter((g) => g.etat === "pret" && !g.dejaPublies?.length && !g.dejaCompletes?.length);
+  if (groupes.length < 2) return;
+  const lues = groupes.flatMap((g) => g.prets.map((p) => ({ ...p, g })));
+  const reunies = fusionnerLectures(lues, (x) => x.url && URL.revokeObjectURL(x.url));
+  if (reunies.length === lues.length) return;
+  for (const g of groupes) {
+    g.prets = reunies.filter((p) => p.g === g);
+    if (!g.prets.length) {
+      const avec = reunies.find((p) => p.groupes?.includes(g))?.g ?? groupes[0];
+      Object.assign(g, { etat: "reuni", message: `Réuni avec la photo ${monLot.groupes.indexOf(avec) + 1} : c'est le même événement.` });
+    }
+    afficherGroupe(g);
+  }
+  toast(`${lues.length} lectures réunies en ${pluriel(reunies.length, "événement")} : certaines photos montraient le même`);
 }
 $("fichier-scan").addEventListener("change", (e) => {
   scannerPhotos(e.target.files);
@@ -945,7 +1016,7 @@ depot.addEventListener("drop", (e) => {
 });
 // Un texte collé ou le lien d'une page : même lecture, même résultat (un lien seul se lit comme une page).
 async function lireTexteOuLien(n) {
-  const g = { nom: "", etat: "lecture", source: n.lien ? { type: "import", url: n.lien, nom: nomSource(n.lien) } : { type: "import", url: null, nom: null } };
+  const g = { id: `texte-${Date.now()}`, nom: "", etat: "lecture", source: n.lien ? { type: "import", url: n.lien, nom: nomSource(n.lien) } : { type: "import", url: null, nom: null } };
   nouveauLot([g]);
   const monLot = lot;
   const auj = aujourdhuiBelgique();
