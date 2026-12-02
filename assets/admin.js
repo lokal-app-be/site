@@ -9,7 +9,7 @@ import {
 } from "./lokal.js";
 import {
   texteMotif, SIGNALEMENTS_POUR_MASQUER, LIGNES_STATS, formatNombre, lireActivite, NOMS_ECRANS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, natureLien, JOURS_COURTS, resumeActivite,
-  detailAlerte, parCommune, communeDuVillage, nomSource, lienSourceValide, versBrouillons, trouverLieu, dejaSurLokal, messageScan,
+  detailAlerte, parCommune, communeDuVillage, nomSource, lienSourceValide, versBrouillons, trouverLieu, dejaSurLokal, joursAVerifier, messageScan,
   cadrePixels, tailleScan, natureTexte, texteOrigine, pluriel, filtrerNonCertifies, dureeImport, emailAdminValide,
   estCapture, listeAjouts, texteComplement, fusionnerLectures,
 } from "./admin-lib.js";
@@ -663,7 +663,7 @@ async function traiter(g, lecture, canvas) {
   const lues = [];
   for (const b of belges) {
     const lieu = trouverLieu(b, ls);
-    const doublon = dejaSurLokal(b, existants, lieu);
+    const doublon = dejaSurLokal(b, existants, lieu, ls);
     // Photo floue ou trop sombre, capture d'écran, ou texte : pas de photo, Lokal dessine une affiche dans son style.
     const blob = mauvaise || capture || !canvas ? null : await recadrer(canvas, b.cadre).catch(() => null);
     lues.push({ b, lieu, photo: blob, url: blob ? URL.createObjectURL(blob) : null, cleCadre: JSON.stringify(b.cadre), doublon, origine: g.id, g });
@@ -753,6 +753,9 @@ function afficherGroupe(g) {
           : p.doublon
             ? el("div", { class: "bandeau" }, el("b", { texte: "Déjà sur Lokal" }), el("span", { texte: p.ajouts.length ? `Il n'est pas publié une deuxième fois, mais ton scan peut lui ajouter ${listeAjouts(p.ajouts)}. Ce qui est déjà écrit ne change pas.` : "Ton scan confirme l'événement. Il n'est pas publié une deuxième fois." }), el("button", { class: "btn sec petit", type: "button", texte: "Voir l'événement", onclick: () => voir(p.doublon.id) }))
             : null,
+        !p.doublon && joursAVerifier(b)
+          ? el("div", { class: "bandeau" }, el("b", { texte: "Quels jours ?" }), el("span", { texte: "Sur une période, Lokal affiche « chaque jour ». Un spectacle ne se joue pas tous les jours : vérifie les dates sur l'affiche avant de publier." }))
+          : null,
         // L'affiche à côté de ce qui a été lu (l'une sous l'autre quand la place manque), pour comparer.
         el(
           "div",
