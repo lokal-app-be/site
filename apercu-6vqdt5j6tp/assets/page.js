@@ -1,5 +1,5 @@
 // Commun à toutes les pages de lokalapp.be : les vraies icônes de l'appli dans les visuels, et « Remonter en haut ».
-import { CATEGORIES, svgIcone, SUPABASE_URL } from "./lokal.js?v=8076ce9e0d";
+import { CATEGORIES, svgIcone, SUPABASE_URL } from "./lokal.js?v=2be0397a02";
 
 document.querySelectorAll("[data-icone]").forEach((n) => {
   const cat = n.getAttribute("data-icone");
@@ -29,3 +29,8 @@ if (lienCompte) {
     // stockage bloqué : on garde « Se connecter »
   }
 }
+
+// Infos légales (Arnaud, 2 déc. 2026) : les anciennes adresses /conditions et /mentions-legales montrent la même page
+// (Google Play et l'appli ouvrent ces adresses) : on descend à la bonne partie.
+const partie = { "/conditions": "conditions", "/mentions-legales": "mentions-legales" }[location.pathname.replace(/^\/apercu-[^/]+/, "").replace(/\.html$/, "")];
+if (partie && !location.hash) document.getElementById(partie)?.scrollIntoView({ behavior: "instant" });
