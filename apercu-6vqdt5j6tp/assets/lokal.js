@@ -66,7 +66,7 @@ export function svgIcone(cat) {
 }
 
 // ---------- Textes ----------
-export const normaliser = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+export const normaliser = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae"); // « cœur » = « coeur » (appli 28.5)
 
 // ---------- Dates (src/lib/dates.ts), toujours à l'heure belge ----------
 const pad = (n) => String(n).padStart(2, "0");

@@ -1,10 +1,10 @@
 // Page « Ajouter un événement » : connexion au compte Lokal, puis le formulaire (mêmes règles que l'appli).
-import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu, codePostalDuLieu } from "./lokal.js?v=2e65eb3d01";
-import { sb, moi, seDeconnecter } from "./compte.js?v=2e65eb3d01";
-import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=2e65eb3d01";
+import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu, codePostalDuLieu } from "./lokal.js?v=8076ce9e0d";
+import { sb, moi, seDeconnecter } from "./compte.js?v=8076ce9e0d";
+import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=8076ce9e0d";
 import {
   verifier, datesSerie, nouvelleSerie, positionDepuisAdresse, versLigne, lirePrix, messageErreur, REPETITIONS, DUREE_SERIE_JOURS, tailleReduite,
-} from "./formulaire.js?v=2e65eb3d01";
+} from "./formulaire.js?v=8076ce9e0d";
 
 const aujourdhui = aujourdhuiBelgique();
 const VUES = ["chargement", "connexion", "creer", "code", "oubli", "formulaire", "publie"];
@@ -63,6 +63,9 @@ async function chargerProfils() {
   const sel = form.createur;
   sel.replaceChildren(new Option("Choisis…", ""), new Option(`Moi (${compte.nom})`, "moi"), ...profils.map((p) => new Option(String(p.nom), String(p.id))));
   $("#ligne-profil").hidden = profils.length === 0;
+  // « + Créer un événement » depuis l'espace créateur (Profil) : ce profil est déjà choisi.
+  const demande = new URLSearchParams(location.search).get("profil");
+  if (demande && profils.some((p) => String(p.id) === demande)) sel.value = demande;
 }
 
 // Type de sortie
