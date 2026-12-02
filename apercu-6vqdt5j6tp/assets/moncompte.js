@@ -1,13 +1,14 @@
-// Page « Mon compte » (choix 1 d'Arnaud du 24 nov. 2026) : se connecter avec le même compte que l'appli,
+// Page « Profil » (ex-« Mon compte », choix 1 d'Arnaud du 24 nov. 2026, renommée le 1er déc. 2026) : se connecter avec le même compte que l'appli,
 // voir son profil et ses événements publiés, se déconnecter, supprimer son compte (comme dans l'appli).
 // Les règles d'accès de la base (RLS) ne donnent que MES événements et MON profil.
-import { CATEGORIES, COLONNES, svgIcone, aujourdhuiBelgique, depuisLigne, pastilleDate } from "./lokal.js?v=2e65eb3d01";
-import { sb, moi, seDeconnecter, etatMien, trierMiens } from "./compte.js?v=2e65eb3d01";
-import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=2e65eb3d01";
+import { CATEGORIES, COLONNES, svgIcone, aujourdhuiBelgique, depuisLigne, pastilleDate } from "./lokal.js?v=8076ce9e0d";
+import { sb, moi, seDeconnecter, etatMien, trierMiens } from "./compte.js?v=8076ce9e0d";
+import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=8076ce9e0d";
+import { chargerCreateur, oublierCreateur } from "./createur.js?v=8076ce9e0d";
 
 const aujourdhui = aujourdhuiBelgique();
 const VUES = ["chargement", "connexion", "creer", "code", "oubli"];
-const BLOCS_COMPTE = ["compte", "miens", "supprimer"];
+const BLOCS_COMPTE = ["compte", "miens", "createur", "supprimer"];
 let compte = null;
 
 function el(tag, cls, txt) {
@@ -22,7 +23,7 @@ function montrer(vue) {
   if (vue !== "connexion") $("#t-cnx").textContent = "Connecte-toi";
   for (const v of BLOCS_COMPTE) $("#" + v).hidden = vue !== "compte";
   const lien = $("#lien-compte");
-  if (lien) lien.textContent = vue === "compte" ? "Mon compte" : "Se connecter";
+  if (lien) lien.textContent = vue === "compte" ? "Profil" : "Se connecter";
   if (vue === "chargement" || document.activeElement === document.body) return;
   $(vue === "compte" ? "#t-compte" : `#${vue} h2, #${vue} input`)?.focus?.({ preventScroll: false });
 }
@@ -61,6 +62,7 @@ async function lancer(message) {
   msg.hidden = !message;
   montrer("compte");
   chargerMiens();
+  chargerCreateur(compte, aujourdhui);
   // Équipe Lokal : le lien vers l'Admin (la base vérifie elle-même, ce lien n'ouvre rien d'autre).
   sb().rpc("admin_statut").then(({ data }) => ($("#lien-admin").hidden = !["ok", "code_a_creer", "code_a_taper"].includes(data)), () => undefined);
 }
@@ -120,6 +122,7 @@ brancherConnexion({ montrer, apres: (message) => demarrer(message) });
 $("#deconnexion").addEventListener("click", async () => {
   await seDeconnecter();
   compte = null;
+  oublierCreateur();
   montrer("connexion");
 });
 
