@@ -29,3 +29,8 @@ if (lienCompte) {
     // stockage bloqué : on garde « Se connecter »
   }
 }
+
+// Infos légales (Arnaud, 2 déc. 2026) : les anciennes adresses /conditions et /mentions-legales montrent la même page
+// (Google Play et l'appli ouvrent ces adresses) : on descend à la bonne partie.
+const partie = { "/conditions": "conditions", "/mentions-legales": "mentions-legales" }[location.pathname.replace(/^\/apercu-[^/]+/, "").replace(/\.html$/, "")];
+if (partie && !location.hash) document.getElementById(partie)?.scrollIntoView({ behavior: "instant" });

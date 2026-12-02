@@ -59,7 +59,7 @@ test("aucune donnée insérée comme du code : innerHTML seulement pour les icô
 });
 
 test("mêmes en-tête et pied de page sur toutes les pages publiques", () => {
-  const publiques = ["index.html", "organisateurs.html", "communes.html", "ajouter.html", "compte.html", "conditions.html", "confidentialite.html", "mentions-legales.html", "supprimer-compte.html"];
+  const publiques = ["index.html", "organisateurs.html", "communes.html", "ajouter.html", "compte.html", "infos-legales.html", "conditions.html", "confidentialite.html", "mentions-legales.html", "supprimer-compte.html"];
   const sans = (x) => x?.replace(/ aria-current="page"/g, "").replaceAll('href="/#', 'href="#'); // sur l'accueil, « La carte » est sur la même page
   const tete = (f) => sans(lire(f).match(/<header class="tete[\s\S]*?<\/header>/)?.[0]);
   const pied = (f) => sans(lire(f).match(/<footer[\s\S]*?<\/footer>/)?.[0]);
@@ -81,4 +81,15 @@ test("la page de suppression du compte reste en place (Google Play la demande)",
   const s = lire("supprimer-compte.html");
   assert.match(s, /supprimer ton compte/i);
   assert.match(lire("sitemap.xml") + lire("robots.txt") + s, /supprimer-compte/);
+});
+
+test("Infos légales : une seule page, les anciennes adresses montrent la même, le nom de l'éditeur seulement en bas", () => {
+  const page = lire("infos-legales.html");
+  for (const f of ["confidentialite.html", "conditions.html", "mentions-legales.html"]) assert.equal(lire(f), page, `${f} doit être une copie exacte de infos-legales.html`);
+  const ordre = ["id=\"confidentialite\"", "id=\"conditions\"", "id=\"mentions-legales\""].map((x) => page.indexOf(x));
+  assert.ok(ordre[0] > 0 && ordre[0] < ordre[1] && ordre[1] < ordre[2], "ordre : confidentialité, conditions, mentions légales");
+  const nom = /G[ée]rome/g;
+  assert.equal(page.match(nom)?.length, 1, "le nom n'apparaît qu'une fois");
+  assert.ok(page.search(nom) > ordre[2], "le nom est dans les mentions légales, en dernier");
+  assert.match(lire("sitemap.xml"), /infos-legales/);
 });
