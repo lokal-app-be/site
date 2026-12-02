@@ -170,3 +170,16 @@ export function tailleReduite(l, h, max = LARGEUR_AFFICHE) {
   if (l <= max) return { l, h };
   return { l: max, h: Math.round((h * max) / l) };
 }
+
+// « Tu as déjà un lien ? » (module lien, 2 déc. 2026) : mêmes règles que la base (proposer_lien) :
+// http ou https, pas de « @ » (identifiant caché ou adresse e-mail), un vrai nom de site (avec un point).
+export function lienEnvoyable(u) {
+  const t = String(u ?? "").trim();
+  if (!t || t.length > 500 || /[\s@]/.test(t) || !/^https?:\/\//i.test(t)) return false;
+  try {
+    const l = new URL(t);
+    return (l.protocol === "http:" || l.protocol === "https:") && l.hostname.includes(".") && !l.hostname.endsWith(".");
+  } catch {
+    return false;
+  }
+}

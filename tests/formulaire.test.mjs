@@ -100,3 +100,14 @@ test("Prix : un nombre infini (1e500) est refusé comme un texte", () => {
   assert.equal(verifier({ ...payant, prix: [{ nom: "", montant: "-2" }] }).champ, "prix");
   assert.equal(verifier({ ...payant, prix: [{ nom: "", montant: "5,50" }] }), null);
 });
+
+test("lien envoyé depuis « Tu as déjà un lien ? » : mêmes règles que la base", async () => {
+  const { lienEnvoyable } = await import("../assets/formulaire.js");
+  assert.equal(lienEnvoyable("https://www.facebook.com/events/123"), true);
+  assert.equal(lienEnvoyable("http://bibliotheque.rouvroy.be/event/x"), true);
+  assert.equal(lienEnvoyable("javascript:alert(1)"), false);
+  assert.equal(lienEnvoyable("https://nom:motdepasse@site.be"), false);
+  assert.equal(lienEnvoyable("https://localhost/x"), false);
+  assert.equal(lienEnvoyable("facebook.com/events/1"), false);
+  assert.equal(lienEnvoyable("https://site.be/a b"), false);
+});

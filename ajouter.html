@@ -102,6 +102,18 @@
     </form>
   </section>
 
+  <!-- 5a. Déjà un lien ? (module lien, « ok module lien » d'Arnaud du 2 déc. 2026, mêmes textes que l'appli) -->
+  <section class="bloc lien-propose" id="lien-propose" hidden aria-labelledby="t-lien">
+    <h2 class="cs-titre" id="t-lien">Tu as déjà un lien ?</h2>
+    <p class="intro">Tu as déjà un lien vers ton événement (Facebook, site…) ? Colle-le, on l'ajoute dans les jours qui suivent.</p>
+    <form class="lien-ligne" id="f-lien" novalidate>
+      <input class="champ" name="lien" type="url" inputmode="url" maxlength="500" placeholder="https://…" aria-label="Lien vers ton événement" autocomplete="url">
+      <button class="btn" type="submit">Envoyer le lien</button>
+    </form>
+    <p class="erreur" role="alert" hidden></p>
+    <p class="merci" role="status" hidden>Merci ! On l'ajoute dans les jours qui suivent.</p>
+  </section>
+
   <!-- 5. Le formulaire -->
   <form class="bloc formulaire" id="formulaire" hidden novalidate aria-label="Ton événement">
     <div class="connecte"><span>Connecté · <b id="mon-nom"></b></span><button class="lien-btn" type="button" id="deconnexion">Me déconnecter</button></div>
