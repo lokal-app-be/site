@@ -102,18 +102,6 @@
     </form>
   </section>
 
-  <!-- 5a. Déjà un lien ? (module lien, « ok module lien » d'Arnaud du 2 déc. 2026, mêmes textes que l'appli) -->
-  <section class="bloc lien-propose" id="lien-propose" hidden aria-labelledby="t-lien">
-    <h2 class="cs-titre" id="t-lien">Tu as déjà un lien ?</h2>
-    <p class="intro">Tu as déjà un lien vers ton événement (Facebook, site…) ? Colle-le, on l'ajoute dans les jours qui suivent.</p>
-    <form class="lien-ligne" id="f-lien" novalidate>
-      <input class="champ" name="lien" type="url" inputmode="url" maxlength="500" placeholder="https://…" aria-label="Lien vers ton événement" autocomplete="url">
-      <button class="btn" type="submit">Envoyer le lien</button>
-    </form>
-    <p class="erreur" role="alert" hidden></p>
-    <p class="merci" role="status" hidden>Merci ! On l'ajoute dans les jours qui suivent.</p>
-  </section>
-
   <!-- 5. Le formulaire -->
   <form class="bloc formulaire" id="formulaire" hidden novalidate aria-label="Ton événement">
     <div class="connecte"><span>Connecté · <b id="mon-nom"></b></span><button class="lien-btn" type="button" id="deconnexion">Me déconnecter</button></div>
@@ -151,6 +139,19 @@
     <p class="erreur" role="alert" hidden></p>
     <div class="f-bas"><button class="btn" type="submit" id="publier">Publier</button><span class="note-f">En publiant, tu confirmes que les infos sont justes.</span></div>
   </form>
+
+  <!-- 5b. Déjà un lien ? En bas de la page, sous le formulaire, comme l'appli (capture d'Arnaud du 2 déc.) (module lien, « ok module lien » d'Arnaud du 2 déc. 2026, mêmes textes que l'appli) -->
+  <section class="bloc lien-propose" id="lien-propose" hidden aria-labelledby="t-lien">
+    <h2 class="cs-titre" id="t-lien">Tu as déjà un lien ?</h2>
+    <p class="intro">Tu as déjà un lien vers ton événement (Facebook, site…) ? Colle-le, on l'ajoute dans les jours qui suivent.</p>
+    <form class="lien-ligne" id="f-lien" novalidate>
+      <input class="champ" name="lien" type="url" inputmode="url" maxlength="500" placeholder="https://…" aria-label="Lien vers ton événement" autocomplete="url">
+      <button class="btn" type="submit">Envoyer le lien</button>
+    </form>
+    <p class="erreur" role="alert" hidden></p>
+    <p class="merci" role="status" hidden>Merci ! On l'ajoute dans les jours qui suivent.</p>
+  </section>
+
 
   <!-- 6. Publié -->
   <section class="bloc carte-compte" id="publie" hidden aria-labelledby="t-pub" tabindex="-1">
