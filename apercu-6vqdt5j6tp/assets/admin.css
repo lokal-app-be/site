@@ -209,3 +209,4 @@ textarea.champ { height: 110px; padding: 12px 14px; resize: vertical; }
 .note-retrait { margin: 4px 0 0 40px; font: 600 13px/1.35 var(--police); color: var(--muted); overflow-wrap: anywhere; max-width: 320px; }
 @media (max-width: 759px) { .note-retrait { margin-left: 0; } }
 .fenetre-corps textarea.champ { min-height: 90px; height: auto; }
+.lien-envoye { word-break: break-all; }

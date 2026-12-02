@@ -17,11 +17,11 @@
 <meta property="og:description" content="Réservé à l'équipe Lokal.">
 <meta property="og:image" content="https://lokalapp.be/partage.png">
 <link rel="preload" href="/apercu-6vqdt5j6tp/assets/polices/rubik-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/site.css?v=306e0372db">
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/admin.css?v=306e0372db">
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/site.css?v=c12148eb72">
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/admin.css?v=c12148eb72">
 
-<script src="/apercu-6vqdt5j6tp/assets/supabase/supabase-2.119.0.js?v=306e0372db" defer></script>
-<script type="module" src="/apercu-6vqdt5j6tp/assets/admin.js?v=306e0372db"></script>
+<script src="/apercu-6vqdt5j6tp/assets/supabase/supabase-2.119.0.js?v=c12148eb72" defer></script>
+<script type="module" src="/apercu-6vqdt5j6tp/assets/admin.js?v=c12148eb72"></script>
 </head>
 <body>
 <!-- Connexion : seulement Google ou Facebook (ils prouvent l'adresse e-mail), comme pour devenir admin dans l'appli. -->
@@ -92,6 +92,7 @@
       <span class="titre-groupe">À traiter</span>
       <a class="chip" href="#signalements" data-partie="signalements">Signalements<span class="n" data-n="signalements"></span></a>
       <a class="chip" href="#messages" data-partie="messages">Messages signalés<span class="n" data-n="messages"></span></a>
+      <a class="chip" href="#liens" data-partie="liens">Liens à ajouter<span class="n" data-n="liens"></span></a>
       <a class="chip" href="#non-certifies" data-partie="non-certifies">Non certifiés<span class="n" data-n="non-certifies"></span></a>
       <a class="chip" href="#retires" data-partie="retires">Retirés<span class="n" data-n="retires"></span></a>
       <a class="chip" href="#scanner" data-partie="scanner">Ajouter un événement</a>
@@ -110,6 +111,9 @@
 
       <section class="partie" id="p-messages" hidden aria-labelledby="t-msg"><div class="partie-tete"><p class="kicker">À traiter</p><h1 id="t-msg">Messages signalés</h1>
         <p class="note">« Retirer le message » remplace son texte par « Message retiré par l'équipe Lokal. » chez les deux personnes.</p></div><div class="liste" data-liste></div></section>
+
+      <section class="partie" id="p-liens" hidden aria-labelledby="t-liens"><div class="partie-tete"><p class="kicker">À traiter</p><h1 id="t-liens">Liens à ajouter</h1>
+        <p class="note">Liens envoyés depuis « Ajouter un événement » (« on l'ajoute dans les jours qui suivent »). Ouvre le lien, encode l'événement à la main, puis touche « Fait ».</p></div><div class="liste" data-liste></div></section>
 
       <section class="partie" id="p-non-certifies" hidden aria-labelledby="t-nc"><div class="partie-tete"><p class="kicker">À traiter</p><h1 id="t-nc">Événements non certifiés</h1>
         <p class="note">Leurs organisateurs ne sont pas encore sur Lokal : de quoi les contacter. Les dates reprises des agendas des communes ont leur propre suivi (Imports).</p></div>
