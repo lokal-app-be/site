@@ -68,3 +68,13 @@ select.champ { padding-right: 8px; }
 .apercu-affiche img { max-width: 220px; max-height: 300px; width: auto; height: auto; border-radius: var(--r-champ); border: 1.5px solid var(--line); }
 .apercu-ev .evc { box-shadow: none; }
 #publier[aria-busy="true"] { opacity: .6; cursor: progress; }
+
+/* « Tu as déjà un lien ? » : au-dessus du formulaire, même largeur. Champ et bouton côte à côte dès la tablette. */
+.lien-propose { padding: 20px; display: grid; gap: 12px; min-width: 0; }
+@media (min-width: 760px) { .lien-propose { padding: 24px 28px; } }
+.lien-propose .cs-titre { margin: 0; }
+.lien-propose .intro { margin: 0; }
+.lien-ligne { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 600px) { .lien-ligne { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+.lien-propose .erreur, .lien-propose .merci { margin: 0; }
+.lien-propose .merci { font-weight: 700; color: var(--fg); }

@@ -1,10 +1,10 @@
 // Page « Ajouter un événement » : connexion au compte Lokal, puis le formulaire (mêmes règles que l'appli).
-import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu, codePostalDuLieu } from "./lokal.js?v=306e0372db";
-import { sb, moi, seDeconnecter } from "./compte.js?v=306e0372db";
-import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=306e0372db";
+import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu, codePostalDuLieu } from "./lokal.js?v=c12148eb72";
+import { sb, moi, seDeconnecter } from "./compte.js?v=c12148eb72";
+import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=c12148eb72";
 import {
-  verifier, datesSerie, nouvelleSerie, positionDepuisAdresse, versLigne, lirePrix, messageErreur, REPETITIONS, DUREE_SERIE_JOURS, tailleReduite,
-} from "./formulaire.js?v=306e0372db";
+  verifier, datesSerie, nouvelleSerie, positionDepuisAdresse, versLigne, lirePrix, messageErreur, REPETITIONS, DUREE_SERIE_JOURS, tailleReduite, lienEnvoyable,
+} from "./formulaire.js?v=c12148eb72";
 
 const aujourdhui = aujourdhuiBelgique();
 const VUES = ["chargement", "connexion", "creer", "code", "oubli", "formulaire", "publie"];
@@ -13,6 +13,7 @@ let compte = null;
 function montrer(vue) {
   for (const v of VUES) $("#" + v).hidden = v !== vue;
   $("#apercu").hidden = vue !== "formulaire";
+  $("#lien-propose").hidden = vue !== "formulaire";
   const titre = $(`#${vue} h2, #${vue} input`);
   if (vue !== "chargement" && document.activeElement !== document.body) titre?.focus?.({ preventScroll: false });
 }
@@ -378,4 +379,36 @@ try {
 }
 demarrer().catch(() => {
   $("#chargement").textContent = "La page ne se charge pas. Vérifie ta connexion et recharge la page.";
+});
+
+// ================= Déjà un lien ? =================
+// Le lien part dans la liste « Liens à ajouter » d'Admin Lokal ; l'équipe l'encode à la main (comme l'appli).
+// La base vérifie tout (compte, http ou https, 10 liens par jour) ; ici, seulement un premier contrôle.
+const fLien = $("#f-lien");
+fLien.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const zone = $("#lien-propose");
+  const err = zone.querySelector(".erreur");
+  const merci = zone.querySelector(".merci");
+  const lien = fLien.lien.value.trim();
+  merci.hidden = true;
+  const dire = (t) => ((err.textContent = t), (err.hidden = !t));
+  if (!lienEnvoyable(lien)) {
+    fLien.lien.classList.add("faux");
+    return dire("Colle l'adresse complète de la page, qui commence par https://");
+  }
+  fLien.lien.classList.remove("faux");
+  dire("");
+  const bouton = fLien.querySelector("button");
+  bouton.disabled = true;
+  try {
+    const { error } = await sb().rpc("proposer_lien", { lien });
+    if (error) throw error;
+    fLien.reset();
+    merci.hidden = false;
+  } catch (e) {
+    dire(e?.code === "P0001" && e.message ? e.message : "Le lien n'est pas parti. Vérifie ta connexion et réessaie.");
+  } finally {
+    bouton.disabled = false;
+  }
 });

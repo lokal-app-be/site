@@ -17,12 +17,12 @@
 <meta property="og:description" content="Publie ton événement sur Lokal depuis le site, avec ton compte Lokal : il apparaît tout de suite sur la carte.">
 <meta property="og:image" content="https://lokalapp.be/partage.png">
 <link rel="preload" href="/apercu-6vqdt5j6tp/assets/polices/rubik-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/site.css?v=306e0372db">
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/pages.css?v=306e0372db">
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/ajouter.css?v=306e0372db">
-<script src="/apercu-6vqdt5j6tp/assets/supabase/supabase-2.119.0.js?v=306e0372db" defer></script>
-<script type="module" src="/apercu-6vqdt5j6tp/assets/page.js?v=306e0372db"></script>
-<script type="module" src="/apercu-6vqdt5j6tp/assets/ajouter.js?v=306e0372db"></script>
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/site.css?v=c12148eb72">
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/pages.css?v=c12148eb72">
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/ajouter.css?v=c12148eb72">
+<script src="/apercu-6vqdt5j6tp/assets/supabase/supabase-2.119.0.js?v=c12148eb72" defer></script>
+<script type="module" src="/apercu-6vqdt5j6tp/assets/page.js?v=c12148eb72"></script>
+<script type="module" src="/apercu-6vqdt5j6tp/assets/ajouter.js?v=c12148eb72"></script>
 </head>
 <body>
 
@@ -138,6 +138,19 @@
     <p class="erreur" role="alert" hidden></p>
     <div class="f-bas"><button class="btn" type="submit" id="publier">Publier</button><span class="note-f">En publiant, tu confirmes que les infos sont justes.</span></div>
   </form>
+
+  <!-- 5b. Déjà un lien ? En bas de la page, sous le formulaire, comme l'appli (capture d'Arnaud du 2 déc.) (module lien, « ok module lien » d'Arnaud du 2 déc. 2026, mêmes textes que l'appli) -->
+  <section class="bloc lien-propose" id="lien-propose" hidden aria-labelledby="t-lien">
+    <h2 class="cs-titre" id="t-lien">Tu as déjà un lien ?</h2>
+    <p class="intro">Tu as déjà un lien vers ton événement (Facebook, site…) ? Colle-le, on l'ajoute dans les jours qui suivent.</p>
+    <form class="lien-ligne" id="f-lien" novalidate>
+      <input class="champ" name="lien" type="url" inputmode="url" maxlength="500" placeholder="https://…" aria-label="Lien vers ton événement" autocomplete="url">
+      <button class="btn" type="submit">Envoyer le lien</button>
+    </form>
+    <p class="erreur" role="alert" hidden></p>
+    <p class="merci" role="status" hidden>Merci ! On l'ajoute dans les jours qui suivent.</p>
+  </section>
+
 
   <!-- 6. Publié -->
   <section class="bloc carte-compte" id="publie" hidden aria-labelledby="t-pub" tabindex="-1">

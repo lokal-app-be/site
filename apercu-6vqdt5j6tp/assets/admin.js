@@ -2,18 +2,18 @@
 // chaque lecture et chaque décision passe par une fonction de la base qui vérifie le rôle de la personne
 // connectée (admin ou fondateur). Un compte qui n'est pas de l'équipe ne reçoit rien.
 // Aucune donnée n'est insérée comme du code dans la page : tout passe par textContent.
-import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=306e0372db";
+import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=c12148eb72";
 import {
   SUPABASE_URL, SUPABASE_CLE, COLONNES, CATEGORIES, svgIcone, depuisLigne, formatJour, aujourdhuiBelgique, lireLieux,
   libelleLieu, chercherLieux, adresseComplete, texteEntree, texteQuand, pastilleDate,
-} from "./lokal.js?v=306e0372db";
+} from "./lokal.js?v=c12148eb72";
 import {
   texteMotif, SIGNALEMENTS_POUR_MASQUER, LIGNES_STATS, formatNombre, lireActivite, NOMS_ECRANS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, natureLien, JOURS_COURTS, resumeActivite,
   detailAlerte, parCommune, communeDuVillage, nomSource, lienSourceValide, versBrouillons, trouverLieu, dejaSurLokal, joursAVerifier, messageScan,
   cadrePixels, tailleScan, natureTexte, texteOrigine, pluriel, filtrerNonCertifies, dureeImport, emailAdminValide,
   estCapture, listeAjouts, texteComplement, fusionnerLectures,
-} from "./admin-lib.js?v=306e0372db";
-import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=306e0372db";
+} from "./admin-lib.js?v=c12148eb72";
+import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=c12148eb72";
 
 const $ = (id) => document.getElementById(id);
 
@@ -171,7 +171,7 @@ async function demarrer() {
   montrer("ecran-admin");
   aller();
   // Les compteurs du menu, tout de suite.
-  for (const p of ["signalements", "messages", "retires"]) if (p !== partieActive) charger(p, { silencieux: true });
+  for (const p of ["signalements", "messages", "liens", "retires"]) if (p !== partieActive) charger(p, { silencieux: true });
   if (fondateur && partieActive !== "alertes") charger("alertes", { silencieux: true });
 }
 
@@ -250,7 +250,7 @@ $("form-code").addEventListener("submit", async (ev) => {
 
 // ---- Les parties (une à la fois, l'adresse garde la partie : #signalements, #stats…) ----
 const PARTIES_FONDATEUR = ["stats", "usage", "imports", "sans-rue", "alertes", "equipe"];
-const PARTIES = ["signalements", "messages", "non-certifies", "retires", "scanner", ...PARTIES_FONDATEUR];
+const PARTIES = ["signalements", "messages", "liens", "non-certifies", "retires", "scanner", ...PARTIES_FONDATEUR];
 let partieActive = null;
 function aller() {
   let p = location.hash.slice(1);
@@ -358,6 +358,50 @@ CHARGEURS.signalements = async (silencieux) => {
 };
 
 // ---- Messages signalés ----
+// Liens envoyés depuis « Ajouter un événement » (module lien, « ok module lien » d'Arnaud du 2 déc. 2026, comme l'appli).
+CHARGEURS.liens = async (silencieux) => {
+  const { data, error } = await sb().rpc("admin_liens");
+  if (error) throw error;
+  const l = data ?? [];
+  compteur("liens", l.length);
+  $("t-liens").textContent = `Liens à ajouter (${l.length})`;
+  if (silencieux && partieActive !== "liens") return;
+  const zone = liste("liens");
+  if (!l.length) return vider(zone, vide("Aucun lien à ajouter."));
+  const fait = async (x) => {
+    if (occupe) return;
+    occupe = true;
+    try {
+      const { error: e } = await sb().rpc("lien_fait", { l: x.id });
+      if (e) throw e;
+      toast("C'est noté : le lien quitte la liste");
+      charger("liens");
+    } catch (err) {
+      toast(messageErreur(err));
+    } finally {
+      occupe = false;
+    }
+  };
+  vider(
+    zone,
+    ...l.map((x) =>
+      el(
+        "article",
+        { class: "bloc" },
+        el("p", { class: "citation lien-envoye", texte: x.lien }),
+        el("p", { class: "detail", texte: `De ${x.qui || "un compte Lokal"} · le ${jourCourt(x.cree_le)}` }),
+        el(
+          "div",
+          { class: "actions" },
+          // Jamais un lien « javascript: » ou avec identifiant : la base les refuse déjà, on revérifie ici.
+          lienSourceValide(x.lien) ? el("a", { class: "btn sec petit", href: x.lien, target: "_blank", rel: "noopener noreferrer", texte: "Ouvrir le lien ↗" }) : null,
+          el("button", { class: "btn petit", type: "button", texte: "Fait", onclick: () => fait(x) }),
+        ),
+      ),
+    ),
+  );
+};
+
 CHARGEURS.messages = async (silencieux) => {
   const { data, error } = await sb().rpc("admin_messages_signales");
   if (error) throw error;
