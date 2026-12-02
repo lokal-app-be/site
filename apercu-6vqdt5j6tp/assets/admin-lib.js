@@ -1,7 +1,7 @@
 // Admin Lokal sur le site : les règles et les textes de l'écran Admin de l'appli (src/lib/admin.ts, src/lib/scan.ts).
 // Fonctions sans écran, testées automatiquement (tests/admin.test.mjs). Toute la sécurité est dans la base :
 // chaque fonction « admin_… » ou « fondateur_… » vérifie le rôle de la personne connectée.
-import { normaliser, estCategorie, chercherLieux, distanceKm, ajouterJours, formatJour } from "./lokal.js?v=2be0397a02";
+import { normaliser, estCategorie, chercherLieux, distanceKm, ajouterJours, formatJour } from "./lokal.js?v=306e0372db";
 
 export const MOTIFS = [
   { code: "infos_fausses", texte: "Les infos sont fausses ou ont changé" },
@@ -224,8 +224,11 @@ export function dureeImport(debut, fin) {
 export function trouverLieu(b, lieux) {
   const commune = normaliser(b.commune);
   const memeCommune = (l) => !commune || normaliser(l.commune) === commune || normaliser(l.nom) === commune;
+  // Règle S2 (relecture du 2 déc. 2026, « Sorry c'est Jeudi » placé à On) : un nom de 3 lettres ou moins (On, Ave, Ny…)
+  // ne compte que s'il vient avec son code postal. Sinon le lieu est demandé avant de publier.
+  const tropCourt = (q) => normaliser(q).replace(/[^a-z]/g, "").length <= 3 && !String(b.codePostal ?? "").trim();
   for (const q of [b.village, b.commune]) {
-    if (!q.trim()) continue;
+    if (!q.trim() || tropCourt(q)) continue;
     const exact = lieux.find((l) => normaliser(l.nom) === normaliser(q) && memeCommune(l));
     if (exact) return exact;
     const proche = chercherLieux(q, lieux, 5).find(memeCommune);
@@ -272,11 +275,16 @@ export function titresProches(a, b) {
   for (const m of petit) if (grand.has(m)) communs++;
   return communs / petit.size >= 0.6;
 }
-export function dejaSurLokal(b, existants, lieu) {
+// Règle S4 (relecture du 2 déc. 2026) : deux villages de la même commune comptent comme le même lieu
+// (« Parade de Noël Ave et Auffe » et la parade des tracteurs à Ave-et-Auffe ; Anlier et Léglise).
+export function dejaSurLokal(b, existants, lieu, lieux = []) {
+  const officielle = (l) => normaliser(l?.communeOfficielle ?? l?.commune ?? "");
+  const commune = officielle(lieu);
+  const memeCommune = (village) => !!commune && lieux.some((l) => normaliser(l.nom) === normaliser(village) && officielle(l) === commune);
   return (
     existants.find((e) => {
       if (!(e.date <= b.date && (e.dateFin ?? e.date) >= b.date)) return false;
-      const memeVillage = !!lieu && normaliser(e.village) === normaliser(lieu.nom);
+      const memeVillage = !!lieu && (normaliser(e.village) === normaliser(lieu.nom) || memeCommune(e.village));
       if (lieu && !memeVillage && distanceKm(e, lieu) > RAYON_DOUBLON_KM) return false;
       return memeVillage && e.date === b.date ? titresLies(b.titre, e.titre, lieu.nom) : titresProches(b.titre, e.titre);
     }) ?? null
@@ -485,4 +493,14 @@ export function fusionnerLectures(liste, perdu = () => undefined) {
     r[i] = avecAjouts({ ...x, b: fusionnerBrouillons(x.b, p.b), lieu: x.lieu ?? p.lieu, photo: x.photo ?? p.photo, url: x.url ?? p.url, cleCadre: x.photo ? x.cleCadre : p.cleCadre, doublon: x.doublon ?? p.doublon, groupes });
   }
   return r.map((x) => ((x.b.horaires?.length ?? 0) < 2 && (x.b.programme?.length ?? 0) < 2 ? x : avecAjouts({ ...x, b: finaliserProgramme(finaliserJours(x.b)) })));
+}
+
+// Règle S3 (relecture du 2 déc. 2026, pièces de théâtre affichées « chaque jour » pendant un mois) :
+// un spectacle sur plus de 7 jours, sans la liste de ses jours, demande de vérifier les dates avant de publier.
+const SPECTACLE = /\b(theatre|piece|spectacle|concert|comedie|representation|seule? en scene|one man show|humour)\b/;
+export function joursAVerifier(b) {
+  if (!b.dateFin || b.passe) return false;
+  const jours = (Date.parse(b.dateFin) - Date.parse(b.date)) / 86400000;
+  const texte = normaliser(`${b.titre} ${b.description ?? ""} ${b.organisateur ?? ""}`);
+  return jours > 7 && SPECTACLE.test(texte) && !/\bexpo/.test(texte) && !/(horaires|programme) :/i.test(b.description ?? "");
 }
