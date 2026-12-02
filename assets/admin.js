@@ -8,9 +8,9 @@ import {
   libelleLieu, chercherLieux, adresseComplete, texteEntree, texteQuand, pastilleDate,
 } from "./lokal.js";
 import {
-  texteMotif, SIGNALEMENTS_POUR_MASQUER, LIGNES_STATS, formatNombre, lireActivite, NOMS_ECRANS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, natureLien, JOURS_COURTS, resumeActivite,
+  texteMotif, SIGNALEMENTS_POUR_MASQUER, LIGNES_STATS, formatNombre, lireActivite, NOMS_ECRANS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, JOURS_COURTS, resumeActivite,
   detailAlerte, parCommune, communeDuVillage, nomSource, lienSourceValide, versBrouillons, trouverLieu, dejaSurLokal, joursAVerifier, messageScan,
-  cadrePixels, tailleScan, natureTexte, texteOrigine, pluriel, filtrerNonCertifies, dureeImport, emailAdminValide,
+  cadrePixels, tailleScan, texteOrigine, pluriel, filtrerNonCertifies, dureeImport, emailAdminValide,
   estCapture, listeAjouts, texteComplement, fusionnerLectures,
 } from "./admin-lib.js";
 import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js";
@@ -590,7 +590,7 @@ function noterRetrait(r) {
   champ.focus();
 }
 
-// ---- Ajouter un événement : photos, lien d'une page ou texte (comme l'appli, mode équipe Lokal) ----
+// ---- Ajouter un événement : photos (comme l'appli, mode équipe Lokal). Lien et texte collé retirés le 2 déc. 2026. ----
 // Plusieurs photos à la fois (demande d'Arnaud du 24 nov. 2026) : lues l'une après l'autre,
 // chaque photo a sa propre case de résultat, vérifiée et publiée séparément. Pas de « Tout publier ».
 const MAX_PHOTOS = 10;
@@ -602,12 +602,6 @@ const erreurScan = (t) => {
   if (t) $("erreur-scan").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 };
 const resultat = $("resultat-scan");
-// Le résultat s'affiche sous le bloc utilisé (demande d'Arnaud du 26 nov. 2026) : sous « Lire la page d'un lien »
-// pour un lien, sous les blocs photos et texte pour le reste. Même logique sur chaque écran.
-function placerResultat(apres) {
-  if (resultat.previousElementSibling !== apres) apres.after(resultat);
-}
-
 async function lirePhoto(fichier) {
   const url = URL.createObjectURL(fichier);
   try {
@@ -849,7 +843,6 @@ function afficherPied() {
 function nouveauLot(groupes) {
   fermerResultat();
   erreurScan("");
-  $("erreur-lien").hidden = true;
   lot = { groupes, enCours: true, entete: el("div", { class: "champs" }), pied: el("div") };
   for (const g of groupes) g.noeud = el("section", { class: "groupe-scan champs" });
   resultat.hidden = false;
@@ -981,7 +974,6 @@ async function scannerPhotos(liste) {
   if (lot?.enCours) return toast("Attends la fin de la lecture en cours");
   const fichiers = [...(liste ?? [])];
   if (!fichiers.length) return;
-  placerResultat($("erreur-scan"));
   const bonnes = fichiers.filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= 15 * 1024 * 1024);
   if (!bonnes.length) return erreurScan(fichiers.length > 1 ? "Choisis des photos (JPEG, PNG ou WebP)." : "Choisis une photo (JPEG, PNG ou WebP).");
   const lien = $("lien-photo").value.trim();
@@ -1061,42 +1053,6 @@ depot.addEventListener("drop", (e) => {
   e.preventDefault();
   scannerPhotos(e.dataTransfer?.files);
 });
-// Un texte collé ou le lien d'une page : même lecture, même résultat (un lien seul se lit comme une page).
-async function lireTexteOuLien(n) {
-  const g = { id: `texte-${Date.now()}`, nom: "", etat: "lecture", source: n.lien ? { type: "import", url: n.lien, nom: nomSource(n.lien) } : { type: "import", url: null, nom: null } };
-  nouveauLot([g]);
-  const monLot = lot;
-  const auj = aujourdhuiBelgique();
-  try {
-    const lecture = await lire(n.lien ? { lien: n.lien, aujourdhui: auj } : { texte: n.texte, aujourdhui: auj });
-    await traiter(g, lecture, null);
-  } catch (err) {
-    Object.assign(g, { etat: "erreur", message: err?.scan ? messageScan(err.scan) : messageErreur(err) });
-  }
-  if (lot !== monLot) return liberer(g);
-  afficherGroupe(g);
-  finLot();
-}
-$("f-texte").addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (lot?.enCours) return toast("Attends la fin de la lecture en cours");
-  const n = natureTexte(e.target.texte.value);
-  if (n.erreur) return erreurScan(n.erreur);
-  placerResultat($("erreur-scan"));
-  return lireTexteOuLien(n);
-});
-$("f-lien").addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (lot?.enCours) return toast("Attends la fin de la lecture en cours");
-  const n = natureLien(e.target.lien.value);
-  // Le message s'affiche juste sous le bouton (bug du 26 nov. : il arrivait plus bas, hors de l'écran).
-  $("erreur-lien").textContent = n.erreur ?? "";
-  $("erreur-lien").hidden = !n.erreur;
-  if (n.erreur) return;
-  placerResultat($("f-lien"));
-  return lireTexteOuLien(n);
-});
-
 // ---- Fondateur : statistiques ----
 CHARGEURS.stats = async () => {
   const zone = liste("stats");

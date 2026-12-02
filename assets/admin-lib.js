@@ -97,8 +97,6 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const HEURE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const coupe = (s, n) => (typeof s === "string" ? s.trim().slice(0, n) : "");
 const BELGIQUE = /^(be|bel|belgique|belgium|belgie|belgië)$/i;
-export const TEXTE_MIN = 20;
-export const TEXTE_MAX = 6000;
 export const lienSourceValide = (u) => {
   const t = u.trim();
   if (t.length > 300 || !/^https?:\/\/[^\s]+$/.test(t)) return false;
@@ -178,25 +176,6 @@ export function tailleScan(l, h, max = COTE_MAX) {
   return l >= h ? { l: max, h: Math.round((h * max) / l) } : { l: Math.round((l * max) / h), h: max };
 }
 
-// Le texte collé : un lien seul (https://…) se lit comme une page ; sinon c'est un texte.
-export function natureTexte(t) {
-  const v = t.trim();
-  if (/^https?:\/\/\S+$/i.test(v)) {
-    if (!lienSourceValide(v) || !/^https:\/\//i.test(v)) return { erreur: "Le lien doit commencer par https://" };
-    if (/facebook\.com|fb\.com|fb\.me|instagram\.com/i.test(v)) return { erreur: messageScan("reseau_social") };
-    return { lien: v };
-  }
-  if (v.length < TEXTE_MIN) return { erreur: "Colle d'abord le texte de l'annonce" };
-  return { texte: v.slice(0, TEXTE_MAX) };
-}
-
-// Le champ « Lire la page d'un lien » : seulement un lien https (pas Facebook ni Instagram).
-export function natureLien(t) {
-  const v = String(t ?? "").trim();
-  if (!v) return { erreur: "Colle d'abord le lien de la page" };
-  if (!/^https?:\/\/\S+$/i.test(v)) return { erreur: "Le lien doit commencer par https://" };
-  return natureTexte(v);
-}
 
 // D'où vient un événement non certifié (mêmes mots que l'appli).
 export const ORIGINES = { affiche: "affiche scannée", import: "importé", agenda: "agenda de la commune" };
