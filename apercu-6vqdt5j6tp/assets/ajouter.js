@@ -1,10 +1,10 @@
 // Page « Ajouter un événement » : connexion au compte Lokal, puis le formulaire (mêmes règles que l'appli).
-import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu, codePostalDuLieu } from "./lokal.js?v=c12148eb72";
-import { sb, moi, seDeconnecter } from "./compte.js?v=c12148eb72";
-import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=c12148eb72";
+import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu, codePostalDuLieu } from "./lokal.js?v=27bd93c53b";
+import { sb, moi, seDeconnecter } from "./compte.js?v=27bd93c53b";
+import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=27bd93c53b";
 import {
   verifier, datesSerie, nouvelleSerie, positionDepuisAdresse, versLigne, lirePrix, messageErreur, REPETITIONS, DUREE_SERIE_JOURS, tailleReduite, lienEnvoyable,
-} from "./formulaire.js?v=c12148eb72";
+} from "./formulaire.js?v=27bd93c53b";
 
 const aujourdhui = aujourdhuiBelgique();
 const VUES = ["chargement", "connexion", "creer", "code", "oubli", "formulaire", "publie"];
@@ -29,7 +29,21 @@ async function demarrer() {
   await chargerProfils();
   montrer("formulaire");
   apercu();
+  // Arrivée par « Coller un lien » (page Organisateurs) : on descend jusqu'à la bonne partie.
+  if (["#lien-propose", "#formulaire"].includes(location.hash)) $(location.hash).scrollIntoView({ block: "start" });
 }
+
+// Les 3 façons en haut : si la partie n'est pas encore visible (pas connecté), on montre la connexion.
+document.querySelectorAll(".facons a").forEach((a) =>
+  a.addEventListener("click", (e) => {
+    const cible = $(a.getAttribute("href"));
+    if (cible && !cible.hidden) return;
+    e.preventDefault();
+    history.replaceState(null, "", a.getAttribute("href"));
+    const visible = ["#connexion", "#creer", "#code", "#oubli"].map((s) => $(s)).find((x) => x && !x.hidden);
+    visible?.scrollIntoView({ block: "start" });
+  }),
+);
 
 let messageApresCompte = "";
 brancherConnexion({

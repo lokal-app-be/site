@@ -17,13 +17,13 @@
 <meta property="og:description" content="Ton profil Lokal sur le site : ton compte, tes événements publiés, ton espace créateur, te déconnecter ou supprimer ton compte.">
 <meta property="og:image" content="https://lokalapp.be/partage.png">
 <link rel="preload" href="/apercu-6vqdt5j6tp/assets/polices/rubik-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/site.css?v=c12148eb72">
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/pages.css?v=c12148eb72">
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/ajouter.css?v=c12148eb72">
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/compte.css?v=c12148eb72">
-<script src="/apercu-6vqdt5j6tp/assets/supabase/supabase-2.119.0.js?v=c12148eb72" defer></script>
-<script type="module" src="/apercu-6vqdt5j6tp/assets/page.js?v=c12148eb72"></script>
-<script type="module" src="/apercu-6vqdt5j6tp/assets/moncompte.js?v=c12148eb72"></script>
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/site.css?v=27bd93c53b">
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/pages.css?v=27bd93c53b">
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/ajouter.css?v=27bd93c53b">
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/compte.css?v=27bd93c53b">
+<script src="/apercu-6vqdt5j6tp/assets/supabase/supabase-2.119.0.js?v=27bd93c53b" defer></script>
+<script type="module" src="/apercu-6vqdt5j6tp/assets/page.js?v=27bd93c53b"></script>
+<script type="module" src="/apercu-6vqdt5j6tp/assets/moncompte.js?v=27bd93c53b"></script>
 </head>
 <body>
 
@@ -102,16 +102,11 @@
     </form>
   </section>
 
-  <!-- 5. Profil : mon compte -->
-  <section class="bloc carte-compte profil-compte" id="compte" hidden aria-labelledby="t-compte">
-    <div class="connecte"><span>Connecté · <b id="mon-nom"></b></span><button class="lien-btn" type="button" id="deconnexion">Me déconnecter</button></div>
-    <h2 class="cs-titre" id="t-compte" tabindex="-1">Mon compte</h2>
-    <dl class="infos-compte" id="infos"></dl>
-    <p class="note-f">Ton prénom et ton nom restent privés. Les autres voient ton pseudo, ou ton prénom et l'initiale de ton nom. Pour changer ton pseudo ou ta photo : dans l'appli, Profil.</p>
-    <p class="note-f" id="message-compte" role="status" hidden></p>
-    <div id="lien-admin" hidden><a class="btn" href="/apercu-6vqdt5j6tp/admin">Ouvrir l'Admin Lokal</a></div>
-  </section>
-
+  <!-- Deux colonnes indépendantes sur ordinateur : pas d'espace vide sous « Mes événements » (Arnaud, 3 déc. 2026).
+       Téléphone et tablette : une seule colonne (compte, bouton, mes événements, espace créateur, supprimer). -->
+  <div class="col-compte col-gauche">
+    <!-- Le bouton au-dessus du bloc « Mes événements » (capture d'Arnaud du 3 déc. 2026). -->
+    <div class="ajout-haut"><a class="btn" href="/apercu-6vqdt5j6tp/ajouter">+ Ajouter un événement</a></div>
   <section class="bloc carte-compte miens" id="miens" hidden aria-labelledby="t-miens">
     <!-- Deux listes qui se déplient (demande d'Arnaud du 24 nov. 2026), repliées au départ, avec leur nombre. -->
     <details class="depliant" id="d-miens">
@@ -122,7 +117,6 @@
       <summary><h2 class="cs-titre">Scannés par toi</h2><span class="nombre" id="n-scannes"></span></summary>
       <div id="liste-scannes" class="liste-miens"></div>
     </details>
-    <div><a class="btn petit" href="/apercu-6vqdt5j6tp/ajouter">+ Ajouter un événement</a></div>
   </section>
 
   <!-- Espace créateur : le même que dans l'appli (Arnaud, 1er déc. 2026) -->
@@ -131,6 +125,17 @@
     <div class="cr-invitations" id="cr-invitations"></div>
     <div class="cr-corps" id="cr-corps"></div>
   </section>
+  </div>
+  <div class="col-compte col-droite">
+  <!-- 5. Profil : mon compte -->
+  <section class="bloc carte-compte profil-compte" id="compte" hidden aria-labelledby="t-compte">
+    <div class="connecte"><span>Connecté · <b id="mon-nom"></b></span><button class="lien-btn" type="button" id="deconnexion">Me déconnecter</button></div>
+    <h2 class="cs-titre" id="t-compte" tabindex="-1">Mon compte</h2>
+    <dl class="infos-compte" id="infos"></dl>
+    <p class="note-f">Ton prénom et ton nom restent privés. Les autres voient ton pseudo, ou ton prénom et l'initiale de ton nom. Pour changer ton pseudo ou ta photo : dans l'appli, Profil.</p>
+    <p class="note-f" id="message-compte" role="status" hidden></p>
+    <div id="lien-admin" hidden><a class="btn" href="/apercu-6vqdt5j6tp/admin">Ouvrir l'Admin Lokal</a></div>
+  </section>
 
   <section class="bloc carte-compte danger-compte" id="supprimer" hidden aria-labelledby="t-supprimer">
     <h2 class="cs-titre" id="t-supprimer">Supprimer mon compte</h2>
@@ -138,6 +143,7 @@
     <p class="erreur" role="alert" hidden></p>
     <div><button class="btn danger" type="button" id="bouton-supprimer">Supprimer mon compte</button></div>
   </section>
+  </div>
 </div>
 
 <dialog class="bloc fenetre-compte" id="confirmer" aria-labelledby="t-confirmer">

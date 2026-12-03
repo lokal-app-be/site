@@ -78,3 +78,15 @@ select.champ { padding-right: 8px; }
 @media (min-width: 600px) { .lien-ligne { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
 .lien-propose .erreur, .lien-propose .merci { margin: 0; }
 .lien-propose .merci { font-weight: 700; color: var(--fg); }
+
+/* Les 3 façons d'ajouter (même logique sur chaque écran) : empilées sur téléphone, côte à côte dès la tablette. */
+.facons { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: var(--large); margin: 0 auto 20px; }
+@media (min-width: 760px) { .facons { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; } }
+.facon { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 16px; border: 1.5px solid var(--line); border-radius: var(--r-carte); background: var(--surface); color: var(--fg); text-decoration: none; min-width: 0; }
+.facon .num { flex: none; }
+.facon b { display: block; font: 900 italic 16px/1.15 var(--police); }
+.facon small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+a.facon:hover { border-color: var(--fg); }
+.facon.off { opacity: .6; }
+#formulaire, #lien-propose, #connexion { scroll-margin-top: 80px; }
+@media (min-width: 760px) { #formulaire, #lien-propose, #connexion { scroll-margin-top: 96px; } }

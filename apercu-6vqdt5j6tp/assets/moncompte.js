@@ -1,10 +1,10 @@
 // Page « Profil » (ex-« Mon compte », choix 1 d'Arnaud du 24 nov. 2026, renommée le 1er déc. 2026) : se connecter avec le même compte que l'appli,
 // voir son profil et ses événements publiés, se déconnecter, supprimer son compte (comme dans l'appli).
 // Les règles d'accès de la base (RLS) ne donnent que MES événements et MON profil.
-import { CATEGORIES, COLONNES, svgIcone, aujourdhuiBelgique, depuisLigne, pastilleDate } from "./lokal.js?v=c12148eb72";
-import { sb, moi, seDeconnecter, etatMien, trierMiens } from "./compte.js?v=c12148eb72";
-import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=c12148eb72";
-import { chargerCreateur, oublierCreateur } from "./createur.js?v=c12148eb72";
+import { CATEGORIES, COLONNES, svgIcone, aujourdhuiBelgique, depuisLigne, pastilleDate } from "./lokal.js?v=27bd93c53b";
+import { sb, moi, seDeconnecter, etatMien, trierMiens } from "./compte.js?v=27bd93c53b";
+import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=27bd93c53b";
+import { chargerCreateur, oublierCreateur } from "./createur.js?v=27bd93c53b";
 
 const aujourdhui = aujourdhuiBelgique();
 const VUES = ["chargement", "connexion", "creer", "code", "oubli"];
@@ -62,7 +62,10 @@ async function lancer(message) {
   msg.hidden = !message;
   montrer("compte");
   chargerMiens();
-  chargerCreateur(compte, aujourdhui);
+  // Arrivée par « Créer mon profil créateur » (page Organisateurs) : on descend jusqu'à l'Espace créateur.
+  chargerCreateur(compte, aujourdhui).finally(() => {
+    if (location.hash === "#createur") $("#createur").scrollIntoView({ block: "start" });
+  });
   // Équipe Lokal : le lien vers l'Admin (la base vérifie elle-même, ce lien n'ouvre rien d'autre).
   sb().rpc("admin_statut").then(({ data }) => ($("#lien-admin").hidden = !["ok", "code_a_creer", "code_a_taper"].includes(data)), () => undefined);
 }
