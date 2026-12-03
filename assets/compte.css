@@ -3,14 +3,20 @@
    compte et suppression à droite. */
 .compte-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: var(--large); margin: 0 auto; align-items: start; }
 .compte-grille .carte-compte { max-width: 640px; justify-self: center; }
+/* Téléphone et tablette : les colonnes s'effacent, l'ordre est donné ici. */
+.col-compte { display: contents; }
+.profil-compte { order: 1; } .ajout-haut { order: 2; } .miens { order: 3; } .createur { order: 4; } .danger-compte { order: 5; }
+.ajout-haut { width: 100%; max-width: 640px; justify-self: center; }
+.col-gauche:has(> #miens[hidden]) > .ajout-haut { display: none; }
 @media (min-width: 1100px) {
-  .compte-grille { grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "miens profil" "createur supprimer" "createur ."; }
+  .compte-grille { grid-template-columns: minmax(0, 1fr) 380px; }
   .compte-grille .carte-compte { max-width: none; justify-self: stretch; }
   .compte-grille > .chargement, .compte-grille > #connexion, .compte-grille > #creer, .compte-grille > #code, .compte-grille > #oubli { grid-column: 1 / -1; max-width: 640px; justify-self: center; width: 100%; }
-  .profil-compte { grid-area: profil; }
-  .miens { grid-area: miens; }
-  .danger-compte { grid-area: supprimer; }
-  .createur { grid-area: createur; }
+  .col-compte { display: grid; gap: 20px; align-content: start; min-width: 0; }
+  .col-gauche { grid-column: 1; }
+  .col-droite { grid-column: 2; }
+  .col-compte:not(:has(> .carte-compte:not([hidden]))) { display: none; }
+  .ajout-haut { max-width: none; }
 }
 
 .infos-compte { display: grid; gap: 10px; margin: 0; }
@@ -30,7 +36,6 @@
 .depliant summary:focus-visible { outline: 2px solid var(--rose); outline-offset: 4px; border-radius: 8px; }
 .depliant .nombre { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 8px; border-radius: var(--rond); background: var(--surface2); font: 700 13px/1 var(--police); }
 .depliant .liste-miens { margin: 8px 0 12px; }
-.miens > div:last-child { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .depliant summary::after { transition: none; } }
 .mien { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border: 1.5px solid var(--line); border-radius: var(--r-carte); background: var(--surface); }
 .mien.passe { opacity: .7; }

@@ -29,7 +29,21 @@ async function demarrer() {
   await chargerProfils();
   montrer("formulaire");
   apercu();
+  // Arrivée par « Coller un lien » (page Organisateurs) : on descend jusqu'à la bonne partie.
+  if (["#lien-propose", "#formulaire"].includes(location.hash)) $(location.hash).scrollIntoView({ block: "start" });
 }
+
+// Les 3 façons en haut : si la partie n'est pas encore visible (pas connecté), on montre la connexion.
+document.querySelectorAll(".facons a").forEach((a) =>
+  a.addEventListener("click", (e) => {
+    const cible = $(a.getAttribute("href"));
+    if (cible && !cible.hidden) return;
+    e.preventDefault();
+    history.replaceState(null, "", a.getAttribute("href"));
+    const visible = ["#connexion", "#creer", "#code", "#oubli"].map((s) => $(s)).find((x) => x && !x.hidden);
+    visible?.scrollIntoView({ block: "start" });
+  }),
+);
 
 let messageApresCompte = "";
 brancherConnexion({

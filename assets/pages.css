@@ -19,8 +19,12 @@
 .sous-t { margin: 0; color: var(--rose); font: 700 14px var(--police); }
 .option-t p { margin: 0; color: var(--muted); font-size: 15px; }
 .option-t .btn, .option-t .bientot { margin-top: 6px; }
+/* 3e façon (coller un lien) : un rectangle pleine largeur sous les deux autres, sur chaque écran. */
+.option-large { grid-column: 1 / -1; }
+.visuel.mini-lien { width: 100%; max-width: 320px; height: auto; padding-bottom: 14px; }
+@media (min-width: 760px) { .option-large { grid-template-columns: 300px minmax(0, 1fr); justify-items: stretch; align-items: center; padding: 28px; gap: 28px; } .visuel.mini-lien { width: 300px; height: auto; } }
 @media (min-width: 760px) { .options { grid-template-columns: 1fr 1fr; } .visuel { width: 190px; height: 378px; } }
-@media (min-width: 1200px) { .option { grid-template-columns: 210px 1fr; justify-items: stretch; align-items: start; padding: 28px; gap: 28px; } .visuel { width: 210px; height: 418px; } }
+@media (min-width: 1200px) { .option { grid-template-columns: 210px 1fr; justify-items: stretch; align-items: start; padding: 28px; gap: 28px; } .visuel { width: 210px; height: 418px; } .option-large { grid-template-columns: 300px minmax(0, 1fr); align-items: center; } .visuel.mini-lien { width: 300px; height: auto; } }
 
 /* Aperçu dessiné du formulaire du site (mêmes pièces que la vraie page /ajouter) */
 .mini-form { display: grid; align-content: start; font-family: var(--police); text-align: left; }
