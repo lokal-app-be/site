@@ -62,7 +62,10 @@ async function lancer(message) {
   msg.hidden = !message;
   montrer("compte");
   chargerMiens();
-  chargerCreateur(compte, aujourdhui);
+  // Arrivée par « Créer mon profil créateur » (page Organisateurs) : on descend jusqu'à l'Espace créateur.
+  chargerCreateur(compte, aujourdhui).finally(() => {
+    if (location.hash === "#createur") $("#createur").scrollIntoView({ block: "start" });
+  });
   // Équipe Lokal : le lien vers l'Admin (la base vérifie elle-même, ce lien n'ouvre rien d'autre).
   sb().rpc("admin_statut").then(({ data }) => ($("#lien-admin").hidden = !["ok", "code_a_creer", "code_a_taper"].includes(data)), () => undefined);
 }

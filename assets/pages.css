@@ -19,6 +19,13 @@
 .sous-t { margin: 0; color: var(--rose); font: 700 14px var(--police); }
 .option-t p { margin: 0; color: var(--muted); font-size: 15px; }
 .option-t .btn, .option-t .bientot { margin-top: 6px; }
+/* « Crée ton profil créateur » sous les 3 façons : empilé sur téléphone, texte et bouton côte à côte dès la tablette. */
+.pub-createur { max-width: var(--large); margin: 24px auto 0; padding: 20px; display: grid; gap: 14px; justify-items: start; }
+.pub-createur-t { display: grid; gap: 6px; }
+.pub-createur .kicker { margin: 0; text-align: left; }
+.pub-createur h2 { margin: 0; font: 900 italic 22px/1.1 var(--police); }
+.pub-createur p:not(.kicker) { margin: 0; color: var(--muted); font-size: 15px; max-width: 720px; }
+@media (min-width: 760px) { .pub-createur { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px; padding: 28px; } }
 /* 3e façon (coller un lien) : un rectangle pleine largeur sous les deux autres, sur chaque écran. */
 .option-large { grid-column: 1 / -1; }
 .visuel.mini-lien { width: 100%; max-width: 320px; height: auto; padding-bottom: 14px; }

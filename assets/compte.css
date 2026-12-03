@@ -99,3 +99,6 @@
 .toast[hidden] { display: none; }
 .cr-nouveau .cr-titre { margin-top: -8px; }
 .mien-corps a.btn, .mien-corps a.btn:hover { color: #fff; padding: 0 16px; text-decoration: none; }
+
+#createur { scroll-margin-top: 80px; }
+@media (min-width: 760px) { #createur { scroll-margin-top: 96px; } }
