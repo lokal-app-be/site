@@ -14,7 +14,8 @@ export function feuille(e, aujourdhui) {
   const f = feuilleDate(e, aujourdhui);
   const b = el("span", "feuille-date");
   b.setAttribute("aria-hidden", "true");
-  b.append(el("span", "fd-mois", f.mois), el("span", "fd-num", f.num), el("span", "fd-sem", f.sem));
+  // « → 25 JANV. » est plus long : un peu plus petit pour tenir dans la feuille.
+  b.append(el("span", "fd-mois", f.mois), el("span", "fd-num", f.num), el("span", f.sem.length > 8 ? "fd-sem long" : "fd-sem", f.sem));
   return b;
 }
 

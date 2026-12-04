@@ -155,8 +155,13 @@ export function feuilleDate(e, aujourdhui) {
   const d = versDate(e.date);
   let mois = d.toLocaleDateString("fr-BE", { month: "short" }).toUpperCase(); // « JANV. », « MARS », « DÉC. »
   if (autreAnnee(e, aujourdhui)) mois += ` ${e.date.slice(2, 4)}`;
+  // Fin dans un autre mois : le mois plutôt que le jour de la semaine (« → 25 JANV. »), comme l'appli.
+  const autreMois = e.dateFin && e.dateFin.slice(0, 7) !== e.date.slice(0, 7);
+  const moisFin = autreMois ? versDate(e.dateFin).toLocaleDateString("fr-BE", { month: "short" }) : "";
   const sem = e.dateFin
-    ? `→ ${jourCourt(e.dateFin).toUpperCase()}. ${Number(e.dateFin.slice(8))}`
+    ? autreMois
+      ? `→ ${Number(e.dateFin.slice(8))} ${moisFin.toUpperCase()}`
+      : `→ ${jourCourt(e.dateFin).toUpperCase()}. ${Number(e.dateFin.slice(8))}`
     : e.date === aujourdhui
       ? "AUJ."
       : `${jourCourt(e.date).toUpperCase()}.`;
@@ -167,7 +172,9 @@ export function heureCarte(e, aujourdhui) {
   const h = e.heure && !e.journee ? e.heure.slice(0, 5) : "";
   const sansHeure = ["affiche", "import", "agenda"].includes(e.source) ? "Heure à préciser" : "Toute la journée";
   if (e.dateFin) {
-    const fin = `jusqu'à ${jourCourt(e.dateFin)}. ${Number(e.dateFin.slice(8))}`;
+    const fin = e.dateFin.slice(0, 7) !== e.date.slice(0, 7)
+      ? `jusqu'au ${Number(e.dateFin.slice(8))} ${versDate(e.dateFin).toLocaleDateString("fr-BE", { month: "short" })}`
+      : `jusqu'à ${jourCourt(e.dateFin)}. ${Number(e.dateFin.slice(8))}`;
     if (e.date < aujourdhui) return `En ce moment · ${fin}`;
     return h ? `Dès ${h} · ${fin}` : `${fin.charAt(0).toUpperCase()}${fin.slice(1)}`;
   }
