@@ -1,0 +1,104 @@
+/* Page « Profil » (ex-« Mon compte »). Même logique sur chaque écran : téléphone et tablette, une colonne
+   (compte, mes événements, espace créateur, supprimer) ; ordinateur, mes événements puis l'espace créateur à gauche,
+   compte et suppression à droite. */
+.compte-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: var(--large); margin: 0 auto; align-items: start; }
+.compte-grille .carte-compte { max-width: 640px; justify-self: center; }
+/* Téléphone et tablette : les colonnes s'effacent, l'ordre est donné ici. */
+.col-compte { display: contents; }
+.profil-compte { order: 1; } .ajout-haut { order: 2; } .miens { order: 3; } .createur { order: 4; } .danger-compte { order: 5; }
+.ajout-haut { width: 100%; max-width: 640px; justify-self: center; }
+.col-gauche:has(> #miens[hidden]) > .ajout-haut { display: none; }
+@media (min-width: 1100px) {
+  .compte-grille { grid-template-columns: minmax(0, 1fr) 380px; }
+  .compte-grille .carte-compte { max-width: none; justify-self: stretch; }
+  .compte-grille > .chargement, .compte-grille > #connexion, .compte-grille > #creer, .compte-grille > #code, .compte-grille > #oubli { grid-column: 1 / -1; max-width: 640px; justify-self: center; width: 100%; }
+  .col-compte { display: grid; gap: 20px; align-content: start; min-width: 0; }
+  .col-gauche { grid-column: 1; }
+  .col-droite { grid-column: 2; }
+  .col-compte:not(:has(> .carte-compte:not([hidden]))) { display: none; }
+  .ajout-haut { max-width: none; }
+}
+
+.infos-compte { display: grid; gap: 10px; margin: 0; }
+.infos-compte .rang { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; font-size: 15px; }
+.infos-compte dt { color: var(--muted); font-weight: 600; }
+.infos-compte dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+.liste-miens { display: grid; gap: 12px; }
+/* Mes événements et Scannés par toi : listes repliées au départ, le titre et le nombre restent visibles.
+   Même chose sur chaque écran (téléphone, tablette, ordinateur). */
+.miens { gap: 0; }
+.depliant + .depliant { margin-top: 8px; padding-top: 8px; border-top: 1.5px solid var(--line); }
+.depliant summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.depliant summary::-webkit-details-marker { display: none; }
+.depliant summary::after { content: ""; flex: none; margin: 0 6px 4px auto; width: 10px; height: 10px; border-right: 2.5px solid var(--fg); border-bottom: 2.5px solid var(--fg); transform: rotate(45deg); transition: transform .2s; }
+.depliant[open] summary::after { margin-bottom: -4px; transform: rotate(-135deg); }
+.depliant summary:focus-visible { outline: 2px solid var(--rose); outline-offset: 4px; border-radius: 8px; }
+.depliant .nombre { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 8px; border-radius: var(--rond); background: var(--surface2); font: 700 13px/1 var(--police); }
+.depliant .liste-miens { margin: 8px 0 12px; }
+@media (prefers-reduced-motion: reduce) { .depliant summary::after { transition: none; } }
+.mien { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border: 1.5px solid var(--line); border-radius: var(--r-carte); background: var(--surface); }
+.mien.passe { opacity: .7; }
+.mien .ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.mien .ico svg { width: 24px; height: 24px; }
+.mien-corps { display: grid; gap: 4px; min-width: 0; }
+.mien-corps .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.mien-corps b { font: 900 italic 17px/1.2 var(--police); overflow-wrap: anywhere; }
+.mien-corps small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.mien-corps a { justify-self: start; color: var(--rose); font: 700 14px var(--police); text-decoration: none; padding: 4px 0; }
+.mien-corps a:hover { text-decoration: underline; }
+.etat { display: inline-flex; align-items: center; height: 22px; padding: 0 10px; border-radius: var(--rond); background: var(--surface2); color: var(--fg); font: 700 11px/1 var(--police); white-space: nowrap; }
+.etat.alerte { background: #FDECEC; color: #C62828; }
+.vide { margin: 0; color: var(--muted); }
+
+.btn.danger { background: var(--surface); color: #C62828; border: 1.5px solid #C62828; box-shadow: none; font: 700 15px/1 var(--police); }
+.btn.danger:hover { background: #FDECEC; transform: none; }
+.fenetre-compte { max-width: min(440px, calc(100% - 32px)); padding: 24px; border: 0; display: grid; gap: 14px; }
+.fenetre-compte:not([open]) { display: none; }
+.fenetre-compte::backdrop { background: rgba(17, 17, 17, .45); }
+
+/* Espace créateur (comme l'appli). Téléphone, tablette et ordinateur : une seule colonne dans le bloc, mêmes cartes
+   que « Mes événements » ; les 4 chiffres sur 2 colonnes au téléphone, 4 dès la tablette. */
+.createur .cr-corps { display: grid; gap: 14px; min-width: 0; }
+.cr-titre { margin: 14px 0 0; font: 900 italic 20px/1.2 var(--police); }
+.cr-titre:focus { outline: none; }
+.cr-intro { margin: 0; font-size: 15px; line-height: 1.5; }
+.cr-invitations { display: grid; gap: 10px; }
+.cr-invitations:empty { display: none; }
+.cr-invitation { display: grid; gap: 8px; padding: 14px; border: 2px solid var(--rose); border-radius: var(--r-carte); background: var(--surface); }
+.cr-invitation b { font: 700 15px/1.3 var(--police); overflow-wrap: anywhere; }
+.cr-boutons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cr-boutons .btn { white-space: normal; text-align: center; }
+.cr-chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 600px) { .cr-chiffres { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) and (max-width: 1299px) { .cr-chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.chiffres { display: grid; gap: 12px; }
+.chiffre { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-carte); padding: 14px 16px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.chiffre b { font: 900 italic 28px/1 var(--police); font-variant-numeric: tabular-nums; }
+.chiffre span { color: var(--muted); font-size: 13px; line-height: 1.3; }
+.btn.bientot, .btn.bientot:hover { opacity: .55; cursor: not-allowed; transform: none; border-color: var(--line); }
+.btn.bientot .etat { height: 20px; font-size: 10px; }
+.cr-passe { grid-template-columns: minmax(0, 1fr); }
+.cr-presence { margin: 0; font: 700 14px/1.3 var(--police); }
+.cr-moyenne { margin: 0; font-size: 15px; }
+.cr-moyenne b { font-weight: 900; }
+.cr-barre { height: 8px; border-radius: 4px; background: var(--surface2); overflow: hidden; }
+.cr-barre span { display: block; height: 8px; background: var(--rose); }
+.cr-messages { margin: 0; font-size: 15px; }
+.cr-messages span { color: var(--muted); }
+.cr-equipe { display: grid; gap: 4px; }
+.cr-membre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1.5px solid var(--line); }
+.cr-membre > div:first-child { display: grid; gap: 2px; min-width: 0; flex: 1 1 200px; }
+.cr-membre b { font: 700 15px var(--police); overflow-wrap: anywhere; }
+.cr-membre small { color: var(--muted); font-size: 13px; }
+.cr-equipe .champs { margin-top: 8px; }
+.cr-nouveau { display: grid; gap: 14px; }
+.cr-pris { display: grid; gap: 8px; }
+.cr-pris[hidden] { display: none; }
+.toast { position: fixed; z-index: 70; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); background: var(--fg); color: #fff; font: 600 14px/1.35 var(--police); padding: 12px 18px; border-radius: 16px; box-shadow: 0 10px 30px rgba(17,17,17,.25); margin: 0; }
+.toast[hidden] { display: none; }
+.cr-nouveau .cr-titre { margin-top: -8px; }
+.mien-corps a.btn, .mien-corps a.btn:hover { color: #fff; padding: 0 16px; text-decoration: none; }
+
+#createur { scroll-margin-top: 80px; }
+@media (min-width: 760px) { #createur { scroll-margin-top: 96px; } }
