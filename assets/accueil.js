@@ -4,7 +4,6 @@ import {
   aujourdhuiBelgique, periode, dansPeriode, pastilleDate, bientot, formatJour, texteEntree, texteQuand,
   adresseComplete, distanceKm, lireLieux, chercherLieux, libelleLieu, estCodePostal, communesDuCode, cadreCommunes, nomsCommunes, indexerParNom, evenementsDuCode,
 } from "./lokal.js";
-import { feuille, pastilleHeure, badgeCertif, ligneLieu } from "./sortie.js";
 
 const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
@@ -332,14 +331,14 @@ function lien(href, texte, cls) {
 }
 
 function carteProche(e, { depuisGroupe = false } = {}) {
-  const b = el("button", "evc sortie");
+  const b = el("button", "evc");
   b.type = "button";
   const t = el("div", "evc-t");
   const p = el("div", "pills");
-  p.append(pastilleHeure(e, aujourdhui), badgeCertif(e));
-  // La date complète pour les lecteurs d'écran (la feuille est dessinée, cachée pour eux).
-  t.append(p, el("b", "", e.titre), ligneLieu(e), el("span", "cache", pastilleDate(e, aujourdhui)));
-  b.append(feuille(e, aujourdhui), t);
+  p.append(el("span", "pdate", pastilleDate(e, aujourdhui)));
+  if (e.certifie) p.append(el("span", "certif", "✓ Certifié"));
+  t.append(p, el("b", "", e.titre), el("small", "", [e.lieu, e.village].filter(Boolean).join(" · ")));
+  b.append(ico(e.categorie), t);
   b.addEventListener("click", () => ouvrirFiche(e, { deplacer: !depuisGroupe, depuisGroupe }));
   return b;
 }

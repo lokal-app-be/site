@@ -37,7 +37,7 @@
 .depliant .nombre { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 8px; border-radius: var(--rond); background: var(--surface2); font: 700 13px/1 var(--police); }
 .depliant .liste-miens { margin: 8px 0 12px; }
 @media (prefers-reduced-motion: reduce) { .depliant summary::after { transition: none; } }
-.mien { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border: 1.5px solid var(--line); border-radius: var(--r-carte); background: var(--surface); }
+.mien { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border: 1.5px solid var(--line); border-radius: var(--r-carte); background: var(--surface); }
 .mien.passe { opacity: .7; }
 .mien .ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
 .mien .ico svg { width: 24px; height: 24px; }

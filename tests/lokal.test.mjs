@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  aujourdhuiBelgique, feuilleDate, heureCarte, joursDuWeekend, joursWeekendProchain, periode, dansPeriode, pastilleDate, bientot, ajouterJours, depuisLigne, urlAffiche,
+  aujourdhuiBelgique, joursDuWeekend, joursWeekendProchain, periode, dansPeriode, pastilleDate, bientot, ajouterJours, depuisLigne, urlAffiche,
   imageAgendaOk, texteEntree, adresseComplete, lireLieux, chercherLieux, distanceKm, ecarter, TELLIN, svgIcone, texteQuand, autreAnnee } from "../assets/lokal.js";
 
 test("aujourd'hui est la date belge, pas celle de l'ordinateur", () => {
@@ -179,25 +179,4 @@ test("week-end prochain : celui qui suit le week-end en cours, du vendredi au di
   const p = periode("prochain", "2026-11-24");
   assert.equal(p.vendrediDes18h, true);
   assert.deepEqual(p.jours, ["2026-12-04", "2026-12-05", "2026-12-06"]);
-});
-
-test("carte B2 : feuille de calendrier et pastille de l'heure", () => {
-  const auj = "2026-12-04"; // un vendredi
-  assert.deepEqual(feuilleDate({ date: "2026-12-04", heure: "20:00" }, auj), { mois: "DÉC.", num: "4", sem: "AUJ." });
-  assert.deepEqual(feuilleDate({ date: "2026-12-05" }, auj), { mois: "DÉC.", num: "5", sem: "SAM." });
-  assert.deepEqual(feuilleDate({ date: "2026-12-04", dateFin: "2026-12-06" }, auj), { mois: "DÉC.", num: "4", sem: "→ DIM. 6" });
-  assert.equal(feuilleDate({ date: "2027-01-09" }, auj).mois, "JANV. 27");
-  assert.equal(feuilleDate({ date: "2027-06-09", dateFin: "2027-06-09" }, "2027-01-01").mois, "JUIN");
-  assert.equal(heureCarte({ date: "2026-12-04", heure: "20:00" }, auj), "Ce soir · 20:00");
-  assert.equal(heureCarte({ date: "2026-12-04", heure: "14:00" }, auj), "Aujourd'hui · 14:00");
-  assert.equal(heureCarte({ date: "2026-12-05", heure: "18:00" }, auj), "Demain · 18:00");
-  assert.equal(heureCarte({ date: "2026-12-04", dateFin: "2026-12-06", heure: "14:00" }, auj), "Dès 14:00 · jusqu'à dim. 6");
-  assert.equal(heureCarte({ date: "2026-12-01", dateFin: "2026-12-06", heure: "14:00" }, auj), "En ce moment · jusqu'à dim. 6");
-  assert.equal(heureCarte({ date: "2026-12-12", heure: "21:00" }, auj), "21:00");
-  // Fin dans un autre mois : le mois est écrit (comme l'appli).
-  assert.equal(feuilleDate({ date: "2026-08-24", dateFin: "2027-01-25" }, auj).sem, "→ 25 JANV.");
-  assert.equal(heureCarte({ date: "2026-08-24", dateFin: "2027-01-25", heure: "10:00" }, auj), "En ce moment · jusqu'au 25 janv.");
-  assert.equal(heureCarte({ date: "2026-12-28", dateFin: "2027-01-03" }, auj), "Jusqu'au 3 janv.");
-  assert.equal(heureCarte({ date: "2026-12-12", journee: true, source: "agenda" }, auj), "Heure à préciser");
-  assert.equal(heureCarte({ date: "2026-12-12", journee: true, source: "appli" }, auj), "Toute la journée");
 });
