@@ -97,7 +97,7 @@ async function api(chemin, options = {}) {
   return r.json();
 }
 
-const quandPeriode = () => (mode === "today" ? "aujourd'hui" : mode === "weekend" ? "ce week-end" : `le ${formatJour(dateChoisie).toLowerCase()}`);
+const quandPeriode = () => (mode === "today" ? "aujourd'hui" : mode === "weekend" ? "ce week-end" : mode === "prochain" ? "le week-end prochain" : `le ${formatJour(dateChoisie).toLowerCase()}`);
 let communeEnAttente = null; // la liste d'une commune, à rouvrir quand la nouvelle période est chargée
 let evenementsPrets = false;
 
@@ -557,10 +557,15 @@ const puces = [...document.querySelectorAll("[data-mode]")];
 const champDate = $("#autre-date");
 const puceDate = $("#puce-date");
 champDate.min = aujourdhui;
+const choixWe = $("#choix-we");
 function choisirMode(m) {
   mode = m;
+  // La puce du week-end garde son nom choisi (« Ce week-end » ou « Week-end prochain ») et s'allume pour les deux.
+  $("#puce-we-t").textContent = m === "prochain" ? "Week-end prochain" : "Ce week-end";
+  // Hors week-end (Aujourd'hui, Autre date), le menu n'a rien de choisi : chaque choix compte, même « Ce week-end ».
+  choixWe.value = m === "prochain" || m === "weekend" ? m : "";
   puces.forEach((p) => {
-    const oui = p.dataset.mode === m;
+    const oui = p.dataset.mode === m || (p.dataset.mode === "weekend" && m === "prochain");
     p.classList.toggle("actif", oui);
     p.setAttribute("aria-pressed", oui ? "true" : "false");
   });
@@ -569,7 +574,8 @@ function choisirMode(m) {
   fermerFiche();
   chargerEvenements();
 }
-puces.forEach((p) => p.dataset.mode !== "date" && p.addEventListener("click", () => choisirMode(p.dataset.mode)));
+puces.forEach((p) => p.dataset.mode === "today" && p.addEventListener("click", () => choisirMode("today")));
+choixWe.addEventListener("change", () => choixWe.value && choisirMode(choixWe.value));
 champDate.addEventListener("change", () => {
   if (!champDate.value) return;
   dateChoisie = champDate.value;

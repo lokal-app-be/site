@@ -95,11 +95,17 @@ export function joursDuWeekend(aujourdhui) {
   return [vendredi, ajouterJours(vendredi, 1), ajouterJours(vendredi, 2)];
 }
 
-// mode : "today" (Aujourd'hui), "weekend" (Ce week-end, par défaut) ou "date" (Autre date).
+// Le week-end prochain : celui qui suit le week-end en cours (ou à venir), du vendredi au dimanche.
+export function joursWeekendProchain(aujourdhui) {
+  const ce = joursDuWeekend(aujourdhui);
+  return joursDuWeekend(ajouterJours(ce[ce.length - 1], 1));
+}
+
+// mode : "today" (Aujourd'hui), "weekend" (Ce week-end, par défaut), "prochain" (Week-end prochain) ou "date" (Autre date).
 export function periode(mode, aujourdhui, dateChoisie) {
   if (mode === "today") return { jours: [aujourdhui], vendrediDes18h: false };
   if (mode === "date") return { jours: [dateChoisie || aujourdhui], vendrediDes18h: false };
-  const jours = joursDuWeekend(aujourdhui);
+  const jours = mode === "prochain" ? joursWeekendProchain(aujourdhui) : joursDuWeekend(aujourdhui);
   return { jours, vendrediDes18h: versDate(jours[0]).getDay() === 5 };
 }
 

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  aujourdhuiBelgique, joursDuWeekend, periode, dansPeriode, pastilleDate, bientot, ajouterJours, depuisLigne, urlAffiche,
+  aujourdhuiBelgique, joursDuWeekend, joursWeekendProchain, periode, dansPeriode, pastilleDate, bientot, ajouterJours, depuisLigne, urlAffiche,
   imageAgendaOk, texteEntree, adresseComplete, lireLieux, chercherLieux, distanceKm, ecarter, TELLIN, svgIcone, texteQuand, autreAnnee } from "../assets/lokal.js";
 
 test("aujourd'hui est la date belge, pas celle de l'ordinateur", () => {
@@ -169,4 +169,14 @@ test("recherche : une saisie très longue reste rapide", () => {
   const debut = Date.now();
   chercherLieux("a".repeat(5000) + " bure", VRAIS_LIEUX, 5);
   assert.ok(Date.now() - debut < 1000);
+});
+
+test("week-end prochain : celui qui suit le week-end en cours, du vendredi au dimanche", () => {
+  assert.deepEqual(joursWeekendProchain("2026-11-24"), ["2026-12-04", "2026-12-05", "2026-12-06"]); // un mardi
+  assert.deepEqual(joursWeekendProchain("2026-11-27"), ["2026-12-04", "2026-12-05", "2026-12-06"]); // un vendredi
+  assert.deepEqual(joursWeekendProchain("2026-11-28"), ["2026-12-04", "2026-12-05", "2026-12-06"]); // un samedi
+  assert.deepEqual(joursWeekendProchain("2026-11-29"), ["2026-12-04", "2026-12-05", "2026-12-06"]); // un dimanche
+  const p = periode("prochain", "2026-11-24");
+  assert.equal(p.vendrediDes18h, true);
+  assert.deepEqual(p.jours, ["2026-12-04", "2026-12-05", "2026-12-06"]);
 });
