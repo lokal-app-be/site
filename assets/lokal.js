@@ -147,6 +147,35 @@ export function pastilleDate(e, aujourdhui) {
   return `${wd} ${jm(e.date)}${h}`;
 }
 
+// Carte d'une sortie, maquette B2 « feuille de calendrier » (choix d'Arnaud du 4 déc. 2026, comme l'appli) :
+// le mois sur la bande rose (« DÉC. », « DÉC. 27 » pour une autre année), le gros chiffre du jour,
+// et dessous « AUJ. », le jour de la semaine (« SAM. ») ou la fin d'une sortie sur plusieurs jours (« → DIM. 6 »).
+const jourCourt = (iso) => versDate(iso).toLocaleDateString("fr-BE", { weekday: "short" }).replace(".", "").slice(0, 3);
+export function feuilleDate(e, aujourdhui) {
+  const d = versDate(e.date);
+  let mois = d.toLocaleDateString("fr-BE", { month: "short" }).toUpperCase(); // « JANV. », « MARS », « DÉC. »
+  if (autreAnnee(e, aujourdhui)) mois += ` ${e.date.slice(2, 4)}`;
+  const sem = e.dateFin
+    ? `→ ${jourCourt(e.dateFin).toUpperCase()}. ${Number(e.dateFin.slice(8))}`
+    : e.date === aujourdhui
+      ? "AUJ."
+      : `${jourCourt(e.date).toUpperCase()}.`;
+  return { mois, num: String(d.getDate()), sem };
+}
+// La pastille rose de l'heure : « Ce soir · 20:00 », « Demain · 18:00 », « Dès 14:00 · jusqu'à dim. 6 », « 20:00 ».
+export function heureCarte(e, aujourdhui) {
+  const h = e.heure && !e.journee ? e.heure.slice(0, 5) : "";
+  const sansHeure = ["affiche", "import", "agenda"].includes(e.source) ? "Heure à préciser" : "Toute la journée";
+  if (e.dateFin) {
+    const fin = `jusqu'à ${jourCourt(e.dateFin)}. ${Number(e.dateFin.slice(8))}`;
+    if (e.date < aujourdhui) return `En ce moment · ${fin}`;
+    return h ? `Dès ${h} · ${fin}` : `${fin.charAt(0).toUpperCase()}${fin.slice(1)}`;
+  }
+  if (e.date === aujourdhui) return h ? `${h >= "17:00" ? "Ce soir" : "Aujourd'hui"} · ${h}` : "Aujourd'hui";
+  if (e.date === ajouterJours(aujourdhui, 1)) return h ? `Demain · ${h}` : "Demain";
+  return h || sansHeure;
+}
+
 // « c'est ce soir ! », « c'est demain ! »
 export function bientot(e, aujourdhui) {
   if (e.date === aujourdhui) return (e.heure || "") >= "17:00" ? "c'est ce soir !" : "c'est aujourd'hui !";

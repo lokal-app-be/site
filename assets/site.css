@@ -80,6 +80,17 @@ button.evc { cursor: pointer; } button.evc:hover { border-color: var(--fg); }
 .evc-t { display: grid; gap: 4px; min-width: 0; }
 .evc b { font: 900 italic 16px/1.15 var(--police); overflow-wrap: anywhere; }
 .evc small { font: 500 13px/1.35 var(--police); color: var(--muted); }
+/* Carte d'une sortie B2 « feuille de calendrier » (Arnaud, 4 déc. 2026) : même carte sur téléphone, tablette et ordinateur. */
+.evc.sortie, .mien { align-items: flex-start; }
+.feuille-date { flex: none; width: 64px; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--rose); background: var(--surface); display: flex; flex-direction: column; align-items: center; font-family: var(--police); }
+.fd-mois { align-self: stretch; text-align: center; background: var(--rose); color: #fff; font: 700 11px/1 var(--police); letter-spacing: .6px; padding: 5px 0 4px; }
+.fd-num { font: 900 italic 28px/1 var(--police); color: var(--fg); padding-top: 6px; }
+.fd-sem { font: 700 11px/1.2 var(--police); letter-spacing: .6px; color: var(--rose); padding: 3px 2px 7px; text-align: center; white-space: nowrap; }
+.pheure { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: var(--rond); background: var(--rose); color: #fff; font: 900 italic 12px/1 var(--police); white-space: nowrap; }
+.non-certif { font: 700 11px/1 var(--police); color: var(--muted); white-space: nowrap; }
+.lieu-sortie { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ico-mini { width: 20px; height: 20px; flex: none; border-radius: 50%; display: inline-grid; place-items: center; }
+.ico-mini svg { width: 14px; height: 14px; }
 
 /* ---------- Pied de page ---------- */
 .pied { background: var(--surface); border-top: 1.5px solid var(--line); padding-top: 48px; padding-bottom: max(32px, env(safe-area-inset-bottom)); }

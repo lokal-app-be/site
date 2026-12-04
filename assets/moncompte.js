@@ -1,7 +1,8 @@
 // Page « Profil » (ex-« Mon compte », choix 1 d'Arnaud du 24 nov. 2026, renommée le 1er déc. 2026) : se connecter avec le même compte que l'appli,
 // voir son profil et ses événements publiés, se déconnecter, supprimer son compte (comme dans l'appli).
 // Les règles d'accès de la base (RLS) ne donnent que MES événements et MON profil.
-import { CATEGORIES, COLONNES, svgIcone, aujourdhuiBelgique, depuisLigne, pastilleDate } from "./lokal.js";
+import { COLONNES, aujourdhuiBelgique, depuisLigne, pastilleDate } from "./lokal.js";
+import { feuille, pastilleHeure, ligneLieu } from "./sortie.js";
 import { sb, moi, seDeconnecter, etatMien, trierMiens } from "./compte.js";
 import { $, erreur, occupe, brancherConnexion } from "./connexion.js";
 import { chargerCreateur, oublierCreateur } from "./createur.js";
@@ -73,21 +74,17 @@ async function lancer(message) {
 function ligneMien(e) {
   const etat = etatMien(e, aujourdhui);
   const ligne = el("article", `mien${etat.passe ? " passe" : ""}`);
-  const ico = el("span", "ico");
-  ico.style.background = CATEGORIES[e.categorie].couleur;
-  ico.innerHTML = svgIcone(e.categorie); // icône fixe de l'appli, jamais une donnée
-  ico.setAttribute("aria-hidden", "true");
   const corps = el("div", "mien-corps");
   const pills = el("div", "pills");
-  pills.append(el("span", "pdate", pastilleDate(e, aujourdhui)));
+  pills.append(pastilleHeure(e, aujourdhui));
   if (etat.texte) pills.append(el("span", `etat${etat.alerte ? " alerte" : ""}`, etat.texte));
-  corps.append(pills, el("b", "", e.titre), el("small", "", [e.lieu, e.village].filter(Boolean).join(" · ")));
+  corps.append(pills, el("b", "", e.titre), ligneLieu(e), el("span", "cache", pastilleDate(e, aujourdhui)));
   if (etat.carte) {
     const a = el("a", "", "Voir sur la carte");
     a.href = `./?e=${encodeURIComponent(e.id)}#carte`; // relatif : marche aussi dans l'aperçu caché
     corps.append(a);
   }
-  ligne.append(ico, corps);
+  ligne.append(feuille(e, aujourdhui), corps);
   return ligne;
 }
 
