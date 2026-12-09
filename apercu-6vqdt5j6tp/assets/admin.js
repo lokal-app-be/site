@@ -2,18 +2,18 @@
 // chaque lecture et chaque décision passe par une fonction de la base qui vérifie le rôle de la personne
 // connectée (admin ou fondateur). Un compte qui n'est pas de l'équipe ne reçoit rien.
 // Aucune donnée n'est insérée comme du code dans la page : tout passe par textContent.
-import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=66f195396a";
+import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=8da9927649";
 import {
   SUPABASE_URL, SUPABASE_CLE, COLONNES, CATEGORIES, svgIcone, depuisLigne, formatJour, aujourdhuiBelgique, lireLieux,
   libelleLieu, chercherLieux, adresseComplete, texteEntree, texteQuand, pastilleDate,
-} from "./lokal.js?v=66f195396a";
+} from "./lokal.js?v=8da9927649";
 import {
   texteMotif, SIGNALEMENTS_POUR_MASQUER, LIGNES_STATS, formatNombre, lireActivite, NOMS_ECRANS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, JOURS_COURTS, resumeActivite,
   detailAlerte, parCommune, communeDuVillage, nomSource, lienSourceValide, versBrouillons, trouverLieu, dejaSurLokal, joursAVerifier, joursPeriode, choixJours, messageScan,
   cadrePixels, tailleScan, texteOrigine, pluriel, filtrerNonCertifies, dureeImport, emailAdminValide,
   estCapture, listeAjouts, texteComplement, fusionnerLectures,
-} from "./admin-lib.js?v=66f195396a";
-import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=66f195396a";
+} from "./admin-lib.js?v=8da9927649";
+import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=8da9927649";
 
 const $ = (id) => document.getElementById(id);
 
@@ -731,12 +731,17 @@ function bandeauVillage(g, p) {
   );
 }
 
+// Les jours de la période à partir d'aujourd'hui : un jour déjà passé ne se publie pas.
+const joursAVenir = (b) => {
+  const auj = aujourdhuiBelgique();
+  return joursPeriode(b.date < auj ? auj : b.date, b.dateFin);
+};
 // « Quels jours ? » : chaque jour de la période en puce, à cocher (test S12 d'Arnaud, 9 déc. 2026).
 // Tout coché = la période comme avant ; sinon chaque jour coché devient une date sur la carte.
 function bandeauJours(g, p) {
   const b = p.b;
   const base = el("div", { class: "bandeau bandeau-champ" }, el("b", { texte: "Quels jours ?" }));
-  const toutes = joursPeriode(b.date, b.dateFin);
+  const toutes = joursAVenir(b);
   if (!toutes) {
     base.append(el("span", { texte: "Sur une période, Lokal affiche « chaque jour ». Un spectacle ne se joue pas tous les jours : vérifie les dates sur l'affiche. La période est trop longue pour choisir les jours ici : si ce n'est pas tous les jours, ne publie pas." }));
     return base;
@@ -763,7 +768,7 @@ function bandeauJours(g, p) {
 function blocage(p) {
   if (!p.doublon && !p.lieu) return `Choisis la commune de « ${p.b.titre} » pour publier.`;
   if (p.jours) {
-    const c = choixJours(joursPeriode(p.b.date, p.b.dateFin), p.jours);
+    const c = choixJours(joursAVenir(p.b), p.jours);
     if (c.mode === "bloque") return `« ${p.b.titre} » : ${c.message.charAt(0).toLowerCase()}${c.message.slice(1)}.`;
   }
   return "";
@@ -851,7 +856,7 @@ function afficherGroupe(g) {
             "div",
             { class: "lu-infos" },
             ligne("Date", (() => {
-              const c = p.jours ? choixJours(joursPeriode(b.date, b.dateFin), p.jours) : { mode: "periode" };
+              const c = p.jours ? choixJours(joursAVenir(b), p.jours) : { mode: "periode" };
               if (c.mode === "dates") return c.dates.map((d) => formatJour(d)).join(", ");
               return b.dateFin ? `Du ${formatJour(b.date)} au ${formatJour(b.dateFin)}` : formatJour(b.date);
             })()),
@@ -987,7 +992,7 @@ async function publierScan(g, bouton) {
       // Heure pas écrite : enregistré sans heure, « Heure à préciser » (comme l'appli depuis la v26).
       const sansHeure = !b.heure;
       // « Quels jours ? » : seulement les jours gardés, chacun sa date (sinon la période, comme avant).
-      const cj = p.jours ? choixJours(joursPeriode(b.date, b.dateFin), p.jours) : { mode: "periode" };
+      const cj = p.jours ? choixJours(joursAVenir(b), p.jours) : { mode: "periode" };
       for (const jour of cj.mode === "dates" ? cj.dates : [null]) {
       const ligne = versLigne({
         organisateur: b.organisateur, titre: b.titre, categorie: b.categorie, date: jour ?? b.date, dateFin: jour ? null : b.dateFin, heure: sansHeure ? "00:00" : b.heure, heureFin: sansHeure ? null : b.heureFin,
