@@ -1,7 +1,7 @@
 // Espace créateur sur le site (Profil), comme l'écran « Espace créateur » de l'appli (src/app/createur, src/lib/createurs.ts).
 // Fonctions sans écran, testées automatiquement (tests/createur.test.mjs). Toutes les règles (qui peut quoi) sont
 // vérifiées par la base : le site ne fait qu'afficher.
-import { normaliser } from "./lokal.js?v=27bd93c53b";
+import { normaliser } from "./lokal.js?v=69136fa44b";
 
 export const MAX_GERANTS = 3;
 export const STATS_VIDES = { vues: 0, yVais: 0, interesses: 0, venus: 0, messages: 0, qr: 0 };

@@ -106,6 +106,12 @@
 .suggestions .vide { padding: 10px; color: var(--muted); font-size: 14px; }
 .puces { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .puce-date { position: relative; }
+/* « Ce week-end ▾ » : un vrai menu (select) invisible posé sur la puce, comme « Autre date ». Même chose sur chaque écran. */
+.puce-we { position: relative; display: inline-flex; }
+.puce-we select { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; font-size: 16px; appearance: none; }
+.fleche-we { margin-left: 6px; flex: none; }
+/* Petit téléphone : les 3 puces restent sur une ligne malgré la flèche. */
+@media (max-width: 420px) { .puces .chip { padding: 0 12px; } .fleche-we { margin-left: 4px; } }
 .puce-date input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .ajouter { flex: none; min-height: 48px; }
 @media (min-width: 900px) { .ajouter { margin-left: auto; } }
