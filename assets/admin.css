@@ -60,6 +60,7 @@
 /* Boutons et pastilles (pièces de l'appli) */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border-radius: 999px; border: 2px solid var(--fg); background: var(--fg); color: #fff; box-shadow: 3px 3px 0 var(--rose); font: 900 italic 15px/1 var(--police); white-space: nowrap; cursor: pointer; text-decoration: none; }
 .btn.sec { background: var(--surface); color: var(--fg); border: 1.5px solid var(--line); box-shadow: none; font: 700 15px/1 var(--police); }
+.btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; transform: none; }
 .btn.danger { background: var(--surface); color: #C62828; border: 1.5px solid #C62828; box-shadow: none; font: 700 15px/1 var(--police); }
 .btn.petit { min-height: 40px; padding: 0 16px; font-size: 13px; }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -190,6 +191,19 @@ textarea.champ { height: 110px; padding: 12px 14px; resize: vertical; }
 .groupe-scan + .groupe-scan { border-top: 2px solid var(--line); padding-top: 16px; margin-top: 4px; }
 .groupe-scan .kicker .detail { overflow-wrap: anywhere; }
 .bandeau .btn { margin-top: 4px; }
+/* Bandeaux avec une case ou des puces dedans (commune, jours) : même logique sur chaque écran. */
+.bandeau-champ { justify-items: stretch; gap: 8px; padding: 12px 14px; }
+.bandeau-champ > b, .bandeau-champ > span { justify-self: start; }
+.bandeau-champ .champ { background: #fff; border-color: #fff; height: 44px; min-height: 44px; font-size: 15px; }
+.bandeau-champ .filtres-puces, .jours-puces { display: flex; flex-wrap: wrap; gap: 6px; }
+.bandeau-champ .chip { border-color: #fff; }
+.bandeau-champ .chip.actif { background: var(--fg); border-color: var(--fg); color: #fff; box-shadow: none; }
+.bandeau-champ .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.bandeau-champ .btn.sec { background: #fff; }
+.jours-etat { font-weight: 700; }
+#resultat-scan { scroll-margin-top: 80px; }
+#resultat-scan.en-lecture { min-height: calc(100vh - 96px); min-height: calc(100dvh - 96px); }
+@media (min-width: 760px) { #resultat-scan { scroll-margin-top: 96px; } }
 .titre-ev { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .membre .titre-ev { font-weight: 700; }
 #resultat-scan .actions { margin-top: 4px; }

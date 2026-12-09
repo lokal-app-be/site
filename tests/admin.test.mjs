@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   texteMotif, lireActivite, resumeActivite, detailAlerte, parCommune, communeDuVillage, nomSource, lirePrixTexte, versBrouillons,
   trouverLieu, titresProches, dejaSurLokal, messageScan, cadreValide, cadrePixels, tailleScan, texteOrigine, pluriel,
-  filtrerNonCertifies, dureeImport, emailAdminValide, formatNombre, LIGNES_STATS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, lienSourceValide,
+  filtrerNonCertifies, dureeImport, emailAdminValide, formatNombre, LIGNES_STATS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, lienSourceValide, joursPeriode, choixJours,
 } from "../assets/admin-lib.js";
 import { lireLieux } from "../assets/lokal.js";
 
@@ -147,4 +147,17 @@ test("Lien source : http ou https, sans identifiant caché dans le lien", () => 
   assert.equal(lienSourceValide("javascript:alert(1)"), false);
   assert.equal(lienSourceValide("https://moi:secret@exemple.be/"), false);
   assert.equal(lienSourceValide("https://" + "a".repeat(300)), false);
+});
+
+test("« Quels jours ? » : les jours de la période, et ce que le choix publie", () => {
+  const j = joursPeriode("2026-12-05", "2026-12-31");
+  assert.equal(j.length, 27);
+  assert.equal(j[0], "2026-12-05");
+  assert.equal(j[26], "2026-12-31");
+  assert.equal(joursPeriode("2026-08-24", "2027-01-25"), null); // trop long à cocher
+  assert.deepEqual(choixJours(j, j), { mode: "periode" });
+  assert.deepEqual(choixJours(j, ["2026-12-12", "2026-12-05"]), { mode: "dates", dates: ["2026-12-05", "2026-12-12"] });
+  assert.equal(choixJours(j, []).mode, "bloque");
+  assert.equal(choixJours(j, j.slice(0, 26)).mode, "dates");
+  assert.equal(choixJours(j.concat(["2027-01-01"]), j).mode, "bloque"); // 27 jours sur 28 : plus que 26 dates
 });
