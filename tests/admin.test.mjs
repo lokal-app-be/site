@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   texteMotif, lireActivite, resumeActivite, detailAlerte, parCommune, communeDuVillage, nomSource, lirePrixTexte, versBrouillons,
   trouverLieu, titresProches, dejaSurLokal, messageScan, cadreValide, cadrePixels, tailleScan, texteOrigine, pluriel,
-  filtrerNonCertifies, dureeImport, emailAdminValide, formatNombre, LIGNES_STATS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, lienSourceValide, joursPeriode, choixJours,
+  filtrerNonCertifies, dureeImport, emailAdminValide, formatNombre, LIGNES_STATS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, lienSourceValide, joursPeriode, choixJours, photoDeLaFiche, PHOTOS_UN_EVENEMENT_MAX,
 } from "../assets/admin-lib.js";
 import { lireLieux } from "../assets/lokal.js";
 
@@ -160,4 +160,16 @@ test("« Quels jours ? » : les jours de la période, et ce que le choix publie"
   assert.equal(choixJours(j, []).mode, "bloque");
   assert.equal(choixJours(j, j.slice(0, 26)).mode, "dates");
   assert.equal(choixJours(j.concat(["2027-01-01"]), j).mode, "bloque"); // 27 jours sur 28 : plus que 26 dates
+});
+
+test("Plusieurs photos d'un seul événement : la photo de la fiche, comme l'appli", () => {
+  assert.equal(PHOTOS_UN_EVENEMENT_MAX, 5);
+  const l = { photo_affiche: 2, capture_ecran: true, evenements: [{ titre: "Bal", cadre: [0.1, 0.1, 0.5, 0.5] }] };
+  const r = photoDeLaFiche(l, 3);
+  assert.equal(r.index, 1);
+  assert.equal(r.lecture.capture_ecran, false);
+  assert.deepEqual(r.lecture.evenements[0].cadre, [0, 0, 1, 1]);
+  assert.equal(photoDeLaFiche({ ...l, photo_affiche: 0 }, 3).index, -1); // que des captures : Lokal dessine l'affiche
+  assert.equal(photoDeLaFiche({ ...l, photo_affiche: 4 }, 3).index, -1);
+  assert.equal(photoDeLaFiche({ evenements: [] }, 2).index, -1);
 });

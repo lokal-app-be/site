@@ -276,7 +276,7 @@ export function messageScan(code) {
     limite: "Plafond atteint : 300 scans par jour pour l'équipe Lokal.",
     pas_de_cle: "Le scan n'est pas encore branché sur le serveur.",
     occupe: "Le serveur est occupé. Réessaie dans un instant.",
-    admin: "Lire un texte ou un lien est réservé à l'équipe Lokal.",
+    admin: "Lire plusieurs photos ensemble est réservé à l'équipe Lokal.",
     lien: "Ce lien ne s'ouvre pas. Copie plutôt le texte de la page.",
     reseau_social: "Facebook et Instagram ne se lisent pas par un lien. Copie le texte du post à la place.",
     page: "Cette page n'a pas assez de texte à lire.",
@@ -503,4 +503,16 @@ export function choixJours(toutes, choisis) {
   if (!choisis.length) return { mode: "bloque", message: "Choisis au moins un jour" };
   if (choisis.length > DATES_SCAN_MAX) return { mode: "bloque", message: `${DATES_SCAN_MAX} jours au plus, ou garde toute la période` };
   return { mode: "dates", dates: [...choisis].sort() };
+}
+
+// Plusieurs photos d'un seul événement (appli 28.9, oui d'Arnaud du 9 déc. 2026) : 5 au plus, lues en un seul appel.
+export const PHOTOS_UN_EVENEMENT_MAX = 5;
+// La photo de la fiche : celle que Claude désigne comme l'affiche (photo_affiche, compté à partir de 1), jamais une capture
+// d'écran. 0 ou absent : pas de photo (-1), Lokal dessine l'affiche. Le cadre vaut toute la photo, comme dans l'appli.
+export function photoDeLaFiche(lecture, nbPhotos) {
+  const n = Number.isInteger(lecture?.photo_affiche) ? lecture.photo_affiche : 0;
+  return {
+    index: n >= 1 && n <= nbPhotos ? n - 1 : -1,
+    lecture: { ...lecture, capture_ecran: false, evenements: (lecture?.evenements ?? []).map((e) => ({ ...e, cadre: [0, 0, 1, 1] })) },
+  };
 }
