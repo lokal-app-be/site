@@ -21,12 +21,12 @@
 <meta property="og:image:alt" content="Logo Lokal">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/apercu-6vqdt5j6tp/assets/polices/rubik-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/site.css?v=27bd93c53b">
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/maplibre/maplibre-gl.css?v=27bd93c53b">
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/accueil.css?v=27bd93c53b">
-<script src="/apercu-6vqdt5j6tp/assets/maplibre/maplibre-gl-csp.js?v=27bd93c53b" defer></script>
-<script type="module" src="/apercu-6vqdt5j6tp/assets/page.js?v=27bd93c53b"></script>
-<script type="module" src="/apercu-6vqdt5j6tp/assets/accueil.js?v=27bd93c53b"></script>
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/site.css?v=69136fa44b">
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/maplibre/maplibre-gl.css?v=69136fa44b">
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/accueil.css?v=69136fa44b">
+<script src="/apercu-6vqdt5j6tp/assets/maplibre/maplibre-gl-csp.js?v=69136fa44b" defer></script>
+<script type="module" src="/apercu-6vqdt5j6tp/assets/page.js?v=69136fa44b"></script>
+<script type="module" src="/apercu-6vqdt5j6tp/assets/accueil.js?v=69136fa44b"></script>
 </head>
 <body>
 
@@ -139,7 +139,8 @@
     </div>
     <div class="puces" role="group" aria-label="Quand">
       <button type="button" class="chip" data-mode="today" aria-pressed="false">Aujourd'hui</button>
-      <button type="button" class="chip actif" data-mode="weekend" aria-pressed="true">Ce week-end</button>
+      <!-- « Ce week-end » devient un menu : Ce week-end ou Week-end prochain (proposition d'Arnaud du 4 déc. 2026, comme l'appli). -->
+      <span class="puce-we"><button type="button" class="chip actif" data-mode="weekend" aria-pressed="true" id="puce-we" tabindex="-1"><span id="puce-we-t">Ce week-end</span><svg class="fleche-we" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><select id="choix-we" aria-label="Quel week-end ?"><option value="" hidden disabled>Quel week-end ?</option><option value="weekend">Ce week-end</option><option value="prochain">Week-end prochain</option></select></span>
       <span class="puce-date"><button type="button" class="chip" data-mode="date" aria-pressed="false" id="puce-date" tabindex="-1">Autre date</button><input type="date" id="autre-date" aria-label="Choisir une autre date"></span>
     </div>
     <a class="btn ajouter" href="/apercu-6vqdt5j6tp/ajouter">+ Ajouter un événement</a>
