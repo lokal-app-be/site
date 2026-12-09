@@ -17,11 +17,11 @@
 <meta property="og:description" content="Réservé à l'équipe Lokal.">
 <meta property="og:image" content="https://lokalapp.be/partage.png">
 <link rel="preload" href="/apercu-6vqdt5j6tp/assets/polices/rubik-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/site.css?v=8da9927649">
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/admin.css?v=8da9927649">
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/site.css?v=13f00313c0">
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/admin.css?v=13f00313c0">
 
-<script src="/apercu-6vqdt5j6tp/assets/supabase/supabase-2.119.0.js?v=8da9927649" defer></script>
-<script type="module" src="/apercu-6vqdt5j6tp/assets/admin.js?v=8da9927649"></script>
+<script src="/apercu-6vqdt5j6tp/assets/supabase/supabase-2.119.0.js?v=13f00313c0" defer></script>
+<script type="module" src="/apercu-6vqdt5j6tp/assets/admin.js?v=13f00313c0"></script>
 </head>
 <body>
 <!-- Connexion : seulement Google ou Facebook (ils prouvent l'adresse e-mail), comme pour devenir admin dans l'appli. -->
@@ -127,7 +127,7 @@
       <section class="partie" id="p-scanner" hidden aria-labelledby="t-scan"><div class="partie-tete"><p class="kicker">L'équipe Lokal…</p><h1 id="t-scan">Ajouter un événement</h1>
         <p class="note">Comme dans l'appli : l'IA lit les infos, tu vérifies, et chaque événement est publié « non certifié ». Plafond : 300 scans par jour pour l'équipe Lokal.</p></div>
         <!-- Lire un lien ou un texte collé : retiré (demande d'Arnaud du 2 déc. 2026, il ne s'en sert pas). -->
-        <div class="bloc pad champs"><label class="depot" id="depot-scan"><input type="file" accept="image/jpeg,image/png,image/webp" id="fichier-scan" class="cache" multiple><b>Dépose une ou plusieurs photos</b><span class="note">Un panneau, une affiche, ou jusqu'à 4 affiches sur une seule photo. Jusqu'à 10 photos à la fois.</span><span class="btn sec petit">Choisir des photos</span></label><label class="f"><span class="note">Lien vers la source (facultatif)</span><input class="champ" type="url" id="lien-photo" maxlength="300" placeholder="https://…" autocomplete="off"></label><p class="note">Le lien vers la source s'affiche sur l'événement. Pour une capture d'écran, colle le lien ici avant de choisir la photo. Il vaut pour toutes les photos choisies en même temps.</p></div>
+        <div class="bloc pad champs"><label class="depot" id="depot-scan"><input type="file" accept="image/jpeg,image/png,image/webp" id="fichier-scan" class="cache" multiple><b>Dépose une ou plusieurs photos</b><span class="note">Un panneau, une affiche, ou jusqu'à 4 affiches sur une seule photo. Jusqu'à 10 photos à la fois.</span><span class="btn sec petit">Choisir des photos</span></label><label class="un-seul" id="depot-un"><input type="file" accept="image/jpeg,image/png,image/webp" id="fichier-un" class="cache" multiple><span class="un-seul-texte"><b>Plusieurs photos d'un seul événement</b><span class="note">Recto et verso, affiche et programme, capture et affiche… Jusqu'à 5 photos lues ensemble : une seule fiche.</span></span><span class="btn sec petit">Choisir les photos</span></label><label class="f"><span class="note">Lien vers la source (facultatif)</span><input class="champ" type="url" id="lien-photo" maxlength="300" placeholder="https://…" autocomplete="off"></label><p class="note">Le lien vers la source s'affiche sur l'événement. Pour une capture d'écran, colle le lien ici avant de choisir la photo. Il vaut pour toutes les photos choisies en même temps.</p></div>
         <p class="erreur" id="erreur-scan" role="alert" hidden></p>
         <div class="bloc pad champs" id="resultat-scan" hidden></div>
       </section>
