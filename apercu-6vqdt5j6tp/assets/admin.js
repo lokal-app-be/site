@@ -2,18 +2,18 @@
 // chaque lecture et chaque décision passe par une fonction de la base qui vérifie le rôle de la personne
 // connectée (admin ou fondateur). Un compte qui n'est pas de l'équipe ne reçoit rien.
 // Aucune donnée n'est insérée comme du code dans la page : tout passe par textContent.
-import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=69136fa44b";
+import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=66f195396a";
 import {
   SUPABASE_URL, SUPABASE_CLE, COLONNES, CATEGORIES, svgIcone, depuisLigne, formatJour, aujourdhuiBelgique, lireLieux,
   libelleLieu, chercherLieux, adresseComplete, texteEntree, texteQuand, pastilleDate,
-} from "./lokal.js?v=69136fa44b";
+} from "./lokal.js?v=66f195396a";
 import {
   texteMotif, SIGNALEMENTS_POUR_MASQUER, LIGNES_STATS, formatNombre, lireActivite, NOMS_ECRANS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, JOURS_COURTS, resumeActivite,
-  detailAlerte, parCommune, communeDuVillage, nomSource, lienSourceValide, versBrouillons, trouverLieu, dejaSurLokal, joursAVerifier, messageScan,
+  detailAlerte, parCommune, communeDuVillage, nomSource, lienSourceValide, versBrouillons, trouverLieu, dejaSurLokal, joursAVerifier, joursPeriode, choixJours, messageScan,
   cadrePixels, tailleScan, texteOrigine, pluriel, filtrerNonCertifies, dureeImport, emailAdminValide,
   estCapture, listeAjouts, texteComplement, fusionnerLectures,
-} from "./admin-lib.js?v=69136fa44b";
-import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=69136fa44b";
+} from "./admin-lib.js?v=66f195396a";
+import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=66f195396a";
 
 const $ = (id) => document.getElementById(id);
 
@@ -677,6 +677,7 @@ function fermerResultat() {
   lot?.groupes.forEach(liberer);
   lot = null;
   resultat.hidden = true;
+  resultat.classList.remove("en-lecture");
   vider(resultat);
 }
 
@@ -711,14 +712,61 @@ async function traiter(g, lecture, canvas) {
   return Object.assign(g, { etat: "pret", prets, mauvaise, capture });
 }
 
-function choisirVillage(g, p, conteneur) {
-  const champ = el("input", { class: "champ", type: "search", placeholder: "Le village ou la commune", "aria-label": "Le village ou la commune", autocomplete: "off" });
+// Lieu pas reconnu : un bandeau rose juste sous le titre, avec la case dedans (test S13 d'Arnaud, 9 déc. 2026 :
+// « ça devrait sauter aux yeux »). Tant que la commune manque, « Publier » reste bloqué.
+function bandeauVillage(g, p) {
+  const champ = el("input", { class: "champ", type: "search", placeholder: "Tape le village ou la commune", "aria-label": `Le village ou la commune de « ${p.b.titre} »`, autocomplete: "off" });
   const choix = el("div", { class: "filtres-puces" });
   champ.addEventListener("input", async () => {
     const ls = await chargerLieux();
     vider(choix, ...chercherLieux(champ.value, ls, 5).map((l) => el("button", { class: "chip", type: "button", texte: libelleLieu(l), onclick: () => ((p.lieu = l), afficherGroupe(g)) })));
   });
-  conteneur.append(el("div", { class: "f" }, el("span", { class: "note", texte: "Lieu pas reconnu : choisis la commune avant de publier." }), champ, choix));
+  return el(
+    "div",
+    { class: "bandeau bandeau-champ", role: "group", "aria-label": "Commune à choisir" },
+    el("b", { texte: "Lieu pas reconnu" }),
+    el("span", { texte: p.b.village ? `L'affiche dit « ${p.b.village} », mais Lokal ne trouve pas ce lieu. Choisis la commune pour pouvoir publier.` : "Choisis la commune pour pouvoir publier." }),
+    champ,
+    choix,
+  );
+}
+
+// « Quels jours ? » : chaque jour de la période en puce, à cocher (test S12 d'Arnaud, 9 déc. 2026).
+// Tout coché = la période comme avant ; sinon chaque jour coché devient une date sur la carte.
+function bandeauJours(g, p) {
+  const b = p.b;
+  const base = el("div", { class: "bandeau bandeau-champ" }, el("b", { texte: "Quels jours ?" }));
+  const toutes = joursPeriode(b.date, b.dateFin);
+  if (!toutes) {
+    base.append(el("span", { texte: "Sur une période, Lokal affiche « chaque jour ». Un spectacle ne se joue pas tous les jours : vérifie les dates sur l'affiche. La période est trop longue pour choisir les jours ici : si ce n'est pas tous les jours, ne publie pas." }));
+    return base;
+  }
+  p.jours ??= [...toutes];
+  const c = choixJours(toutes, p.jours);
+  const changer = (liste) => ((p.jours = liste), afficherGroupe(g));
+  const puce = (d) => {
+    const oui = p.jours.includes(d);
+    return el("button", { class: oui ? "chip actif" : "chip", type: "button", "aria-pressed": oui ? "true" : "false", texte: formatJour(d), onclick: () => changer(oui ? p.jours.filter((x) => x !== d) : [...p.jours, d]) });
+  };
+  base.append(
+    el("span", { texte: "Un spectacle ne se joue pas tous les jours. Touche les jours où il a lieu, d'après l'affiche : chaque jour gardé devient une date sur la carte." }),
+    el("div", { class: "jours-puces" }, ...toutes.map(puce)),
+    el("span", { class: "jours-etat", texte: c.mode === "periode" ? `Tous les jours (${toutes.length}) : publié comme une période.` : c.mode === "dates" ? `${pluriel(c.dates.length, "jour choisi", "jours choisis")} : ${pluriel(c.dates.length, "date publiée", "dates publiées")}.` : c.message }),
+    el("div", { class: "actions" },
+      el("button", { class: "btn sec petit", type: "button", texte: "Tout garder", onclick: () => changer([...toutes]) }),
+      el("button", { class: "btn sec petit", type: "button", texte: "Tout enlever", onclick: () => changer([]) }),
+    ),
+  );
+  return base;
+}
+// Ce qui empêche de publier un brouillon coché : la commune manque, ou les jours choisis ne vont pas.
+function blocage(p) {
+  if (!p.doublon && !p.lieu) return `Choisis la commune de « ${p.b.titre} » pour publier.`;
+  if (p.jours) {
+    const c = choixJours(joursPeriode(p.b.date, p.b.dateFin), p.jours);
+    if (c.mode === "bloque") return `« ${p.b.titre} » : ${c.message.charAt(0).toLowerCase()}${c.message.slice(1)}.`;
+  }
+  return "";
 }
 
 // L'en-tête du lot (plusieurs photos seulement) : où en est la lecture.
@@ -772,7 +820,8 @@ function afficherGroupe(g) {
   const ligne = (t, v) => el("p", { class: "ligne-lue" }, el("span", { class: "detail", texte: `${t} : ` }), v);
   const nbComp = aPublier.filter((p) => p.doublon).length;
   const titreBouton = nbComp === aPublier.length ? (nbComp > 1 ? `Compléter ${nbComp} événements` : "Compléter l'événement") : "Publier la sélection";
-  const publier = el("button", { class: "btn", type: "button", texte: titreBouton, onclick: () => publierScan(g, publier) });
+  const bloque = aPublier.map(blocage).find(Boolean);
+  const publier = el("button", { class: "btn", type: "button", texte: titreBouton, disabled: !!bloque, onclick: () => publierScan(g, publier) });
   vider(
     g.noeud,
     kicker,
@@ -786,14 +835,13 @@ function afficherGroupe(g) {
         "div",
         { class: "lu" },
         el("b", { class: "lu-titre", texte: b.titre }),
+        !b.passe && !p.doublon && !p.lieu ? bandeauVillage(g, p) : null,
         b.passe
           ? el("div", { class: "bandeau danger" }, el("b", { texte: "Date passée" }), el("span", { texte: "Cet événement est déjà passé : il ne sera pas ajouté à la carte." }))
           : p.doublon
             ? el("div", { class: "bandeau" }, el("b", { texte: "Déjà sur Lokal" }), el("span", { texte: p.ajouts.length ? `Il n'est pas publié une deuxième fois, mais ton scan peut lui ajouter ${listeAjouts(p.ajouts)}. Ce qui est déjà écrit ne change pas.` : "Ton scan confirme l'événement. Il n'est pas publié une deuxième fois." }), el("button", { class: "btn sec petit", type: "button", texte: "Voir l'événement", onclick: () => voir(p.doublon.id) }))
             : null,
-        !p.doublon && joursAVerifier(b)
-          ? el("div", { class: "bandeau" }, el("b", { texte: "Quels jours ?" }), el("span", { texte: "Sur une période, Lokal affiche « chaque jour ». Un spectacle ne se joue pas tous les jours : vérifie les dates sur l'affiche avant de publier." }))
-          : null,
+        !p.doublon && joursAVerifier(b) ? bandeauJours(g, p) : null,
         // L'affiche à côté de ce qui a été lu (l'une sous l'autre quand la place manque), pour comparer.
         el(
           "div",
@@ -802,7 +850,11 @@ function afficherGroupe(g) {
           el(
             "div",
             { class: "lu-infos" },
-            ligne("Date", b.dateFin ? `Du ${formatJour(b.date)} au ${formatJour(b.dateFin)}` : formatJour(b.date)),
+            ligne("Date", (() => {
+              const c = p.jours ? choixJours(joursPeriode(b.date, b.dateFin), p.jours) : { mode: "periode" };
+              if (c.mode === "dates") return c.dates.map((d) => formatJour(d)).join(", ");
+              return b.dateFin ? `Du ${formatJour(b.date)} au ${formatJour(b.dateFin)}` : formatJour(b.date);
+            })()),
             ligne("Heure", !b.heure ? "pas écrite · « Heure à préciser »" : b.heureFin ? `${b.heure} → ${b.heureFin}` : b.heure),
             ligne("Lieu", [b.lieu, p.lieu ? libelleLieu(p.lieu) : b.village || "à préciser"].filter(Boolean).join(", ")),
             ligne("Organisateur", b.organisateur),
@@ -813,7 +865,6 @@ function afficherGroupe(g) {
           ),
         ),
       );
-      if (!b.passe && !p.doublon && !p.lieu) choisirVillage(g, p, corps);
       const caseP = !b.passe && (!p.doublon || p.ajouts.length)
         ? el("input", { type: "checkbox", checked: p.coche, "aria-label": `${p.doublon ? "Compléter" : "Publier"} « ${b.titre} »`, onchange: (e) => ((p.coche = e.target.checked), afficherGroupe(g)) })
         : el("span");
@@ -821,6 +872,7 @@ function afficherGroupe(g) {
     }),
     el("div", { class: "pills" }, ["Aucun contenu choquant", ...(prets.every((p) => !p.b.passe) ? ["Date à venir"] : []), ...(depuisTexte ? [] : ["Photo recadrée sur l'affiche"])].map((t) => el("span", { class: "pastille", texte: `✓ ${t}` }))),
     el("p", { class: "note", texte: "Ces infos viennent de l'affiche et ne peuvent pas être modifiées. Lu par Claude : vérifie avant de publier. En cas d'erreur, ne publie pas et réessaie." }),
+    bloque ? el("p", { class: "erreur", role: "status", texte: bloque }) : null,
     el("div", { class: "actions" }, aPublier.length ? publier : null, n > 1 ? ignorer() : el("button", { class: "btn sec", type: "button", texte: aPublier.length ? "Annuler" : "Fermer", onclick: fermerResultat })),
   );
 }
@@ -850,19 +902,23 @@ function nouveauLot(groupes) {
   afficherEntete();
   groupes.forEach(afficherGroupe);
   afficherPied();
-  resultat.scrollIntoView({ block: "nearest" });
+  // On descend jusqu'au résultat, pour voir que la lecture tourne (test S11 d'Arnaud, 9 déc. 2026).
+  // Pendant la lecture, la zone prend la hauteur de l'écran : sinon le bas de la page empêche de descendre.
+  resultat.classList.add("en-lecture");
+  resultat.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 function finLot() {
   if (!lot) return;
   lot.enCours = false;
+  resultat.classList.remove("en-lecture");
   afficherEntete();
   afficherPied();
 }
 
 async function publierScan(g, bouton) {
   const aPublier = g.prets.filter(aTraiter);
-  const sansLieu = aPublier.find((p) => !p.doublon && !p.lieu);
-  if (sansLieu) return toast(`Choisis d'abord la commune de « ${sansLieu.b.titre} »`);
+  const bloque = aPublier.map(blocage).find(Boolean);
+  if (bloque) return toast(bloque);
   const texteBouton = bouton.textContent;
   bouton.disabled = true;
   bouton.setAttribute("aria-busy", "true");
@@ -930,8 +986,11 @@ async function publierScan(g, bouton) {
       const chemin = await envoyerPhoto(p);
       // Heure pas écrite : enregistré sans heure, « Heure à préciser » (comme l'appli depuis la v26).
       const sansHeure = !b.heure;
+      // « Quels jours ? » : seulement les jours gardés, chacun sa date (sinon la période, comme avant).
+      const cj = p.jours ? choixJours(joursPeriode(b.date, b.dateFin), p.jours) : { mode: "periode" };
+      for (const jour of cj.mode === "dates" ? cj.dates : [null]) {
       const ligne = versLigne({
-        organisateur: b.organisateur, titre: b.titre, categorie: b.categorie, date: b.date, dateFin: b.dateFin, heure: sansHeure ? "00:00" : b.heure, heureFin: sansHeure ? null : b.heureFin,
+        organisateur: b.organisateur, titre: b.titre, categorie: b.categorie, date: jour ?? b.date, dateFin: jour ? null : b.dateFin, heure: sansHeure ? "00:00" : b.heure, heureFin: sansHeure ? null : b.heureFin,
         village: lieu.nom, lieu: b.lieu, rue: b.rue, numero: b.numero, codePostal: b.codePostal, lat: pos.lat, lng: pos.lng,
         description: b.description, prix: b.prix, photo: chemin,
       });
@@ -942,6 +1001,7 @@ async function publierScan(g, bouton) {
         .single();
       if (error) throw error;
       publies.push(data);
+      }
       p.publie = true;
     }
   } catch (err) {
