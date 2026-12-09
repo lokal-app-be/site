@@ -1,5 +1,5 @@
 // Commun à toutes les pages de lokalapp.be : les vraies icônes de l'appli dans les visuels, et « Remonter en haut ».
-import { CATEGORIES, svgIcone, SUPABASE_URL } from "./lokal.js?v=69136fa44b";
+import { CATEGORIES, svgIcone, SUPABASE_URL } from "./lokal.js?v=66f195396a";
 
 document.querySelectorAll("[data-icone]").forEach((n) => {
   const cat = n.getAttribute("data-icone");

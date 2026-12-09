@@ -1,7 +1,7 @@
 // Admin Lokal sur le site : les règles et les textes de l'écran Admin de l'appli (src/lib/admin.ts, src/lib/scan.ts).
 // Fonctions sans écran, testées automatiquement (tests/admin.test.mjs). Toute la sécurité est dans la base :
 // chaque fonction « admin_… » ou « fondateur_… » vérifie le rôle de la personne connectée.
-import { normaliser, estCategorie, chercherLieux, distanceKm, ajouterJours, formatJour } from "./lokal.js?v=69136fa44b";
+import { normaliser, estCategorie, chercherLieux, distanceKm, ajouterJours, formatJour } from "./lokal.js?v=66f195396a";
 
 export const MOTIFS = [
   { code: "infos_fausses", texte: "Les infos sont fausses ou ont changé" },
@@ -482,4 +482,25 @@ export function joursAVerifier(b) {
   const jours = (Date.parse(b.dateFin) - Date.parse(b.date)) / 86400000;
   const texte = normaliser(`${b.titre} ${b.description ?? ""} ${b.organisateur ?? ""}`);
   return jours > 7 && SPECTACLE.test(texte) && !/\bexpo/.test(texte) && !/(horaires|programme) :/i.test(b.description ?? "");
+}
+
+// « Quels jours ? » (test S12 d'Arnaud, 9 déc. 2026) : les jours d'une période, pour choisir ceux où l'on joue.
+// Au-delà de 62 jours, pas de liste (trop long à cocher) : null.
+export const JOURS_CHOIX_MAX = 62;
+export const DATES_SCAN_MAX = 26; // comme une série de l'appli
+export function joursPeriode(debut, fin) {
+  if (!debut || !fin || fin < debut) return null;
+  const jours = [];
+  for (let d = debut; d <= fin; d = ajouterJours(d, 1)) {
+    jours.push(d);
+    if (jours.length > JOURS_CHOIX_MAX) return null;
+  }
+  return jours;
+}
+// Ce que le choix des jours change à la publication : toute la période (rien de changé), des dates séparées, ou un blocage.
+export function choixJours(toutes, choisis) {
+  if (!toutes || !choisis || choisis.length === toutes.length) return { mode: "periode" };
+  if (!choisis.length) return { mode: "bloque", message: "Choisis au moins un jour" };
+  if (choisis.length > DATES_SCAN_MAX) return { mode: "bloque", message: `${DATES_SCAN_MAX} jours au plus, ou garde toute la période` };
+  return { mode: "dates", dates: [...choisis].sort() };
 }
