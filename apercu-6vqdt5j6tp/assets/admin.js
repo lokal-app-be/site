@@ -2,18 +2,18 @@
 // chaque lecture et chaque décision passe par une fonction de la base qui vérifie le rôle de la personne
 // connectée (admin ou fondateur). Un compte qui n'est pas de l'équipe ne reçoit rien.
 // Aucune donnée n'est insérée comme du code dans la page : tout passe par textContent.
-import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=8da9927649";
+import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=13f00313c0";
 import {
   SUPABASE_URL, SUPABASE_CLE, COLONNES, CATEGORIES, svgIcone, depuisLigne, formatJour, aujourdhuiBelgique, lireLieux,
   libelleLieu, chercherLieux, adresseComplete, texteEntree, texteQuand, pastilleDate,
-} from "./lokal.js?v=8da9927649";
+} from "./lokal.js?v=13f00313c0";
 import {
   texteMotif, SIGNALEMENTS_POUR_MASQUER, LIGNES_STATS, formatNombre, lireActivite, NOMS_ECRANS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, JOURS_COURTS, resumeActivite,
   detailAlerte, parCommune, communeDuVillage, nomSource, lienSourceValide, versBrouillons, trouverLieu, dejaSurLokal, joursAVerifier, joursPeriode, choixJours, messageScan,
-  cadrePixels, tailleScan, texteOrigine, pluriel, filtrerNonCertifies, dureeImport, emailAdminValide,
+  cadrePixels, tailleScan, texteOrigine, pluriel, PHOTOS_UN_EVENEMENT_MAX, photoDeLaFiche, filtrerNonCertifies, dureeImport, emailAdminValide,
   estCapture, listeAjouts, texteComplement, fusionnerLectures,
-} from "./admin-lib.js?v=8da9927649";
-import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=8da9927649";
+} from "./admin-lib.js?v=13f00313c0";
+import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=13f00313c0";
 
 const $ = (id) => document.getElementById(id);
 
@@ -621,6 +621,14 @@ async function lirePhoto(fichier) {
     URL.revokeObjectURL(url);
   }
 }
+const enBase64 = (canvas) =>
+  new Promise((ok) => {
+    const r = new FileReader();
+    versBlob(canvas, 0.8).then((b) => {
+      r.onload = () => ok(String(r.result).split(",")[1]);
+      r.readAsDataURL(b);
+    });
+  });
 const versBlob = (canvas, qualite) => new Promise((ok) => canvas.toBlob((b) => ok(b), "image/jpeg", qualite));
 async function recadrer(canvas, cadre) {
   const c = cadrePixels(cadre, canvas.width, canvas.height);
@@ -796,7 +804,7 @@ function afficherGroupe(g) {
   const kicker = n > 1 ? el("p", { class: "kicker" }, `Photo ${i + 1} sur ${n}`, g.nom ? el("span", { class: "detail", texte: ` · ${g.nom}` }) : null) : el("p", { class: "kicker", texte: g.etat === "publie" ? "C'est publié" : "Résultat du scan" });
   const ignorer = (texte = "Ignorer cette photo") => el("button", { class: "btn sec", type: "button", texte: n > 1 ? texte : "Fermer", onclick: () => retirerGroupe(g) });
   if (g.etat === "attente" || g.etat === "lecture") {
-    return vider(g.noeud, kicker, el("h2", { class: "h-bloc", texte: g.source.type === "import" ? "Lecture du texte…" : g.etat === "lecture" ? "Lecture du panneau…" : "En attente" }), el("p", { class: "note", texte: g.etat === "lecture" ? "Claude cherche les événements annoncés. Cela prend quelques secondes." : "Cette photo sera lue juste après." }));
+    return vider(g.noeud, kicker, el("h2", { class: "h-bloc", texte: g.source.type === "import" ? "Lecture du texte…" : g.etat === "lecture" ? (g.nbPhotos ? `Lecture des ${g.nbPhotos} photos…` : "Lecture du panneau…") : "En attente" }), el("p", { class: "note", texte: g.etat === "lecture" ? (g.nbPhotos ? "Claude lit les photos ensemble, comme une seule annonce. Cela prend quelques secondes." : "Claude cherche les événements annoncés. Cela prend quelques secondes.") : "Cette photo sera lue juste après." }));
   }
   if (g.etat === "erreur") {
     return vider(g.noeud, kicker, el("div", { class: "bandeau danger", role: "alert" }, el("b", { texte: "Pas d'événement à publier" }), el("span", { texte: g.message })), el("div", { class: "actions" }, ignorer("Retirer cette photo")));
@@ -875,7 +883,7 @@ function afficherGroupe(g) {
         : el("span");
       return el("article", { class: "brouillon" }, caseP, corps);
     }),
-    el("div", { class: "pills" }, ["Aucun contenu choquant", ...(prets.every((p) => !p.b.passe) ? ["Date à venir"] : []), ...(depuisTexte ? [] : ["Photo recadrée sur l'affiche"])].map((t) => el("span", { class: "pastille", texte: `✓ ${t}` }))),
+    el("div", { class: "pills" }, ["Aucun contenu choquant", ...(prets.every((p) => !p.b.passe) ? ["Date à venir"] : []), ...(depuisTexte ? [] : g.nbPhotos ? [`${g.nbPhotos} photos lues ensemble`] : ["Photo recadrée sur l'affiche"])].map((t) => el("span", { class: "pastille", texte: `✓ ${t}` }))),
     el("p", { class: "note", texte: "Ces infos viennent de l'affiche et ne peuvent pas être modifiées. Lu par Claude : vérifie avant de publier. En cas d'erreur, ne publie pas et réessaie." }),
     bloque ? el("p", { class: "erreur", role: "status", texte: bloque }) : null,
     el("div", { class: "actions" }, aPublier.length ? publier : null, n > 1 ? ignorer() : el("button", { class: "btn sec", type: "button", texte: aPublier.length ? "Annuler" : "Fermer", onclick: fermerResultat })),
@@ -1064,13 +1072,7 @@ async function scannerPhotos(liste) {
     afficherGroupe(g);
     try {
       const canvas = await lirePhoto(g.fichier);
-      const base64 = (await new Promise((ok) => {
-        const r = new FileReader();
-        versBlob(canvas, 0.8).then((b) => {
-          r.onload = () => ok(String(r.result));
-          r.readAsDataURL(b);
-        });
-      })).split(",")[1];
+      const base64 = await enBase64(canvas);
       const lecture = await lire({ image: base64, aujourdhui: aujourdhuiBelgique() });
       await traiter(g, lecture, canvas);
     } catch (err) {
@@ -1107,6 +1109,51 @@ function reunirPhotos(monLot) {
   }
   toast(`${lues.length} lectures réunies en ${pluriel(reunies.length, "événement")} : certaines photos montraient le même`);
 }
+// Plusieurs photos d'un seul événement : lues ensemble en un seul appel, une seule fiche (appli 28.9, oui d'Arnaud du 9 déc. 2026).
+// La photo de la fiche est celle que Claude désigne comme l'affiche ; aucune (que des captures) : Lokal dessine l'affiche.
+async function scannerUnEvenement(liste) {
+  if (lot?.enCours) return toast("Attends la fin de la lecture en cours");
+  const fichiers = [...(liste ?? [])];
+  if (!fichiers.length) return;
+  const bonnes = fichiers.filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= 15 * 1024 * 1024);
+  if (bonnes.length < 2) return erreurScan(bonnes.length ? "Choisis au moins 2 photos du même événement. Pour une seule photo, utilise « Choisir des photos »." : "Choisis des photos (JPEG, PNG ou WebP).");
+  const lien = $("lien-photo").value.trim();
+  if (lien && !lienSourceValide(lien)) return erreurScan("Le lien doit commencer par https://");
+  if (fichiers.length > bonnes.length) toast(`${pluriel(fichiers.length - bonnes.length, "fichier ignoré", "fichiers ignorés")} : pas une photo JPEG, PNG ou WebP, ou plus de 15 Mo`);
+  if (bonnes.length > PHOTOS_UN_EVENEMENT_MAX) toast(`${PHOTOS_UN_EVENEMENT_MAX} photos au maximum pour un seul événement : les ${PHOTOS_UN_EVENEMENT_MAX} premières sont lues`);
+  const choisies = bonnes.slice(0, PHOTOS_UN_EVENEMENT_MAX);
+  const source = { type: "affiche", url: lien || null, nom: lien ? nomSource(lien) : null };
+  const g = { id: `photos-${Date.now()}`, nbPhotos: choisies.length, nom: "", etat: "lecture", source };
+  nouveauLot([g]);
+  const monLot = lot;
+  try {
+    const canvases = [];
+    for (const f of choisies) canvases.push(await lirePhoto(f));
+    const images = [];
+    for (const c of canvases) images.push(await enBase64(c));
+    const { index, lecture } = photoDeLaFiche(await lire({ images, aujourdhui: aujourdhuiBelgique() }), canvases.length);
+    // Pas d'affiche parmi les photos : traitée comme une capture d'écran (pas de photo sur la fiche).
+    g.capture = index < 0;
+    await traiter(g, lecture, canvases[Math.max(index, 0)]);
+  } catch (err) {
+    const message = err?.scan ? messageScan(err.scan) : err?.message === "image" ? "Une des photos ne s'ouvre pas." : messageErreur(err);
+    Object.assign(g, { etat: "erreur", message });
+  }
+  if (lot !== monLot) return liberer(g);
+  afficherGroupe(g);
+  finLot();
+}
+$("fichier-un").addEventListener("change", (e) => {
+  scannerUnEvenement(e.target.files);
+  e.target.value = "";
+});
+const depotUn = $("depot-un");
+["dragenter", "dragover"].forEach((t) => depotUn.addEventListener(t, (e) => (e.preventDefault(), depotUn.classList.add("survol"))));
+["dragleave", "drop"].forEach((t) => depotUn.addEventListener(t, () => depotUn.classList.remove("survol")));
+depotUn.addEventListener("drop", (e) => {
+  e.preventDefault();
+  scannerUnEvenement(e.dataTransfer?.files);
+});
 $("fichier-scan").addEventListener("change", (e) => {
   scannerPhotos(e.target.files);
   e.target.value = "";
