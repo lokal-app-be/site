@@ -2,18 +2,18 @@
 // chaque lecture et chaque décision passe par une fonction de la base qui vérifie le rôle de la personne
 // connectée (admin ou fondateur). Un compte qui n'est pas de l'équipe ne reçoit rien.
 // Aucune donnée n'est insérée comme du code dans la page : tout passe par textContent.
-import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=13f00313c0";
+import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=4602e2f85f";
 import {
   SUPABASE_URL, SUPABASE_CLE, COLONNES, CATEGORIES, svgIcone, depuisLigne, formatJour, aujourdhuiBelgique, lireLieux,
-  libelleLieu, chercherLieux, adresseComplete, texteEntree, texteQuand, pastilleDate,
-} from "./lokal.js?v=13f00313c0";
+  libelleLieu, chercherLieux, adresseComplete, texteEntree, texteQuand, pastilleDate, periode, dansPeriode,
+} from "./lokal.js?v=4602e2f85f";
 import {
   texteMotif, SIGNALEMENTS_POUR_MASQUER, LIGNES_STATS, formatNombre, lireActivite, NOMS_ECRANS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, JOURS_COURTS, resumeActivite,
   detailAlerte, parCommune, communeDuVillage, nomSource, lienSourceValide, versBrouillons, trouverLieu, dejaSurLokal, joursAVerifier, joursPeriode, choixJours, messageScan,
   cadrePixels, tailleScan, texteOrigine, pluriel, PHOTOS_UN_EVENEMENT_MAX, photoDeLaFiche, filtrerNonCertifies, dureeImport, emailAdminValide,
   estCapture, listeAjouts, texteComplement, fusionnerLectures,
-} from "./admin-lib.js?v=13f00313c0";
-import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=13f00313c0";
+} from "./admin-lib.js?v=4602e2f85f";
+import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=4602e2f85f";
 
 const $ = (id) => document.getElementById(id);
 
@@ -1166,12 +1166,38 @@ depot.addEventListener("drop", (e) => {
   scannerPhotos(e.dataTransfer?.files);
 });
 // ---- Fondateur : statistiques ----
+// Le nombre d'événements d'un week-end, compté comme la carte « Ce week-end » (du vendredi 18 h au dimanche soir),
+// demande d'Arnaud du 15 déc. 2026. Même lecture que la carte : visibles, page par page (10 pages au plus).
+async function compterWeekend(mode) {
+  const p = periode(mode, aujourdhuiBelgique());
+  const debut = p.jours[0];
+  const fin = p.jours[p.jours.length - 1];
+  const lignes = [];
+  for (let page = 0; page < 10; page++) {
+    const { data, error } = await sb()
+      .from("evenements")
+      .select(COLONNES)
+      .eq("visibilite", "visible")
+      .lte("date_debut", fin)
+      .or(`date_fin.gte.${debut},and(date_fin.is.null,date_debut.gte.${debut})`)
+      .order("date_debut").order("heure_debut").order("id")
+      .range(page * 1000, page * 1000 + 999);
+    if (error) throw error;
+    lignes.push(...(data ?? []));
+    if ((data ?? []).length < 1000) break;
+  }
+  return lignes.map(depuisLigne).filter((e) => Number.isFinite(e.lat) && Number.isFinite(e.lng) && dansPeriode(e, p)).length;
+}
 CHARGEURS.stats = async () => {
   const zone = liste("stats");
   vider(zone, el("p", { class: "note", texte: "Chargement…" }));
-  const { data, error } = await sb().rpc("fondateur_statistiques");
+  const [{ data, error }, weCe, wePro] = await Promise.all([
+    sb().rpc("fondateur_statistiques"),
+    compterWeekend("weekend").catch(() => null),
+    compterWeekend("prochain").catch(() => null),
+  ]);
   if (error) throw error;
-  const s = data ?? {};
+  const s = { ...(data ?? {}), we_ce: weCe ?? "—", we_prochain: wePro ?? "—" };
   vider(
     zone,
     ...LIGNES_STATS.flatMap(([groupe, lignes]) => [
