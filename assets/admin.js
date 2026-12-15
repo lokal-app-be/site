@@ -5,7 +5,7 @@
 import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js";
 import {
   SUPABASE_URL, SUPABASE_CLE, COLONNES, CATEGORIES, svgIcone, depuisLigne, formatJour, aujourdhuiBelgique, lireLieux,
-  libelleLieu, chercherLieux, adresseComplete, texteEntree, texteQuand, pastilleDate,
+  libelleLieu, chercherLieux, adresseComplete, texteEntree, texteQuand, pastilleDate, periode, dansPeriode,
 } from "./lokal.js";
 import {
   texteMotif, SIGNALEMENTS_POUR_MASQUER, LIGNES_STATS, formatNombre, lireActivite, NOMS_ECRANS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, JOURS_COURTS, resumeActivite,
@@ -1166,12 +1166,38 @@ depot.addEventListener("drop", (e) => {
   scannerPhotos(e.dataTransfer?.files);
 });
 // ---- Fondateur : statistiques ----
+// Le nombre d'événements d'un week-end, compté comme la carte « Ce week-end » (du vendredi 18 h au dimanche soir),
+// demande d'Arnaud du 15 déc. 2026. Même lecture que la carte : visibles, page par page (10 pages au plus).
+async function compterWeekend(mode) {
+  const p = periode(mode, aujourdhuiBelgique());
+  const debut = p.jours[0];
+  const fin = p.jours[p.jours.length - 1];
+  const lignes = [];
+  for (let page = 0; page < 10; page++) {
+    const { data, error } = await sb()
+      .from("evenements")
+      .select(COLONNES)
+      .eq("visibilite", "visible")
+      .lte("date_debut", fin)
+      .or(`date_fin.gte.${debut},and(date_fin.is.null,date_debut.gte.${debut})`)
+      .order("date_debut").order("heure_debut").order("id")
+      .range(page * 1000, page * 1000 + 999);
+    if (error) throw error;
+    lignes.push(...(data ?? []));
+    if ((data ?? []).length < 1000) break;
+  }
+  return lignes.map(depuisLigne).filter((e) => Number.isFinite(e.lat) && Number.isFinite(e.lng) && dansPeriode(e, p)).length;
+}
 CHARGEURS.stats = async () => {
   const zone = liste("stats");
   vider(zone, el("p", { class: "note", texte: "Chargement…" }));
-  const { data, error } = await sb().rpc("fondateur_statistiques");
+  const [{ data, error }, weCe, wePro] = await Promise.all([
+    sb().rpc("fondateur_statistiques"),
+    compterWeekend("weekend").catch(() => null),
+    compterWeekend("prochain").catch(() => null),
+  ]);
   if (error) throw error;
-  const s = data ?? {};
+  const s = { ...(data ?? {}), we_ce: weCe ?? "—", we_prochain: wePro ?? "—" };
   vider(
     zone,
     ...LIGNES_STATS.flatMap(([groupe, lignes]) => [

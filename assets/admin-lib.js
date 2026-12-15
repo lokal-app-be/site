@@ -19,7 +19,7 @@ export const LIGNES_STATS = [
     ["invites", "Invités (sans compte)"], ["invites_7j", "Nouveaux invités cette semaine"], ["connectes_7j", "Personnes connectées cette semaine"],
   ]],
   ["Événements", [
-    ["evenements_a_venir", "À venir sur la carte"], ["certifies_a_venir", "Dont certifiés"], ["evenements_7j", "Ajoutés cette semaine"],
+    ["evenements_a_venir", "À venir sur la carte"], ["we_ce", "Ce week-end"], ["we_prochain", "Le week-end prochain"], ["certifies_a_venir", "Dont certifiés"], ["evenements_7j", "Ajoutés cette semaine"],
     ["publies_7j", "Publiés par un organisateur cette semaine"], ["scannes_7j", "Scannés ou importés cette semaine"], ["evenements_total", "En tout depuis le début"],
   ]],
   ["Sorties", [["y_vais", "« J'y vais »"], ["interesse", "« Intéressé »"], ["participations_7j", "Nouveaux choix cette semaine"]]],
