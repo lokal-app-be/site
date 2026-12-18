@@ -73,3 +73,26 @@ test("Messages non lus : seulement les conversations pas lues et pas supprimées
   assert.equal(texteNonLus(1), "1 message non lu");
   assert.equal(texteNonLus(3), "3 messages non lus");
 });
+
+test("Carte des boissons : prix, résumé, ajout groupé par catégorie, vérification", async () => {
+  const L = await import("../assets/createur-lib.js");
+  assert.equal(L.lirePrixBoisson("2,50"), 2.5);
+  assert.equal(L.lirePrixBoisson("3"), 3);
+  assert.equal(L.lirePrixBoisson(""), null);
+  assert.equal(L.lirePrixBoisson("0"), null);
+  assert.equal(L.lirePrixBoisson("abc"), null);
+  assert.equal(L.lirePrixBoisson("1000"), null);
+  assert.equal(L.prixTexte(2.5), "2,50 €");
+  const carte = L.versCarte({ id: "c", createur: "p", evenement: null, boissons_carte: [{ categorie: "Softs", nom: "Coca", prix: "2.00", ordre: 2 }, { categorie: "Bières", nom: "Bière", prix: "2.50", ordre: 0 }, { categorie: "Bières", nom: "Spéciale", prix: 3.5, ordre: 1 }] });
+  assert.deepEqual(carte.boissons.map((b) => b.nom), ["Bière", "Spéciale", "Coca"]);
+  assert.deepEqual(L.resumeCarte(carte.boissons), { compte: "3 boissons · 2 catégories", apercu: "Bière 2,50 € · Spéciale 3,50 € · Coca 2 €" });
+  const l = [{ categorie: "Bières", nom: "Bière", prix: "2,50" }, { categorie: "Softs", nom: "Coca", prix: "2" }];
+  assert.deepEqual(L.ajouterBoisson(l, { categorie: "Bières", nom: "Kriek", prix: "3" }).map((x) => x.nom), ["Bière", "Kriek", "Coca"]);
+  assert.deepEqual(L.ajouterBoisson(l, { categorie: "Vins", nom: "Vin", prix: "3" }).map((x) => x.nom), ["Bière", "Coca", "Vin"]);
+  assert.equal(L.verifierCarte([]).erreur, "Ajoute au moins une boisson.");
+  assert.equal(L.verifierCarte([{ categorie: "Bières", nom: "Bière", prix: "" }]).erreur, "Prix obligatoire : vérifie « Bière ».");
+  assert.deepEqual(L.verifierCarte(l).boissons[0], { categorie: "Bières", nom: "Bière", prix: 2.5 });
+  assert.equal(L.choixCarte(null, "p"), "aucune");
+  assert.equal(L.choixCarte("p", "p"), "permanente");
+  assert.equal(L.choixCarte("s", "p"), "speciale");
+});
