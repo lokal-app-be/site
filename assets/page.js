@@ -1,6 +1,10 @@
 // Commun à toutes les pages de lokalapp.be : les vraies icônes de l'appli dans les visuels, et « Remonter en haut ».
 import { CATEGORIES, svgIcone, SUPABASE_URL } from "./lokal.js";
 import { animerTousLesDetails } from "./deplier.js";
+import { preparerPage } from "./oeil.js";
+
+// Œil des mots de passe et lien « Aller au contenu » (Arnaud, 20 déc. 2026).
+preparerPage();
 
 // S6 : les blocs dépliants (« Plus de détails », « Mes événements »…) s'ouvrent en douceur.
 animerTousLesDetails();

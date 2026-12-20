@@ -93,3 +93,17 @@ test("Infos légales : une seule page, les anciennes adresses montrent la même,
   assert.ok(page.search(nom) > ordre[2], "le nom est dans les mentions légales, en dernier");
   assert.match(lire("sitemap.xml"), /infos-legales/);
 });
+
+test("chaque case « Mot de passe » a son œil, et chaque page son lien « Aller au contenu » (Arnaud, 20 déc. 2026)", () => {
+  assert.match(lire("assets/page.js"), /import \{ preparerPage \} from "\.\/oeil\.js";[\s\S]*preparerPage\(\);/);
+  const oeil = lire("assets/oeil.js");
+  assert.match(oeil, /Afficher le mot de passe/);
+  assert.match(oeil, /Aller au contenu/);
+  assert.doesNotMatch(oeil, /innerHTML/);
+  for (const f of pages) {
+    const s = lire(f);
+    if (f === "404.html" || f === "admin.html") continue; // 404 : page simple en ligne ; admin : connexion Google seulement
+    assert.match(s, /src="\/assets\/page\.js"/, `${f} : page.js manque (œil et lien « Aller au contenu »)`);
+    if (/type="password"/.test(s)) assert.match(s, /src="\/assets\/page\.js"/, f);
+  }
+});
