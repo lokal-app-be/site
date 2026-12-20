@@ -3,15 +3,16 @@
 // gérants, réseaux. Choix d'Arnaud (1A 2A 3A) : la page publique et les QR sont grisés « Bientôt » ;
 // les messages : seulement le nombre de non lus, à lire dans l'appli, sans lien vers l'appli.
 // Toutes les règles sont dans la base (fonctions mes_createurs, equipe_createur, inviter_gerant…).
-import { CATEGORIES, COLONNES, svgIcone, depuisLigne, pastilleDate, lireLieux } from "./lokal.js?v=19d1719251";
-import { sb, etatMien, emailValide } from "./compte.js?v=19d1719251";
-import { $, occupe } from "./connexion.js?v=19d1719251";
+import { CATEGORIES, COLONNES, svgIcone, depuisLigne, pastilleDate, lireLieux } from "./lokal.js?v=17135bdb58";
+import { sb, etatMien, emailValide } from "./compte.js?v=17135bdb58";
+import { $, occupe } from "./connexion.js?v=17135bdb58";
 import {
   MAX_GERANTS, lireStats, statsDe, lireProfils, trierCreateur, totaux, texteStatut, texteMembre, nbGerants, pourcentage,
   messageInvitation, messageReponse, messageDemande, communeReconnue, verifierProfil, nbNonLus, texteNonLus,
   CHAMPS_CARTE, MAX_BOISSONS, versCarte, resumeCarte, categoriesDe, lirePrixBoisson, prixChamp, prixTexte, ajouterBoisson, verifierCarte,
   choixCarte, TEXTES_CHOIX_CARTE, messageErreurCarte,
-} from "./createur-lib.js?v=19d1719251";
+} from "./createur-lib.js?v=17135bdb58";
+import { squelettes } from "./squelette.js?v=17135bdb58";
 
 let compte = null;
 let aujourdhui = "";
@@ -54,7 +55,7 @@ export async function chargerCreateur(c, jour) {
   compte = c;
   aujourdhui = jour;
   $("#createur").hidden = false;
-  corps().replaceChildren(h("p", { class: "vide", texte: "Chargement…" }));
+  corps().replaceChildren(squelettes(3));
   try {
     const [r1, r2] = await Promise.all([sb().rpc("mes_createurs"), sb().rpc("mes_invitations_gerant")]);
     if (r1.error) throw r1.error;
@@ -318,7 +319,7 @@ const DEPART = [
   { categorie: "Softs", nom: "Coca, Fanta, eau", prix: "" },
 ];
 async function afficherEditeur(profil, evenement) {
-  corps().replaceChildren(note("Chargement…"));
+  corps().replaceChildren(squelettes(2));
   const q = sb().from("cartes_boissons").select(CHAMPS_CARTE);
   const { data, error } = await (evenement ? q.eq("evenement", evenement.id) : q.eq("createur", profil.id).is("evenement", null)).maybeSingle();
   if (error) {

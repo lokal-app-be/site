@@ -1,7 +1,7 @@
 // Connexion au compte Lokal sur le site : le même compte que dans l'appli (Supabase, serveurs à Francfort).
 // La clé est la clé « publishable » de l'appli : publique par nature, ce sont les règles d'accès (RLS) qui protègent.
 // La session est gardée dans ce navigateur (stockage local), comme « rester connecté » dans l'appli.
-import { SUPABASE_URL, SUPABASE_CLE } from "./lokal.js?v=19d1719251";
+import { SUPABASE_URL, SUPABASE_CLE } from "./lokal.js?v=17135bdb58";
 
 let client = null;
 export function sb() {
@@ -17,6 +17,14 @@ export function sb() {
 // ---- Règles reprises de l'appli (mêmes messages) ----
 export const emailValide = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s).trim());
 export const motDePasseValide = (s) => String(s).length >= 8;
+// S3 (20 déc. 2026) : le message sous le champ e-mail, quand on le quitte.
+export function messageEmail(s) {
+  const t = String(s ?? "").trim();
+  if (!t) return "Ajoute ton adresse e-mail.";
+  if (emailValide(t)) return "";
+  if (/^[^\s@]+@[^\s@.]+$/.test(t)) return "Adresse incomplète : il manque la fin (ex. : .com, .be).";
+  return "Cet e-mail n'a pas l'air correct.";
+}
 export const PSEUDO_MIN = 3;
 
 export function verifierInscription(v) {

@@ -3,7 +3,7 @@ import {
   SUPABASE_URL, SUPABASE_CLE, TELLIN, CATEGORIES, COLONNES, svgIcone, depuisLigne, ecarter,
   aujourdhuiBelgique, periode, dansPeriode, pastilleDate, bientot, formatJour, texteEntree, texteQuand,
   adresseComplete, distanceKm, lireLieux, chercherLieux, libelleLieu, estCodePostal, communesDuCode, cadreCommunes, nomsCommunes, indexerParNom, evenementsDuCode,
-} from "./lokal.js?v=19d1719251";
+} from "./lokal.js?v=17135bdb58";
 
 const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
@@ -83,9 +83,11 @@ let horsPeriode = null; // événement ouvert depuis la recherche, en dehors de 
 let carte = null;
 let demande = 0;
 
-function etat(texte) {
+// S2 (20 déc. 2026) : pendant le chargement, la pastille devient une forme grise qui respire (texte lu à voix haute).
+function etat(texte, { charge = false } = {}) {
   ETAT.textContent = texte || "";
   ETAT.hidden = !texte;
+  ETAT.classList.toggle("charge", charge);
 }
 
 async function api(chemin, options = {}) {
@@ -110,7 +112,7 @@ async function chargerEvenements() {
   const debut = p.jours[0];
   const fin = p.jours[p.jours.length - 1];
   evenementsPrets = false;
-  etat("Chargement des sorties…");
+  etat("Chargement des sorties…", { charge: true });
   try {
     const q = new URLSearchParams({
       select: COLONNES,
@@ -330,6 +332,13 @@ function lien(href, texte, cls) {
   return a;
 }
 
+// S7 (20 déc. 2026) : les 8 premières cartes d'une liste arrivent l'une après l'autre.
+function arriverEnDouceur(liste) {
+  [...liste.children].slice(0, 8).forEach((c, i) => {
+    c.classList.add("arrive");
+    c.style.setProperty("--rang", String(i));
+  });
+}
 function carteProche(e, { depuisGroupe = false } = {}) {
   const b = el("button", "evc");
   b.type = "button";
@@ -422,6 +431,7 @@ function ouvrirGroupe(g) {
   });
   const liste = el("div", "proches");
   liste.append(...tries.map((e) => carteProche(e, { depuisGroupe: true })));
+  arriverEnDouceur(liste);
   const actions = el("div", "actions");
   actions.append(zoomer);
   const corps = el("div", "corps seul");
