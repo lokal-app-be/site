@@ -1,7 +1,7 @@
 // Espace créateur sur le site (Profil), comme l'écran « Espace créateur » de l'appli (src/app/createur, src/lib/createurs.ts).
 // Fonctions sans écran, testées automatiquement (tests/createur.test.mjs). Toutes les règles (qui peut quoi) sont
 // vérifiées par la base : le site ne fait qu'afficher.
-import { normaliser } from "./lokal.js?v=4602e2f85f";
+import { normaliser } from "./lokal.js?v=19d1719251";
 
 export const MAX_GERANTS = 3;
 export const STATS_VIDES = { vues: 0, yVais: 0, interesses: 0, venus: 0, messages: 0, qr: 0 };
@@ -88,3 +88,52 @@ export function verifierProfil({ nom, commune, telephone }, lieux) {
 // Messages non lus (comme « Messages · 2 non lus » dans l'appli) : les conversations pas lues et pas supprimées.
 export const nbNonLus = (convs) => (Array.isArray(convs) ? convs : []).filter((c) => c.non_lu && !c.supprime_le).length;
 export const texteNonLus = (n) => (n ? `${n} message${n > 1 ? "s" : ""} non lu${n > 1 ? "s" : ""}` : "Aucun message non lu");
+
+// ---- Carte des boissons de l'organisateur (Arnaud, 17-18 déc. 2026 ; mêmes règles que l'appli) ----
+// Une carte permanente par profil ; pour un événement : pas de carte, la permanente, ou une carte spéciale.
+export const MAX_BOISSONS = 200;
+export const CHAMPS_CARTE = "id, createur, evenement, boissons_carte(categorie, nom, prix, ordre)";
+// « 2,50 » ou « 2.5 » → 2.5 ; vide, zéro ou faux → null
+export function lirePrixBoisson(p) {
+  const t = String(p ?? "").trim().replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
+  const v = Number(t);
+  return v > 0 && v < 1000 ? Math.round(v * 100) / 100 : null;
+}
+export const prixTexte = (v) => `${Number(v).toFixed(2).replace(".", ",")} €`;
+export const prixChamp = (v) => Number(v).toFixed(2).replace(".", ",");
+export function versCarte(l) {
+  if (!l) return null;
+  const b = [...(l.boissons_carte ?? [])].sort((a, z) => a.ordre - z.ordre);
+  return { id: l.id, createur: l.createur, evenement: l.evenement ?? null, boissons: b.map((x) => ({ categorie: x.categorie, nom: x.nom, prix: Number(x.prix) })) };
+}
+export const categoriesDe = (boissons) => [...new Set(boissons.map((b) => b.categorie))];
+// « 12 boissons · 3 catégories » et « Bière 2,50 € · Spéciale 3,50 € · Soft 2 €… »
+export function resumeCarte(boissons) {
+  const n = boissons.length, k = categoriesDe(boissons).length;
+  const apercu = boissons.slice(0, 3).map((b) => `${b.nom} ${prixTexte(b.prix).replace(",00 €", " €")}`).join(" · ");
+  return { compte: `${n} boisson${n > 1 ? "s" : ""} · ${k} catégorie${k > 1 ? "s" : ""}`, apercu: apercu + (n > 3 ? "…" : "") };
+}
+// Une boisson ajoutée va à la fin de sa catégorie (les catégories restent groupées).
+export function ajouterBoisson(lignes, nouvelle) {
+  const fin = lignes.map((l) => l.categorie).lastIndexOf(nouvelle.categorie);
+  return fin < 0 ? [...lignes, nouvelle] : [...lignes.slice(0, fin + 1), nouvelle, ...lignes.slice(fin + 1)];
+}
+// Avant d'enregistrer : un message d'erreur, ou la liste prête pour le serveur.
+export function verifierCarte(lignes) {
+  if (!lignes.length) return { erreur: "Ajoute au moins une boisson." };
+  if (lignes.length > MAX_BOISSONS) return { erreur: `${MAX_BOISSONS} boissons au plus.` };
+  const mauvaise = lignes.find((l) => !l.nom.trim() || !lirePrixBoisson(l.prix));
+  if (mauvaise) return { erreur: mauvaise.nom.trim() ? `Prix obligatoire : vérifie « ${mauvaise.nom.trim()} ».` : "Chaque boisson a besoin d'un nom." };
+  return { boissons: lignes.map((l) => ({ categorie: l.categorie.trim().slice(0, 30) || "Boissons", nom: l.nom.trim().slice(0, 40), prix: lirePrixBoisson(l.prix) })) };
+}
+// Le choix enregistré pour un événement : la carte qu'il montre (ou aucune), comparée à la permanente.
+export const choixCarte = (carteLiee, permanenteId) => (!carteLiee ? "aucune" : carteLiee === permanenteId ? "permanente" : "speciale");
+export const TEXTES_CHOIX_CARTE = { aucune: "Pas de carte", permanente: "Ma carte permanente", speciale: "Carte spéciale" };
+export function messageErreurCarte(e) {
+  const m = String(e?.message ?? "");
+  if (/Prix obligatoire|Ajoute au moins|200 boissons|Crée d'abord/.test(m)) return m;
+  if (/network|fetch|Failed/i.test(m)) return "Pas de connexion. Vérifie ton internet et réessaie.";
+  if (/gérants/i.test(m)) return "Seuls les gérants de ce profil peuvent modifier sa carte.";
+  return "Ça n'a pas marché. Réessaie dans un instant.";
+}
