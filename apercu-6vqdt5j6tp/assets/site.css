@@ -121,3 +121,38 @@ button.evc { cursor: pointer; } button.evc:hover { border-color: var(--fg); }
 .feuille .petit { color: var(--muted); font-size: 13px; }
 .feuille table { width: 100%; border-collapse: collapse; font-size: 15px; display: block; overflow-x: auto; }
 .feuille th, .feuille td { text-align: left; padding: 8px 10px; border-bottom: 1.5px solid var(--line); vertical-align: top; }
+
+/* S1 : maintenir pour confirmer (20 déc. 2026). Le rouge remplit le bouton pendant l'appui. */
+.btn.maintien { position: relative; overflow: hidden; isolation: isolate; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.btn.maintien::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #C62828; transform: scaleX(0); transform-origin: left; }
+.btn.maintien.en-cours { color: #fff; }
+.btn.maintien.en-cours::before { transform: scaleX(1); transition: transform var(--duree-maintien, 1200ms) linear; }
+.maintien-aide { margin: 0; color: #C62828; font: 600 13px/1.4 var(--police); }
+.maintien-aide[hidden] { display: none; }
+
+/* S3 : message sous un champ, à la sortie du champ (20 déc. 2026). */
+.aide-champ { margin: -4px 0 0; color: #C62828; font: 600 13px/1.4 var(--police); }
+.aide-champ[hidden] { display: none; }
+.champ[aria-invalid="true"] { border-color: #C62828; }
+.regle-mdp { margin: -4px 0 0; color: var(--muted); font: 600 13px/1.4 var(--police); }
+.regle-mdp.ok { color: #1B7F3B; }
+
+/* S2 : squelettes de chargement (20 déc. 2026). Même forme sur téléphone, tablette et ordinateur. */
+.lu-seulement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.squelettes { display: grid; gap: 12px; }
+.squelette-carte { display: flex; gap: 12px; align-items: center; padding: 14px; border: 1.5px solid var(--line); border-radius: var(--r-carte); background: var(--surface); }
+.sq { display: block; border-radius: var(--rond); background: var(--surface2); animation: respire 1.4s ease-in-out infinite; }
+.sq-rond { flex: none; width: 40px; height: 40px; }
+.sq-lignes { display: grid; gap: 8px; flex: 1; min-width: 0; }
+.sq-court { width: 30%; height: 12px; } .sq-long { width: 80%; height: 16px; } .sq-moyen { width: 55%; height: 12px; }
+@keyframes respire { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .sq { animation: none; } }
+
+/* S5 : les cartes réagissent à l'appui (0,97) et au survol de la souris (20 déc. 2026). */
+button.evc, a.evc { transition: transform .12s ease-out, border-color .12s, box-shadow .12s; }
+button.evc:active, a.evc:active { transform: scale(.97); }
+@media (hover: hover) { button.evc:hover, a.evc:hover { box-shadow: 0 6px 18px rgba(17, 17, 17, .10); } }
+/* S7 : dans une liste, les cartes arrivent l'une après l'autre (30 ms d'écart, 8 au plus, 0,25 s). */
+.arrive { animation: arrive .25s ease-out both; animation-delay: calc(var(--rang, 0) * 30ms); }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { button.evc, a.evc { transition: none; } button.evc:active, a.evc:active { transform: none; } .arrive { animation: none; } }

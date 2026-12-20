@@ -1,5 +1,9 @@
 // Commun à toutes les pages de lokalapp.be : les vraies icônes de l'appli dans les visuels, et « Remonter en haut ».
-import { CATEGORIES, svgIcone, SUPABASE_URL } from "./lokal.js?v=19d1719251";
+import { CATEGORIES, svgIcone, SUPABASE_URL } from "./lokal.js?v=17135bdb58";
+import { animerTousLesDetails } from "./deplier.js?v=17135bdb58";
+
+// S6 : les blocs dépliants (« Plus de détails », « Mes événements »…) s'ouvrent en douceur.
+animerTousLesDetails();
 
 document.querySelectorAll("[data-icone]").forEach((n) => {
   const cat = n.getAttribute("data-icone");
