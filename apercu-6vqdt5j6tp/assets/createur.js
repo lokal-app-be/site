@@ -3,13 +3,15 @@
 // gérants, réseaux. Choix d'Arnaud (1A 2A 3A) : la page publique et les QR sont grisés « Bientôt » ;
 // les messages : seulement le nombre de non lus, à lire dans l'appli, sans lien vers l'appli.
 // Toutes les règles sont dans la base (fonctions mes_createurs, equipe_createur, inviter_gerant…).
-import { CATEGORIES, COLONNES, svgIcone, depuisLigne, pastilleDate, lireLieux } from "./lokal.js?v=4602e2f85f";
-import { sb, etatMien, emailValide } from "./compte.js?v=4602e2f85f";
-import { $, occupe } from "./connexion.js?v=4602e2f85f";
+import { CATEGORIES, COLONNES, svgIcone, depuisLigne, pastilleDate, lireLieux } from "./lokal.js?v=19d1719251";
+import { sb, etatMien, emailValide } from "./compte.js?v=19d1719251";
+import { $, occupe } from "./connexion.js?v=19d1719251";
 import {
   MAX_GERANTS, lireStats, statsDe, lireProfils, trierCreateur, totaux, texteStatut, texteMembre, nbGerants, pourcentage,
   messageInvitation, messageReponse, messageDemande, communeReconnue, verifierProfil, nbNonLus, texteNonLus,
-} from "./createur-lib.js?v=4602e2f85f";
+  CHAMPS_CARTE, MAX_BOISSONS, versCarte, resumeCarte, categoriesDe, lirePrixBoisson, prixChamp, prixTexte, ajouterBoisson, verifierCarte,
+  choixCarte, TEXTES_CHOIX_CARTE, messageErreurCarte,
+} from "./createur-lib.js?v=19d1719251";
 
 let compte = null;
 let aujourdhui = "";
@@ -195,6 +197,15 @@ async function afficherProfil() {
   const nonLus = rConv.error ? 0 : nbNonLus(rConv.data);
   const { aVenir, passes } = trierCreateur(evs, aujourdhui);
   const t = totaux(evs, stats, passes);
+  // Carte des boissons : la permanente du profil, et la carte que montre chaque événement à venir.
+  // Pas encore de tables (base pas à jour) : le bloc ne s'affiche pas.
+  const [rCarte, rLiens] = await Promise.all([
+    sb().from("cartes_boissons").select(CHAMPS_CARTE).eq("createur", profil.id).is("evenement", null).maybeSingle(),
+    aVenir.length ? sb().from("cartes_evenements").select("evenement, carte").in("evenement", aVenir.map((e) => e.id)) : Promise.resolve({ data: [] }),
+  ]);
+  const cartesOk = !rCarte.error;
+  const permanente = cartesOk ? versCarte(rCarte.data) : null;
+  const liens = new Map((rLiens.error ? [] : rLiens.data ?? []).map((l) => [l.evenement, l.carte]));
 
   const choix = h("select", { class: "champ", id: "cr-profils", onchange: (ev) => {
     if (ev.target.value === "__nouveau") return afficherNouveau();
@@ -210,8 +221,10 @@ async function afficherProfil() {
     h("div", { class: "cr-boutons" }, bientot("QR de ta page"), bientot("Ma page publique")),
     note(`Le QR de ta page ne change jamais : colle-le sur ta porte ou ton comptoir. Lu ${qrLu} fois dans Lokal.`),
 
+    ...(cartesOk ? [titre2("Ma carte des boissons"), blocCarte(profil, permanente)] : []),
+
     titre2("Mes événements"),
-    aVenir.length ? h("div", { class: "liste-miens" }, ...aVenir.map((e) => carteAVenir(e, statsDe(stats, e.id)))) : note("Aucun événement à venir pour ce profil."),
+    aVenir.length ? h("div", { class: "liste-miens" }, ...aVenir.map((e) => carteAVenir(e, statsDe(stats, e.id), cartesOk ? { profil, permanente, liee: liens.get(e.id) ?? null } : null))) : note("Aucun événement à venir pour ce profil."),
     note("Pour modifier un de ces événements : dans l'appli, depuis l'espace créateur."),
 
     titre2("Événements passés"),
@@ -235,7 +248,7 @@ async function afficherProfil() {
   );
 }
 
-function carteAVenir(e, s) {
+function carteAVenir(e, s, cartes) {
   const ico = h("span", { class: "ico", "aria-hidden": "true" });
   ico.style.background = (CATEGORIES[e.categorie] ?? CATEGORIES.autre).couleur;
   ico.innerHTML = svgIcone(e.categorie); // icône fixe de l'appli, jamais une donnée
@@ -249,7 +262,147 @@ function carteAVenir(e, s) {
       h("small", { texte: `${s.vues} vues · ${s.yVais} y vont · ${s.interesses} intéressés · QR lu ${s.qr} fois${s.messages ? ` · ${s.messages} messages` : ""}` }),
       h("div", { class: "cr-boutons" },
         etat.carte ? h("a", { class: "btn petit", href: `./?e=${encodeURIComponent(e.id)}#carte`, texte: "Voir" }) : null,
-        e.certifie && !e.prive ? bientot("🖨️ Fiche QR") : null)));
+        e.certifie && !e.prive ? bientot("🖨️ Fiche QR") : null),
+      cartes ? choixCarteEvenement(e, cartes) : null));
+}
+
+// ---- Carte des boissons (Arnaud, 17-18 déc. 2026 : « également dans la partie Espace Créateur » du site) ----
+// Le QR de la carte reste grisé « Bientôt », comme les autres QR du site.
+function blocCarte(profil, permanente) {
+  if (!permanente) {
+    return h("div", { class: "cr-carte" },
+      note("Crée ta carte permanente : tes boissons et leurs prix. Elle sert de base pour chacun de tes événements."),
+      h("div", {}, h("button", { class: "btn", type: "button", texte: "Créer ma carte", onclick: () => afficherEditeur(profil, null) })));
+  }
+  const r = resumeCarte(permanente.boissons);
+  return h("div", { class: "cr-carte" },
+    h("div", { class: "cr-carte-tete" }, h("b", { texte: "Carte permanente" }), h("span", { class: "pastille-rose", texte: "Permanente" })),
+    h("small", { texte: r.compte }),
+    h("p", { class: "cr-carte-apercu", texte: r.apercu }),
+    h("div", { class: "cr-boutons" },
+      h("button", { class: "btn", type: "button", texte: "Modifier ma carte", onclick: () => afficherEditeur(profil, null) }),
+      bientot("🖨️ QR de ma carte")),
+    note("💡 Imprime ce QR et place-le au bar."),
+    note("Ta carte sert de base. Pour chaque événement, tu l'utilises telle quelle ou tu en fais une copie à adapter."));
+}
+
+// Pour chaque événement à venir : pas de carte, la carte permanente (elle suit ses changements) ou une carte spéciale.
+function choixCarteEvenement(e, { profil, permanente, liee }) {
+  const actuel = choixCarte(liee, permanente?.id);
+  const champ = h("select", { class: "champ", "aria-label": `Carte des boissons de « ${e.titre} »` },
+    ...["aucune", "permanente", "speciale"].map((k) => new Option(TEXTES_CHOIX_CARTE[k], k, false, k === actuel)));
+  if (!permanente) champ.disabled = true;
+  champ.addEventListener("change", async () => {
+    const choix = champ.value;
+    champ.disabled = true;
+    const { error } = await sb().rpc("choisir_carte_evenement", { ev: e.id, choix });
+    if (error) {
+      toast(messageErreurCarte(error));
+      champ.value = actuel;
+      champ.disabled = false;
+      return;
+    }
+    toast(choix === "aucune" ? "Pas de carte pour cet événement" : choix === "permanente" ? "Cet événement montre ta carte permanente" : "Carte spéciale créée : modifie-la pour cet événement");
+    void chargerCreateur(compte, aujourdhui);
+  });
+  return h("div", { class: "cr-carte-ev" },
+    h("label", { class: "f" }, h("span", { texte: "Carte des boissons" }), champ),
+    !permanente ? h("small", { texte: "Crée d'abord ta carte permanente, plus haut." }) : null,
+    actuel === "speciale" ? h("div", { class: "cr-boutons" }, h("button", { class: "btn sec petit", type: "button", texte: "Modifier cette carte", onclick: () => afficherEditeur(profil, e) }), bientot("🖨️ QR de cette carte")) : null);
+}
+
+// Créer ou modifier une carte : la permanente (evenement vide) ou la carte spéciale d'un événement.
+// Des catégories (Bières, Softs…), et pour chaque boisson un nom et un prix obligatoire.
+const DEPART = [
+  { categorie: "Bières", nom: "Bière", prix: "" },
+  { categorie: "Softs", nom: "Coca, Fanta, eau", prix: "" },
+];
+async function afficherEditeur(profil, evenement) {
+  corps().replaceChildren(note("Chargement…"));
+  const q = sb().from("cartes_boissons").select(CHAMPS_CARTE);
+  const { data, error } = await (evenement ? q.eq("evenement", evenement.id) : q.eq("createur", profil.id).is("evenement", null)).maybeSingle();
+  if (error) {
+    toast(messageErreurCarte(error));
+    return void chargerCreateur(compte, aujourdhui);
+  }
+  const k = versCarte(data);
+  let lignes = k ? k.boissons.map((b) => ({ categorie: b.categorie, nom: b.nom, prix: prixChamp(b.prix) })) : DEPART.map((x) => ({ ...x }));
+  let categorie = lignes[0]?.categorie ?? "Bières";
+  let nouvelleCat = null;
+  const liste = h("div", { class: "cr-boissons" });
+  const puces = h("div", { class: "cr-boutons" });
+  const champCat = h("input", { class: "champ", type: "text", maxlength: "30", placeholder: "Nom de la catégorie (ex. Vins)", "aria-label": "Nom de la catégorie", hidden: true });
+  const champNom = h("input", { class: "champ", type: "text", maxlength: "40", placeholder: "Nouvelle boisson", "aria-label": "Nouvelle boisson" });
+  const champPrix = h("input", { class: "champ cr-prix", type: "text", inputmode: "decimal", maxlength: "7", placeholder: "Prix *", "aria-label": "Prix de la nouvelle boisson" });
+  const erreur = h("p", { class: "erreur", role: "alert", hidden: true });
+  const dire = (t) => ((erreur.textContent = t), (erreur.hidden = !t));
+  const retour = () => void chargerCreateur(compte, aujourdhui);
+
+  function dessiner() {
+    const cats = categoriesDe(lignes);
+    liste.replaceChildren(
+      ...cats.map((cat) => h("div", { class: "cr-cat" },
+        h("p", { class: "cr-cat-nom", texte: cat }),
+        ...lignes.map((l, i) => (l.categorie !== cat ? null : ligne(l, i))).filter(Boolean))),
+      ...(lignes.length ? [] : [note("Aucune boisson. Ajoutes-en une ci-dessous.")]));
+    puces.replaceChildren(
+      ...cats.map((cat) => h("button", { class: nouvelleCat === null && categorie === cat ? "chip actif" : "chip", type: "button", "aria-pressed": String(nouvelleCat === null && categorie === cat), texte: cat, onclick: () => ((categorie = cat), (nouvelleCat = null), (champCat.hidden = true), dessiner()) })),
+      h("button", { class: nouvelleCat !== null ? "chip actif" : "chip", type: "button", "aria-pressed": String(nouvelleCat !== null), texte: "+ Catégorie", onclick: () => ((nouvelleCat = ""), (champCat.hidden = false), dessiner(), champCat.focus()) }));
+  }
+  function ligne(l, i) {
+    const nom = h("input", { class: "champ cr-nom", type: "text", maxlength: "40", value: l.nom, "aria-label": "Nom de la boisson" });
+    nom.addEventListener("input", () => (lignes[i].nom = nom.value));
+    const prix = h("input", { class: lirePrixBoisson(l.prix) ? "champ cr-prix" : "champ cr-prix manque", type: "text", inputmode: "decimal", maxlength: "7", value: l.prix, placeholder: "Prix *", "aria-label": `Prix de ${l.nom}` });
+    prix.addEventListener("input", () => {
+      lignes[i].prix = prix.value;
+      prix.classList.toggle("manque", !lirePrixBoisson(prix.value));
+    });
+    return h("div", { class: "cr-boisson" },
+      h("button", { class: "cr-retirer", type: "button", "aria-label": `Retirer ${l.nom}`, texte: "×", onclick: () => ((lignes = lignes.filter((_, j) => j !== i)), dessiner()) }),
+      nom, prix, h("span", { class: "cr-euro", texte: "€" }));
+  }
+  function ajouter() {
+    const n = champNom.value.trim();
+    const cat = ((nouvelleCat !== null ? champCat.value : categorie) || "").trim() || "Boissons";
+    if (!n) return dire("Écris le nom de la boisson.");
+    if (!lirePrixBoisson(champPrix.value)) return dire("Prix obligatoire (par exemple 2,50).");
+    if (lignes.length >= MAX_BOISSONS) return dire(`${MAX_BOISSONS} boissons au plus.`);
+    lignes = ajouterBoisson(lignes, { categorie: cat.slice(0, 30), nom: n.slice(0, 40), prix: champPrix.value.trim() });
+    categorie = cat;
+    nouvelleCat = null;
+    champCat.hidden = true;
+    champCat.value = champNom.value = champPrix.value = "";
+    dire("");
+    dessiner();
+    champNom.focus();
+  }
+  [champNom, champPrix].forEach((c) => c.addEventListener("keydown", (ev) => ev.key === "Enter" && (ev.preventDefault(), ajouter())));
+  const enregistrer = h("button", { class: "btn", type: "button", texte: "Enregistrer" });
+  enregistrer.addEventListener("click", async () => {
+    const v = verifierCarte(lignes);
+    if (v.erreur) return dire(v.erreur);
+    dire("");
+    const { error: e } = await occupe(enregistrer, () => sb().rpc("enregistrer_carte_boissons", { cr: profil.id, ev: evenement?.id ?? null, boissons: v.boissons }));
+    if (e) return dire(messageErreurCarte(e));
+    toast("Carte enregistrée");
+    retour();
+  });
+  dessiner();
+  const titre = h("h3", { class: "cr-titre", tabindex: "-1", texte: evenement ? `Carte « ${evenement.titre} »` : "Carte permanente" });
+  corps().replaceChildren(
+    h("div", {}, h("button", { class: "btn sec petit", type: "button", texte: "‹ Retour", onclick: retour })),
+    titre,
+    evenement ? note("Carte spéciale : tes changements ne valent que pour cet événement. Ta carte permanente ne bouge pas.") : note("Les prix sont obligatoires. Tes événements avec « Ma carte permanente » suivent tes changements."),
+    h("div", { class: "cr-carte" }, liste),
+    h("div", { class: "cr-ajout" },
+      h("p", { class: "cr-cat-nom", texte: "Ajouter une boisson" }),
+      puces, champCat,
+      h("div", { class: "cr-ajout-ligne" }, champNom, champPrix),
+      h("small", { texte: "* Prix obligatoire" }),
+      h("div", {}, h("button", { class: "btn sec", type: "button", texte: "+ Ajouter", onclick: ajouter }))),
+    erreur,
+    h("div", {}, enregistrer));
+  titre.focus();
 }
 
 function cartePasse(e, s) {
