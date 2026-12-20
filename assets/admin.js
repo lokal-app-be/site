@@ -14,6 +14,9 @@ import {
   estCapture, listeAjouts, texteComplement, fusionnerLectures,
 } from "./admin-lib.js";
 import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js";
+import { maintenirPourConfirmer, TEXTE_MAINTIEN } from "./maintenir.js";
+import { animerTousLesDetails } from "./deplier.js";
+animerTousLesDetails();
 
 const $ = (id) => document.getElementById(id);
 
@@ -72,6 +75,12 @@ fermerFenetre.addEventListener("click", () => fenetre.close());
 fenetre.addEventListener("click", (e) => {
   if (e.target === fenetre) fenetre.close();
 });
+// S1 (20 déc. 2026) : « Retirer » se confirme en maintenant le bouton ; au clavier, la fenêtre de confirmation.
+function boutonMaintenu(texte, confirme, clavier) {
+  const b = el("button", { class: "btn danger petit", type: "button", texte, title: TEXTE_MAINTIEN });
+  maintenirPourConfirmer(b, { confirmer: confirme, clavier, dire: toast });
+  return b;
+}
 function confirmer(titre, texte, bouton, annuler = "Annuler") {
   return new Promise((ok) => {
     let choix = false;
@@ -295,8 +304,8 @@ const liste = (p) => $(`p-${p}`).querySelector("[data-liste]");
 
 // ---- Signalements ----
 let occupe = false;
-async function decider(id, titre, decision, apres) {
-  if (decision === "retirer" && !(await confirmer("Retirer cet événement ?", `« ${titre} » disparaîtra de Lokal pour tout le monde. Tu pourras le remettre depuis Admin Lokal › Retirés.`, "Retirer"))) return;
+async function decider(id, titre, decision, apres, confirme = false) {
+  if (decision === "retirer" && !confirme && !(await confirmer("Retirer cet événement ?", `« ${titre} » disparaîtra de Lokal pour tout le monde. Tu pourras le remettre depuis Admin Lokal › Retirés.`, "Retirer"))) return;
   if (occupe) return;
   occupe = true;
   try {
@@ -348,7 +357,7 @@ CHARGEURS.signalements = async (silencieux) => {
         el(
           "div",
           { class: "actions" },
-          el("button", { class: "btn danger petit", type: "button", texte: "Retirer", onclick: () => decider(s.evenement, s.titre, "retirer") }),
+          boutonMaintenu("Retirer", () => decider(s.evenement, s.titre, "retirer", null, true), () => decider(s.evenement, s.titre, "retirer")),
           el("button", { class: "btn sec petit", type: "button", texte: "Garder", onclick: () => decider(s.evenement, s.titre, "garder") }),
           el("button", { class: "btn sec petit", type: "button", texte: "Voir", onclick: () => voir(s.evenement) }),
         ),
@@ -689,6 +698,20 @@ function fermerResultat() {
   vider(resultat);
 }
 
+// S4 : l'envoi d'une photo d'affiche, lancé dès la lecture. Raté : null, et « Publier » l'enverra.
+async function televerserPhoto(blob) {
+  try {
+    const { data: s } = await sb().auth.getSession();
+    const uid = s.session?.user?.id;
+    if (!uid) return null;
+    const c = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+    const up = await sb().storage.from("affiches").upload(c, blob, { contentType: "image/jpeg", upsert: false });
+    return up.error ? null : c;
+  } catch {
+    return null;
+  }
+}
+
 // Prépare les événements lus : retourne ce qui s'affiche dans la case de la photo (ou du texte).
 async function traiter(g, lecture, canvas) {
   const photo = !!canvas;
@@ -717,6 +740,8 @@ async function traiter(g, lecture, canvas) {
   }
   // Plusieurs lectures du même événement sur cette photo (jours qui se suivent, programme d'une même fête) : une seule fiche.
   const prets = fusionnerLectures(lues, (x) => x.url && URL.revokeObjectURL(x.url));
+  // S4 (20 déc. 2026) : chaque photo part pendant qu'on vérifie ; « Publier » reprend cet envoi.
+  for (const p of prets) if (p.photo && !p.envoi) p.envoi = televerserPhoto(p.photo);
   return Object.assign(g, { etat: "pret", prets, mauvaise, capture });
 }
 
@@ -948,6 +973,8 @@ async function publierScan(g, bouton) {
     const envoyerPhoto = async (p) => {
       if (!p.photo) return null;
       if (!(p.cleCadre in photos)) {
+        const deja = p.envoi ? await p.envoi : null;
+        if (deja?.startsWith(`${uid}/`)) return (photos[p.cleCadre] = deja);
         const c = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
         const up = await sb().storage.from("affiches").upload(c, p.photo, { contentType: "image/jpeg", upsert: false });
         if (up.error) throw up.error;
@@ -1417,15 +1444,15 @@ CHARGEURS.equipe = async () => {
                 : "en attente : sera admin dès sa connexion avec Google ou Facebook",
           }),
         ),
-        m.niveau === "admin" ? el("button", { class: "btn danger petit", type: "button", texte: m.statut === "actif" ? "Retirer" : "Annuler", onclick: () => retirerMembre(m) }) : null,
+        m.niveau === "admin" ? boutonMaintenu(m.statut === "actif" ? "Retirer" : "Annuler", () => retirerMembre(m, true), () => retirerMembre(m)) : null,
       ),
     ),
   );
 };
-async function retirerMembre(m) {
+async function retirerMembre(m, confirme = false) {
   const qui = m.nom || m.email || "cette personne";
   const actif = m.statut === "actif";
-  if (!(await confirmer(actif ? "Retirer cet admin ?" : "Annuler l'invitation ?", actif ? `${qui} n'aura plus accès à l'écran Admin.` : `${m.email} ne deviendra pas admin.`, actif ? "Retirer" : "Annuler l'invitation", "Non"))) return;
+  if (!confirme && !(await confirmer(actif ? "Retirer cet admin ?" : "Annuler l'invitation ?", actif ? `${qui} n'aura plus accès à l'écran Admin.` : `${m.email} ne deviendra pas admin.`, actif ? "Retirer" : "Annuler l'invitation", "Non"))) return;
   try {
     const { error } = await sb().rpc("admin_retirer", actif ? { u: m.utilisateur } : { u: null, adresse: m.email });
     if (error) throw error;

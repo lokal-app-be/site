@@ -17,6 +17,14 @@ export function sb() {
 // ---- Règles reprises de l'appli (mêmes messages) ----
 export const emailValide = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s).trim());
 export const motDePasseValide = (s) => String(s).length >= 8;
+// S3 (20 déc. 2026) : le message sous le champ e-mail, quand on le quitte.
+export function messageEmail(s) {
+  const t = String(s ?? "").trim();
+  if (!t) return "Ajoute ton adresse e-mail.";
+  if (emailValide(t)) return "";
+  if (/^[^\s@]+@[^\s@.]+$/.test(t)) return "Adresse incomplète : il manque la fin (ex. : .com, .be).";
+  return "Cet e-mail n'a pas l'air correct.";
+}
 export const PSEUDO_MIN = 3;
 
 export function verifierInscription(v) {

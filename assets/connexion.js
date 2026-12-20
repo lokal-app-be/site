@@ -1,7 +1,8 @@
 // Connexion au compte Lokal (Google, Facebook ou e-mail, créer un compte, code, mot de passe oublié) :
 // la même partie sur « Ajouter un événement » et « Mon compte ». Les pages ont les mêmes blocs HTML
 // (#connexion, #creer, #code, #oubli) ; chacune dit comment montrer un bloc et quoi faire une fois connecté.
-import { seConnecter, connexionSociale, creerCompte, confirmerCode, renvoyerCode, envoyerCodeOubli, nouveauMotDePasse, verifierInscription, emailValide, motDePasseValide, messageErreurCompte } from "./compte.js";
+import { seConnecter, connexionSociale, creerCompte, confirmerCode, renvoyerCode, envoyerCodeOubli, nouveauMotDePasse, verifierInscription, emailValide, motDePasseValide, messageErreurCompte, messageEmail } from "./compte.js";
+import { verifierALaSortie } from "./verifier.js";
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const SANS_PSEUDO = "Compte créé. Ce pseudo n'a pas pu être gardé (déjà pris ou pas autorisé) : choisis-en un autre dans l'appli, Modifier mon profil.";
@@ -51,6 +52,22 @@ export function brancherConnexion({ montrer, apres }) {
       }
     });
   });
+
+  // S3 : l'e-mail vérifié en quittant le champ, et la règle des 8 caractères cochée pendant la frappe.
+  const fc = $("#f-creer");
+  verifierALaSortie(fc.email, messageEmail);
+  const regleMdp = document.createElement("p");
+  regleMdp.className = "regle-mdp";
+  regleMdp.id = "regle-mdp";
+  const majRegle = () => {
+    const ok = motDePasseValide(fc.mdp.value);
+    regleMdp.textContent = `${ok ? "✓" : "○"} 8 caractères minimum`;
+    regleMdp.classList.toggle("ok", ok);
+  };
+  majRegle();
+  fc.mdp.closest("label.f").after(regleMdp);
+  fc.mdp.setAttribute("aria-describedby", "regle-mdp");
+  fc.mdp.addEventListener("input", majRegle);
 
   $("#f-creer").addEventListener("submit", (ev) => {
     ev.preventDefault();

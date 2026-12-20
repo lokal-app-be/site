@@ -176,3 +176,9 @@
   .zone.ouvert { grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr); }
   .panneau { height: clamp(420px, 70svh, 760px); }
 }
+
+/* S2 : la pastille de chargement de la carte en squelette. */
+.etat-carte.charge { width: 180px; color: transparent; background: var(--surface2); box-shadow: none; animation: respire 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .etat-carte.charge { animation: none; } }
+/* S8 (20 déc. 2026) : sur téléphone, les puces sous la carte font 44 px de haut, pour bien les toucher. */
+@media (max-width: 759px) { .puces .chip { height: 44px; } }

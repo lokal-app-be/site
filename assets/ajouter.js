@@ -2,6 +2,7 @@
 import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu, codePostalDuLieu } from "./lokal.js";
 import { sb, moi, seDeconnecter } from "./compte.js";
 import { $, erreur, occupe, brancherConnexion } from "./connexion.js";
+import { verifierALaSortie } from "./verifier.js";
 import {
   verifier, datesSerie, nouvelleSerie, positionDepuisAdresse, versLigne, lirePrix, messageErreur, REPETITIONS, DUREE_SERIE_JOURS, tailleReduite, lienEnvoyable,
 } from "./formulaire.js";
@@ -136,6 +137,13 @@ champVillage.addEventListener("input", async () => {
 });
 champVillage.addEventListener("focus", () => chargerLieux().catch(() => undefined), { once: true });
 champVillage.addEventListener("blur", () => setTimeout(fermerVillages, 120));
+// S3 (20 déc. 2026) : un village qui n'existe pas en Belgique est signalé en quittant le champ.
+verifierALaSortie(champVillage, async (v) => {
+  await new Promise((ok) => setTimeout(ok, 160)); // le temps de choisir dans la liste
+  if (lieuChoisi || !v.trim()) return "";
+  const ls = await chargerLieux().catch(() => null);
+  return ls && !chercherLieux(v, ls, 1).length ? "Village introuvable en Belgique. Choisis-le dans la liste proposée." : "";
+}, { apres: $(".village-f") });
 champVillage.addEventListener("keydown", (e) => {
   const options = [...listeVillages.querySelectorAll("button")];
   if (listeVillages.hidden || !options.length) return;
@@ -181,6 +189,8 @@ function dessinerPrix() {
       nom.addEventListener("input", () => (p.nom = nom.value));
       montant.addEventListener("input", () => (p.montant = montant.value));
       d.append(nom, montant);
+      // S3 : un montant qui n'est pas un nombre est signalé en quittant la case.
+      queueMicrotask(() => verifierALaSortie(montant, (v) => (v.trim() && !(Number.isFinite(Number(v.trim().replace(",", "."))) && Number(v.trim().replace(",", ".")) >= 0) ? "Ce prix n'est pas un nombre (ex. : 5 ou 2,50)." : ""), { apres: d }));
       if (lignesPrix.length > 1) {
         const x = Object.assign(document.createElement("button"), { type: "button", className: "retirer", textContent: "×" });
         x.setAttribute("aria-label", "Retirer ce prix");
@@ -212,6 +222,17 @@ const majCases = () => {
 
 // Affiche
 let affiche = null; // Blob JPEG réduit
+// S4 (20 déc. 2026, comme l'appli) : la photo part dès qu'elle est choisie, « Publier » reprend cet envoi.
+// Une photo choisie puis abandonnée est effacée par le nettoyage de nuit (même stockage que l'appli).
+let envoiAffiche = null; // Promise<chemin | null>
+async function televerserAffiche(blob) {
+  const { data: sess } = await sb().auth.getSession();
+  const uid = sess.session?.user?.id;
+  if (!uid || !blob) return null;
+  const chemin = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const up = await sb().storage.from("affiches").upload(chemin, blob, { contentType: "image/jpeg", upsert: false });
+  return up.error ? null : chemin;
+}
 const depot = $("#depot");
 const fichier = $("#fichier");
 async function reduire(f) {
@@ -228,6 +249,7 @@ async function prendreFichier(f) {
   if (f.size > 15 * 1024 * 1024) return erreur(form, "Cette image est trop lourde (15 Mo au maximum).");
   try {
     affiche = await reduire(f);
+    envoiAffiche = televerserAffiche(affiche).catch(() => null);
     const ap = $("#apercu-affiche");
     const img = $("img", ap);
     if (img.src) URL.revokeObjectURL(img.src);
@@ -245,6 +267,7 @@ depot.addEventListener("dragleave", () => depot.classList.remove("survol"));
 depot.addEventListener("drop", (e) => { e.preventDefault(); depot.classList.remove("survol"); prendreFichier(e.dataTransfer.files[0]); });
 $("#retirer-affiche").addEventListener("click", () => {
   affiche = null;
+  envoiAffiche = null;
   fichier.value = "";
   $("#apercu-affiche").hidden = true;
   depot.hidden = false;
@@ -316,10 +339,15 @@ async function publier(s) {
     }
     let photo = null;
     if (affiche) {
-      const chemin = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-      const up = await sb().storage.from("affiches").upload(chemin, affiche, { contentType: "image/jpeg", upsert: false });
-      if (up.error) throw up.error;
-      photo = chemin;
+      // Déjà envoyée au choix de la photo (S4) ; sinon (pas encore connecté, ou envoi raté), on l'envoie maintenant.
+      const deja = envoiAffiche ? await envoiAffiche : null;
+      if (deja?.startsWith(`${uid}/`)) photo = deja;
+      else {
+        const chemin = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+        const up = await sb().storage.from("affiches").upload(chemin, affiche, { contentType: "image/jpeg", upsert: false });
+        if (up.error) throw up.error;
+        photo = chemin;
+      }
     }
     const auNom = form.createur.value;
     const groupe = form.groupe.checked;
@@ -370,6 +398,7 @@ $("#encore").addEventListener("click", () => {
   categorie = "";
   lieuChoisi = null;
   affiche = null;
+  envoiAffiche = null;
   lignesPrix.splice(0, lignesPrix.length, { nom: "Entrée", montant: "" });
   form.querySelectorAll(".type-btn").forEach((x) => x.setAttribute("aria-pressed", "false"));
   $("#prix").hidden = true;

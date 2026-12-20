@@ -5,6 +5,8 @@ import { CATEGORIES, COLONNES, svgIcone, aujourdhuiBelgique, depuisLigne, pastil
 import { sb, moi, seDeconnecter, etatMien, trierMiens } from "./compte.js";
 import { $, erreur, occupe, brancherConnexion } from "./connexion.js";
 import { chargerCreateur, oublierCreateur } from "./createur.js";
+import { maintenirPourConfirmer } from "./maintenir.js";
+import { squelettes } from "./squelette.js";
 
 const aujourdhui = aujourdhuiBelgique();
 const VUES = ["chargement", "connexion", "creer", "code", "oubli"];
@@ -104,7 +106,7 @@ async function chargerMiens() {
   const zone = $("#liste-miens");
   $("#n-miens").hidden = true;
   $("#d-scannes").hidden = true;
-  zone.replaceChildren(el("p", "vide", "Chargement…"));
+  zone.replaceChildren(squelettes(2));
   try {
     const { data, error } = await sb().from("evenements").select(`${COLONNES},visibilite,prive`).eq("cree_par", compte.id).order("date_debut").limit(500);
     if (error) throw error;
@@ -131,9 +133,17 @@ $("#deconnexion").addEventListener("click", async () => {
 
 // Supprimer mon compte : comme dans l'appli (photos de profil, photos d'affiches, puis le compte dans la base).
 const fenetre = $("#confirmer");
-$("#bouton-supprimer").addEventListener("click", () => fenetre.showModal());
+// S1 : on maintient le bouton 1,2 s pour supprimer ; au clavier, la fenêtre de confirmation reste.
+const aideSupprimer = $("#aide-supprimer");
+maintenirPourConfirmer($("#bouton-supprimer"), {
+  confirmer: () => supprimerCompte($("#bouton-supprimer")),
+  clavier: () => fenetre.showModal(),
+  dire: (t) => ((aideSupprimer.textContent = t), (aideSupprimer.hidden = false)),
+});
 $("#non-supprimer").addEventListener("click", () => fenetre.close());
-$("#oui-supprimer").addEventListener("click", (ev) => occupe(ev.currentTarget, async () => {
+$("#oui-supprimer").addEventListener("click", (ev) => supprimerCompte(ev.currentTarget));
+const supprimerCompte = (bouton) => occupe(bouton, async () => {
+  aideSupprimer.hidden = true;
   const bloc = $("#supprimer");
   try {
     const id = compte?.id;
@@ -150,17 +160,17 @@ $("#oui-supprimer").addEventListener("click", (ev) => occupe(ev.currentTarget, a
     const { error } = await sb().rpc("supprimer_mon_compte");
     if (error) throw error;
     await sb().auth.signOut({ scope: "local" });
-    fenetre.close();
+    if (fenetre.open) fenetre.close();
     compte = null;
     erreur(bloc, "");
     montrer("connexion");
     const t = $("#t-cnx");
     t.textContent = "Ton compte est supprimé";
   } catch {
-    fenetre.close();
+    if (fenetre.open) fenetre.close();
     erreur(bloc, "La suppression n'a pas marché. Réessaie.");
   }
-}));
+});
 
 // La session peut changer ailleurs (retour de Google ou Facebook, déconnexion dans un autre onglet).
 try {

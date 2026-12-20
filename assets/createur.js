@@ -12,6 +12,7 @@ import {
   CHAMPS_CARTE, MAX_BOISSONS, versCarte, resumeCarte, categoriesDe, lirePrixBoisson, prixChamp, prixTexte, ajouterBoisson, verifierCarte,
   choixCarte, TEXTES_CHOIX_CARTE, messageErreurCarte,
 } from "./createur-lib.js";
+import { squelettes } from "./squelette.js";
 
 let compte = null;
 let aujourdhui = "";
@@ -54,7 +55,7 @@ export async function chargerCreateur(c, jour) {
   compte = c;
   aujourdhui = jour;
   $("#createur").hidden = false;
-  corps().replaceChildren(h("p", { class: "vide", texte: "Chargement…" }));
+  corps().replaceChildren(squelettes(3));
   try {
     const [r1, r2] = await Promise.all([sb().rpc("mes_createurs"), sb().rpc("mes_invitations_gerant")]);
     if (r1.error) throw r1.error;
@@ -318,7 +319,7 @@ const DEPART = [
   { categorie: "Softs", nom: "Coca, Fanta, eau", prix: "" },
 ];
 async function afficherEditeur(profil, evenement) {
-  corps().replaceChildren(note("Chargement…"));
+  corps().replaceChildren(squelettes(2));
   const q = sb().from("cartes_boissons").select(CHAMPS_CARTE);
   const { data, error } = await (evenement ? q.eq("evenement", evenement.id) : q.eq("createur", profil.id).is("evenement", null)).maybeSingle();
   if (error) {
