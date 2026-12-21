@@ -107,3 +107,18 @@ test("chaque case « Mot de passe » a son œil, et chaque page son lien « Alle
     if (/type="password"/.test(s)) assert.match(s, /src="\/assets\/page\.js"/, f);
   }
 });
+
+test("K1-K2 : les réglages oui/non sont des interrupteurs, les cases roses servent seulement à choisir plusieurs éléments (Arnaud, 21 déc. 2026)", () => {
+  const ajouter = lire("ajouter.html");
+  const cases = [...ajouter.matchAll(/<input type="checkbox"[^>]*>/g)].map((m) => m[0]);
+  assert.equal(cases.length, 4);
+  for (const c of cases) assert.match(c, /role="switch"/, c);
+  assert.equal((ajouter.match(/<span class="inter" aria-hidden="true"><i><\/i><\/span>/g) || []).length, 4);
+  const createur = lire("assets/createur.js");
+  for (const m of createur.matchAll(/h\("input", \{ type: "checkbox"[^}]*\}\)(, interrupteur\(\))?/g)) {
+    assert.match(m[0], /role: "switch"/, m[0]);
+    assert.ok(m[1], `${m[0]} : il manque l'interrupteur`);
+  }
+  assert.match(lire("assets/admin.css"), /\.brouillon input\[type=checkbox\][^}]*accent-color: var\(--rose\)/);
+  assert.match(lire("assets/ajouter.css"), /prefers-reduced-motion: reduce\) \{ \.inter/);
+});

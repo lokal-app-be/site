@@ -22,6 +22,9 @@ let lieux = null;
 const chargerLieux = () => (lieux ??= fetch("/assets/carte/lieux-be.json").then((r) => r.json()).then(lireLieux));
 
 // Petit outil pour fabriquer l'écran : jamais de HTML venant de la base (textContent seulement).
+// Interrupteur Lokal (K1, Arnaud 21 déc. 2026) : se place juste après la case, qui reste la vraie commande (cachée, au clavier aussi).
+const interrupteur = () => h("span", { class: "inter", "aria-hidden": "true" }, h("i"));
+
 function h(tag, attrs = {}, ...enfants) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -115,7 +118,7 @@ function afficherNouveau() {
       h("label", { class: "f" }, h("span", { texte: "Commune" }), h("input", { class: "champ", name: "commune", maxlength: "40", placeholder: "Ex. : Tellin", autocomplete: "off" })),
       h("label", { class: "f" }, h("span", { texte: "Téléphone (facultatif)" }), h("input", { class: "champ", name: "tel", type: "tel", maxlength: "20", placeholder: "0470 12 34 56", autocomplete: "tel" }))),
     note(`E-mail d'organisateur : ${compte.email ?? "celui de ton compte"} (déjà vérifié). Il reste privé.`),
-    h("label", { class: "case" }, h("input", { type: "checkbox", name: "conseils" }),
+    h("label", { class: "case" }, h("input", { type: "checkbox", role: "switch", name: "conseils" }), interrupteur(),
       h("span", {}, h("b", { texte: "📣 Reçois nos astuces pour remplir ta salle" }), h("small", { texte: "Conseils et offres pour organisateurs, par e-mail, de temps en temps. Tu peux te désinscrire à tout moment." }))),
     h("p", { class: "erreur", role: "alert", hidden: true }),
     h("div", { class: "cr-pris", hidden: true }),
@@ -487,7 +490,7 @@ function blocReseaux(profil) {
     h("p", { class: "erreur", role: "alert", hidden: true }),
     h("div", {}, h("button", { class: "btn", type: "submit", texte: "Enregistrer" })),
     profil.proprietaire
-      ? h("label", { class: "case" }, h("input", { type: "checkbox", name: "conseils", checked: !!profil.conseils }),
+      ? h("label", { class: "case" }, h("input", { type: "checkbox", role: "switch", name: "conseils", checked: !!profil.conseils }), interrupteur(),
           h("span", {}, h("b", { texte: "📣 Reçois nos astuces pour remplir ta salle" }),
             h("small", { texte: `Conseils et offres pour organisateurs, par e-mail${profil.email ? ` (${profil.email})` : ""}, de temps en temps. Tu peux te désinscrire à tout moment.` })))
       : null,
