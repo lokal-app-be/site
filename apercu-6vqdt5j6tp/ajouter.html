@@ -17,12 +17,12 @@
 <meta property="og:description" content="Publie ton événement sur Lokal depuis le site, avec ton compte Lokal : il apparaît tout de suite sur la carte.">
 <meta property="og:image" content="https://lokalapp.be/partage.png">
 <link rel="preload" href="/apercu-6vqdt5j6tp/assets/polices/rubik-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/site.css?v=1e2ab1ae98">
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/pages.css?v=1e2ab1ae98">
-<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/ajouter.css?v=1e2ab1ae98">
-<script src="/apercu-6vqdt5j6tp/assets/supabase/supabase-2.119.0.js?v=1e2ab1ae98" defer></script>
-<script type="module" src="/apercu-6vqdt5j6tp/assets/page.js?v=1e2ab1ae98"></script>
-<script type="module" src="/apercu-6vqdt5j6tp/assets/ajouter.js?v=1e2ab1ae98"></script>
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/site.css?v=26bf6ae84f">
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/pages.css?v=26bf6ae84f">
+<link rel="stylesheet" href="/apercu-6vqdt5j6tp/assets/ajouter.css?v=26bf6ae84f">
+<script src="/apercu-6vqdt5j6tp/assets/supabase/supabase-2.119.0.js?v=26bf6ae84f" defer></script>
+<script type="module" src="/apercu-6vqdt5j6tp/assets/page.js?v=26bf6ae84f"></script>
+<script type="module" src="/apercu-6vqdt5j6tp/assets/ajouter.js?v=26bf6ae84f"></script>
 </head>
 <body>
 
@@ -119,7 +119,7 @@
       <ul class="villages" id="villages" role="listbox" hidden></ul></div>
     <label class="f"><span>Lieu (facultatif)</span><input class="champ" name="lieu" maxlength="50" placeholder="Ex. : Salle du village"></label>
     <div class="f-ligne adresse"><label class="f"><span>Rue (facultatif)</span><input class="champ" name="rue" maxlength="60" autocomplete="address-line1" placeholder="Rue de la Station"></label><label class="f"><span>Numéro</span><input class="champ" name="numero" maxlength="8" placeholder="12"></label></div>
-    <label class="case" id="case-cacher"><input type="checkbox" name="cacher"><span><b>Cacher l'adresse</b><small>Par défaut, tout le monde la voit. Si tu la caches, les autres voient seulement le village, et tu acceptes toi-même qui la reçoit.</small></span></label>
+    <label class="case" id="case-cacher"><input type="checkbox" role="switch" name="cacher"><span class="inter" aria-hidden="true"><i></i></span><span><b>Cacher l'adresse</b><small>Par défaut, tout le monde la voit. Si tu la caches, les autres voient seulement le village, et tu acceptes toi-même qui la reçoit.</small></span></label>
 
     <details class="plus" id="plus">
       <summary>Plus de détails</summary>
@@ -127,7 +127,7 @@
         <div class="f-ligne"><label class="f"><span>Heure de fin</span><input class="champ" name="heureFin" type="time"></label><label class="f"><span>Date de fin (plusieurs jours)</span><input class="champ" name="dateFin" type="date"></label></div>
         <div class="f-ligne"><label class="f"><span>Répéter</span><select class="champ" name="repeter" id="repeter"></select></label><label class="f" id="ligne-jusqua" hidden><span>Jusqu'au</span><input class="champ" name="jusqua" type="date"></label></div>
         <p class="note-f" id="note-serie" hidden></p>
-        <label class="case"><input type="checkbox" name="payant"><span><b>Entrée payante</b><small>Sinon, l'événement est affiché comme gratuit.</small></span></label>
+        <label class="case"><input type="checkbox" role="switch" name="payant"><span class="inter" aria-hidden="true"><i></i></span><span><b>Entrée payante</b><small>Sinon, l'événement est affiché comme gratuit.</small></span></label>
         <div class="prix" id="prix" hidden data-champ="prix"></div>
         <button class="lien-btn" type="button" id="ajouter-prix" hidden>+ Ajouter un autre prix (ex. : enfants, prévente)</button>
         <div class="f"><span>Affiche (facultatif)</span>
@@ -135,9 +135,9 @@
           <div class="apercu-affiche" id="apercu-affiche" hidden><img alt="Ton affiche"><button class="lien-btn" type="button" id="retirer-affiche">Retirer l'affiche</button></div>
         </div>
         <label class="f"><span>Description</span><textarea class="champ" name="description" rows="4" maxlength="2000" placeholder="Ce qui t'attend, ce qu'il faut apporter…"></textarea></label>
-        <label class="case" id="case-groupe"><input type="checkbox" name="groupe"><span><b>Je cherche des personnes pour compléter un groupe</b><small id="detail-groupe">Ex. : il manque 2 joueurs pour le quiz. Chacun rejoint le groupe en un geste.</small></span></label>
+        <label class="case" id="case-groupe"><input type="checkbox" role="switch" name="groupe"><span class="inter" aria-hidden="true"><i></i></span><span><b>Je cherche des personnes pour compléter un groupe</b><small id="detail-groupe">Ex. : il manque 2 joueurs pour le quiz. Chacun rejoint le groupe en un geste.</small></span></label>
         <div class="f-ligne" id="ligne-groupe" hidden><label class="f"><span>Taille du groupe</span><input class="champ" name="taille" type="number" min="2" max="30" value="4"></label><label class="f"><span>Déjà présents</span><input class="champ" name="deja" type="number" min="1" max="29" value="2"></label></div>
-        <label class="case"><input type="checkbox" name="prive"><span><b>🔒 Événement privé</b><small>Seuls les amis que tu invites le voient (pas sur la carte des autres). Ça ne se change plus après. Tu invites tes amis depuis l'appli.</small></span></label>
+        <label class="case"><input type="checkbox" role="switch" name="prive"><span class="inter" aria-hidden="true"><i></i></span><span><b>🔒 Événement privé</b><small>Seuls les amis que tu invites le voient (pas sur la carte des autres). Ça ne se change plus après. Tu invites tes amis depuis l'appli.</small></span></label>
       </div>
     </details>
 
