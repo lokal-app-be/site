@@ -50,7 +50,7 @@
 .fenetre-corps dt { color: var(--muted); } .fenetre-corps dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; white-space: pre-line; }
 .brouillon { display: grid; grid-template-columns: 24px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1.5px solid var(--line); }
 .brouillon:last-of-type { border-bottom: 0; }
-.brouillon input[type=checkbox] { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--fg); }
+.brouillon input[type=checkbox] { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--rose); } /* K2 : cases roses pour choisir plusieurs événements */
 .brouillon .pills { margin-top: 4px; }
 .brouillon .champ { height: 40px; min-height: 40px; font-size: 14px; }
 .brouillon-grille { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
