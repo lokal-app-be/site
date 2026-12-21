@@ -156,3 +156,15 @@ button.evc:active, a.evc:active { transform: scale(.97); }
 .arrive { animation: arrive .25s ease-out both; animation-delay: calc(var(--rang, 0) * 30ms); }
 @keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { button.evc, a.evc { transition: none; } button.evc:active, a.evc:active { transform: none; } .arrive { animation: none; } }
+
+/* Lien « Aller au contenu » : caché, il apparaît en haut à gauche quand on arrive au clavier (Arnaud, 20 déc. 2026). */
+.aller-contenu { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 999px; background: var(--fg); color: #fff; font-weight: 600; text-decoration: none; }
+.aller-contenu:focus { top: 12px; }
+main:focus { outline: none; }
+
+/* Œil des mots de passe : dans la case, à droite, cible de 44 px (téléphone, tablette et ordinateur). */
+.mdp-boite { position: relative; display: block; }
+.mdp-boite .champ { width: 100%; padding-right: 52px; }
+.oeil { position: absolute; top: 50%; right: 2px; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; }
+.oeil:hover { color: var(--fg); }
+.oeil svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
