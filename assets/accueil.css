@@ -182,3 +182,27 @@
 @media (prefers-reduced-motion: reduce) { .etat-carte.charge { animation: none; } }
 /* S8 (20 déc. 2026) : sur téléphone, les puces sous la carte font 44 px de haut, pour bien les toucher. */
 @media (max-width: 759px) { .puces .chip { height: 44px; } }
+
+/* Affiche en grand (Arnaud, 22 déc. 2026) : toucher l'affiche de la fiche l'ouvre en plein écran.
+   Même logique sur téléphone, tablette et ordinateur : fond sombre, l'image entière tient dans l'écran, croix en haut à droite. */
+.grande-affiche.cliquable { cursor: zoom-in; }
+.agrandir { position: absolute; right: 16px; bottom: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px;
+  border: 0; border-radius: var(--rond); background: var(--fg); color: #fff; font: 700 13px var(--police); cursor: zoom-in; box-shadow: 3px 3px 0 var(--rose); }
+.agrandir span { display: grid; } .agrandir svg { width: 16px; height: 16px; }
+.visionneuse { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: #0A0C14; cursor: zoom-out; }
+.visionneuse[open] { display: grid; grid-template-rows: 1fr auto; place-items: center; animation: vision-entre .2s ease-out; }
+.visionneuse::backdrop { background: transparent; }
+.visionneuse img { max-width: calc(100vw - 32px); max-height: calc(100dvh - 96px); object-fit: contain; border-radius: var(--r-champ); align-self: center; }
+.credit-vision { margin: 0 0 max(16px, env(safe-area-inset-bottom)); color: rgba(255, 255, 255, .8); font: 600 13px var(--police); }
+.fermer-vision { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 16px; }
+@media (min-width: 900px) { .visionneuse img { max-width: calc(100vw - 160px); max-height: calc(100vh - 120px); } .fermer-vision { top: 24px; right: 24px; } }
+@keyframes vision-entre { from { opacity: 0; transform: scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .visionneuse[open] { animation: none; } }
+
+/* La fiche apparaît en glissant depuis la droite (Arnaud, 22 déc. 2026), en 0,25 s.
+   Ordinateur et tablette en largeur : à droite de la carte. Téléphone et tablette en hauteur : par-dessus la carte, comme un écran de l'appli. */
+.panneau.entre { animation: panneau-entre .25s ease-out; }
+@keyframes panneau-entre { from { opacity: 0; transform: translateX(40px); } }
+@media (max-width: 899px) { @keyframes panneau-entre { from { opacity: .4; transform: translateX(100%); } } }
+@media (prefers-reduced-motion: reduce) { .panneau.entre { animation: none; } }

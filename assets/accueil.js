@@ -307,6 +307,34 @@ const DEGRADES = {
   autre: "linear-gradient(160deg,#FFA655,#9A4A00)",
 };
 const SVG_FERMER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const SVG_AGRANDIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+
+// L'affiche en grand, par-dessus tout (téléphone, tablette et ordinateur : même règle, l'image entière tient dans l'écran).
+// Fermer : la croix, un toucher n'importe où, ou la touche Échap.
+let visionneuse;
+function ouvrirAffiche(src, alt, credit) {
+  if (!visionneuse) {
+    visionneuse = el("dialog", "visionneuse");
+    visionneuse.setAttribute("aria-label", "Affiche en grand");
+    const croix = el("button", "rond fermer-vision");
+    croix.type = "button";
+    croix.setAttribute("aria-label", "Fermer l'affiche");
+    croix.innerHTML = SVG_FERMER;
+    visionneuse.append(croix, el("img"), el("p", "credit-vision"));
+    visionneuse.addEventListener("click", () => visionneuse.close());
+    document.body.append(visionneuse);
+  }
+  const img = visionneuse.querySelector("img");
+  img.src = src;
+  img.alt = alt;
+  img.referrerPolicy = "no-referrer";
+  const p = visionneuse.querySelector(".credit-vision");
+  p.textContent = credit;
+  p.hidden = !credit;
+  visionneuse.showModal();
+  visionneuse.querySelector(".fermer-vision").focus();
+}
+
 const SVG_RETOUR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 
 function rang(dl, etiquette, valeur) {
@@ -386,6 +414,12 @@ let groupeOuvert = null; // { liste, centre, zoom } ou { liste, commune } : la f
 function montrerPanneau(contenu, titre) {
   PANNEAU.replaceChildren(...contenu);
   PANNEAU.setAttribute("aria-labelledby", titre.id);
+  // La fiche glisse depuis la droite quand elle apparaît (Arnaud, 22 déc. 2026). Pas d'animation d'une fiche à l'autre.
+  if (PANNEAU.hidden) {
+    PANNEAU.classList.remove("entre");
+    void PANNEAU.offsetWidth;
+    PANNEAU.classList.add("entre");
+  }
   PANNEAU.hidden = false;
   PANNEAU.scrollTop = 0;
   ZONE.classList.add("ouvert");
@@ -470,8 +504,20 @@ function ouvrirFiche(e, { deplacer, depuisGroupe = false }) {
     img.src = e.photo;
     img.alt = e.source === "agenda" ? `Image de l'agenda, ${e.sourceNom || "commune"}` : "Photo de l'affiche";
     img.referrerPolicy = "no-referrer";
-    img.addEventListener("error", () => img.remove());
-    aff.append(img);
+    img.addEventListener("error", () => { img.remove(); agrandir.remove(); aff.classList.remove("cliquable"); });
+    // Toucher ou cliquer l'affiche l'ouvre en grand (Arnaud, 22 déc. 2026). Le bouton sert aussi au clavier.
+    const credit = e.source === "agenda" ? `Image : ${e.sourceNom || "agenda de la commune"}` : "";
+    const ouvrir = () => ouvrirAffiche(img.src, img.alt, credit);
+    const agrandir = el("button", "agrandir", "Agrandir");
+    agrandir.type = "button";
+    agrandir.setAttribute("aria-label", "Agrandir l'affiche");
+    const icone = el("span");
+    icone.innerHTML = SVG_AGRANDIR;
+    agrandir.prepend(icone);
+    agrandir.addEventListener("click", (ev) => { ev.stopPropagation(); ouvrir(); });
+    aff.classList.add("cliquable");
+    aff.addEventListener("click", ouvrir);
+    aff.append(img, agrandir);
   } else {
     aff.append(el("span", "", e.titre), el("small", "", `${pastilleDate(e, aujourdhui)} · ${e.lieu || e.village}`));
   }
@@ -537,6 +583,7 @@ function fermerFiche(depuisHistorique = false) {
   if (PANNEAU.hidden) return;
   groupeOuvert = null;
   PANNEAU.hidden = true;
+  PANNEAU.classList.remove("entre");
   PANNEAU.replaceChildren();
   ZONE.classList.remove("ouvert");
   document.body.classList.remove("fiche-ouverte");
@@ -553,7 +600,8 @@ function fermerFiche(depuisHistorique = false) {
 }
 addEventListener("popstate", () => fermerFiche(true));
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !PANNEAU.hidden) fermerFiche();
+  // Échap ferme d'abord l'affiche en grand, puis la fiche au deuxième appui.
+  if (e.key === "Escape" && !PANNEAU.hidden && !visionneuse?.open) fermerFiche();
 });
 deuxColonnes.addEventListener("change", () => {
   if (PANNEAU.hidden) return;
