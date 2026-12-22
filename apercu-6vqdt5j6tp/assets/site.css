@@ -168,3 +168,8 @@ main:focus { outline: none; }
 .oeil { position: absolute; top: 50%; right: 2px; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; }
 .oeil:hover { color: var(--fg); }
 .oeil svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Boutons ronds (flèches, fermer) : les couleurs s'inversent pendant l'appui (Arnaud, 22 déc. 2026). Même chose sur téléphone, tablette et ordinateur. */
+.rond { transition: background-color .1s ease-out, color .1s ease-out; }
+.rond:active:not(:disabled), .zoom .rond:active:not(:disabled) { background: var(--fg); color: var(--surface); }
+@media (prefers-reduced-motion: reduce) { .rond { transition: none; } }
