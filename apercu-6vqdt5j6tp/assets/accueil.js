@@ -3,7 +3,7 @@ import {
   SUPABASE_URL, SUPABASE_CLE, TELLIN, CATEGORIES, COLONNES, svgIcone, depuisLigne, ecarter,
   aujourdhuiBelgique, periode, dansPeriode, pastilleDate, bientot, formatJour, texteEntree, texteQuand,
   adresseComplete, distanceKm, lireLieux, chercherLieux, libelleLieu, estCodePostal, communesDuCode, cadreCommunes, nomsCommunes, indexerParNom, evenementsDuCode,
-} from "./lokal.js?v=26bf6ae84f";
+} from "./lokal.js?v=f94fb362f4";
 
 const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
@@ -307,6 +307,8 @@ const DEGRADES = {
   autre: "linear-gradient(160deg,#FFA655,#9A4A00)",
 };
 const SVG_FERMER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const SVG_AGRANDIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+
 const SVG_RETOUR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 
 function rang(dl, etiquette, valeur) {
@@ -386,6 +388,12 @@ let groupeOuvert = null; // { liste, centre, zoom } ou { liste, commune } : la f
 function montrerPanneau(contenu, titre) {
   PANNEAU.replaceChildren(...contenu);
   PANNEAU.setAttribute("aria-labelledby", titre.id);
+  // La fiche glisse depuis la droite quand elle apparaît (Arnaud, 22 déc. 2026). Pas d'animation d'une fiche à l'autre.
+  if (PANNEAU.hidden) {
+    PANNEAU.classList.remove("entre");
+    void PANNEAU.offsetWidth;
+    PANNEAU.classList.add("entre");
+  }
   PANNEAU.hidden = false;
   PANNEAU.scrollTop = 0;
   ZONE.classList.add("ouvert");
@@ -470,8 +478,30 @@ function ouvrirFiche(e, { deplacer, depuisGroupe = false }) {
     img.src = e.photo;
     img.alt = e.source === "agenda" ? `Image de l'agenda, ${e.sourceNom || "commune"}` : "Photo de l'affiche";
     img.referrerPolicy = "no-referrer";
-    img.addEventListener("error", () => img.remove());
-    aff.append(img);
+    img.addEventListener("error", () => { img.remove(); agrandir.remove(); aff.classList.remove("cliquable"); });
+    // Toucher ou cliquer l'affiche l'agrandit à la taille de la fiche ; un second toucher la remet en place (Arnaud, 22 déc. 2026).
+    const agrandir = el("button", "agrandir");
+    agrandir.type = "button";
+    const icone = el("span");
+    icone.innerHTML = SVG_AGRANDIR;
+    const mot = el("span", "", "Agrandir");
+    agrandir.append(icone, mot);
+    agrandir.setAttribute("aria-expanded", "false");
+    agrandir.setAttribute("aria-label", "Agrandir l'affiche");
+    const basculer = () => {
+      const ouvert = !aff.classList.contains("deplie");
+      // Hauteur visible de la fiche (téléphone : tout l'écran, ordinateur : le bloc de droite).
+      aff.style.setProperty("--h-fiche", `${PANNEAU.clientHeight}px`);
+      aff.classList.toggle("deplie", ouvert);
+      mot.textContent = ouvert ? "Réduire" : "Agrandir";
+      agrandir.setAttribute("aria-expanded", String(ouvert));
+      agrandir.setAttribute("aria-label", ouvert ? "Réduire l'affiche" : "Agrandir l'affiche");
+      if (ouvert) PANNEAU.scrollTo({ top: 0, behavior: "instant" });
+    };
+    agrandir.addEventListener("click", (ev) => { ev.stopPropagation(); basculer(); });
+    aff.classList.add("cliquable");
+    aff.addEventListener("click", basculer);
+    aff.append(img, agrandir);
   } else {
     aff.append(el("span", "", e.titre), el("small", "", `${pastilleDate(e, aujourdhui)} · ${e.lieu || e.village}`));
   }
@@ -537,6 +567,7 @@ function fermerFiche(depuisHistorique = false) {
   if (PANNEAU.hidden) return;
   groupeOuvert = null;
   PANNEAU.hidden = true;
+  PANNEAU.classList.remove("entre");
   PANNEAU.replaceChildren();
   ZONE.classList.remove("ouvert");
   document.body.classList.remove("fiche-ouverte");
@@ -553,7 +584,11 @@ function fermerFiche(depuisHistorique = false) {
 }
 addEventListener("popstate", () => fermerFiche(true));
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !PANNEAU.hidden) fermerFiche();
+  // Échap remet d'abord l'affiche agrandie en place, puis ferme la fiche au deuxième appui.
+  if (e.key !== "Escape" || PANNEAU.hidden) return;
+  const deplie = PANNEAU.querySelector(".grande-affiche.deplie");
+  if (deplie) deplie.click();
+  else fermerFiche();
 });
 deuxColonnes.addEventListener("change", () => {
   if (PANNEAU.hidden) return;
