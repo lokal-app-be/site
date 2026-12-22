@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/pages.css">
 <script type="module" src="/assets/page.js"></script>
+<script type="module" src="/assets/modules.js"></script>
 </head>
 <body>
 
@@ -39,26 +40,41 @@
   <p class="en-construction" role="note"><span aria-hidden="true">🚧</span> Page en construction : son contenu peut encore changer.</p>
   <p class="kicker">Commune, salle, professionnel ?</p>
   <h1>Les modules Lokal sur votre site</h1>
-  <p class="intro">Voici ce que vos visiteurs voient sur votre site : vos événements, toujours à jour. C'est un service payant : on vous fait un devis en fonction de vos besoins.</p>
+  <p class="intro">Voici les modules que vous pouvez choisir. Les événements se mettent à jour tout seuls. C'est un service payant : on vous fait un devis en fonction de vos besoins.</p>
 </div>
-<span class="etiquette-ex">Exemple</span>
-<div class="apercu bloc" aria-label="Exemple du module sur le site d'une commune">
-  <div class="barre" aria-hidden="true"><i></i><i></i><i></i><span class="url">votre-commune.be/agenda</span></div>
-  <div class="fs-tete" aria-hidden="true"><span class="fs-logo"></span><span class="fs-menu"><i></i><i></i><i></i><i></i></span></div>
-  <div class="fs-corps">
-    <div class="fs-gauche" aria-hidden="true"><span class="fs-l l1"></span><span class="fs-l"></span><span class="fs-l"></span><span class="fs-l l2"></span><span class="fs-l"></span><span class="fs-l l3"></span></div>
-    <div class="module">
-      <div class="mod-tete"><b>Agenda</b><span class="mod-puces"><span class="actif">Ce week-end</span><span>Ce mois-ci</span></span></div>
-      <div class="mod-liste">
-          <div class="evc"><span class="ico" data-icone="fete"></span><div class="evc-t"><div class="pills"><span class="pdate">VEN. · 20:00</span></div><b>Souper du foot</b><small>Salle de Bure</small></div></div>
-          <div class="evc"><span class="ico" data-icone="culture"></span><div class="evc-t"><div class="pills"><span class="pdate">SAM. · 20:00</span><span class="certif">✓ Certifié</span></div><b>Théâtre amateur de la troupe</b><small>Salle de Tellin</small></div></div>
-          <div class="evc"><span class="ico" data-icone="jeux"></span><div class="evc-t"><div class="pills"><span class="pdate">SAM. · 19:30</span><span class="certif">✓ Certifié</span></div><b>Soirée jeux de société</b><small>Salle Concordia, Tellin</small></div></div>
-          <div class="evc"><span class="ico" data-icone="sport"></span><div class="evc-t"><div class="pills"><span class="pdate">DIM. · 15:00</span></div><b>Match : Tellin contre Wellin</b><small>Terrain de foot de Tellin</small></div></div>
-      </div>
-      <div class="mod-pied"><span>Voir sur la carte Lokal ›</span><span class="avec">avec <b>Lokal.</b></span></div>
-    </div>
+<!-- Les modules dont la maquette est validée (Arnaud, 22 déc. 2026), en diaporama. Exemples inventés ; QR code flouté (exemple). -->
+<section class="mod-carrousel" aria-roledescription="carrousel" aria-label="Les modules Lokal">
+  <ul class="mod-piste" id="mod-piste" tabindex="0">
+    <li class="mod-slide" id="module-1" aria-roledescription="diapositive" aria-label="1 sur 6">
+      <figure class="mod-image"><img src="/assets/modules/ligne-du-temps-carte.webp" width="1200" height="851" alt="Exemple : La ligne du temps et la carte" loading="eager"></figure>
+      <div class="mod-texte"><span class="mod-num">01</span><h2>La ligne du temps et la carte</h2><p>Les prochains événements de la commune et leur carte, directement sur votre site. Toujours à jour, sans rien encoder deux fois.</p></div>
+    </li>
+    <li class="mod-slide" id="module-2" aria-roledescription="diapositive" aria-label="2 sur 6">
+      <figure class="mod-image"><img src="/assets/modules/tv.webp" width="1200" height="694" alt="Exemple : L'agenda sur une TV" loading="lazy"></figure>
+      <div class="mod-texte"><span class="mod-num">02</span><h2>L'agenda sur une TV</h2><p>Pour l'Office du tourisme, la maison communale ou une salle : les prochains événements, les heures d'ouverture et un QR code défilent à l'écran.</p></div>
+    </li>
+    <li class="mod-slide" id="module-3" aria-roledescription="diapositive" aria-label="3 sur 6">
+      <figure class="mod-image portrait"><img src="/assets/modules/qr-code.webp" width="800" height="1014" alt="Exemple : Le QR code d'un lieu ou de la région" loading="lazy"></figure>
+      <div class="mod-texte"><span class="mod-num">03</span><h2>Le QR code d'un lieu ou de la région</h2><p>Une affiche à coller sur une porte ou un comptoir. On scanne et on voit les prochains événements du lieu ou de la région.</p></div>
+    </li>
+    <li class="mod-slide" id="module-4" aria-roledescription="diapositive" aria-label="4 sur 6">
+      <figure class="mod-image"><img src="/assets/modules/comites.webp" width="1200" height="409" alt="Exemple : Les comités et associations" loading="lazy"></figure>
+      <div class="mod-texte"><span class="mod-num">04</span><h2>Les comités et associations</h2><p>Les contacts des comités de la commune, publiés avec l'accord de chaque responsable.</p></div>
+    </li>
+    <li class="mod-slide" id="module-5" aria-roledescription="diapositive" aria-label="5 sur 6">
+      <figure class="mod-image"><img src="/assets/modules/salles.webp" width="1200" height="557" alt="Exemple : Les salles à louer" loading="lazy"></figure>
+      <div class="mod-texte"><span class="mod-num">05</span><h2>Les salles à louer</h2><p>Les salles communales et privées, avec leurs photos et la personne à contacter pour réserver.</p></div>
+    </li>
+    <li class="mod-slide" id="module-6" aria-roledescription="diapositive" aria-label="6 sur 6">
+      <figure class="mod-image"><img src="/assets/modules/agenda-du-mois.webp" width="1200" height="847" alt="Exemple : L'agenda du mois à imprimer" loading="lazy"></figure>
+      <div class="mod-texte"><span class="mod-num">06</span><h2>L'agenda du mois à imprimer</h2><p>Un encart en couleur pour le bulletin communal, prêt à imprimer, avec les événements du mois.</p></div>
+    </li>
+  </ul>
+  <div class="mod-nav">
+    <div class="mod-points" role="group" aria-label="Choisir un module"><button type="button" class="mod-point" aria-label="Module 1 : La ligne du temps et la carte" aria-current="true"></button><button type="button" class="mod-point" aria-label="Module 2 : L'agenda sur une TV"></button><button type="button" class="mod-point" aria-label="Module 3 : Le QR code d'un lieu ou de la région"></button><button type="button" class="mod-point" aria-label="Module 4 : Les comités et associations"></button><button type="button" class="mod-point" aria-label="Module 5 : Les salles à louer"></button><button type="button" class="mod-point" aria-label="Module 6 : L'agenda du mois à imprimer"></button></div>
+    <div class="mod-fleches"><button type="button" class="rond" id="mod-avant" aria-label="Module précédent"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="rond" id="mod-apres" aria-label="Module suivant"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   </div>
-</div>
+</section>
 <ol class="etapes-module">
   <li><b>Demandez un devis</b><span>Un e-mail suffit. Dites-nous qui vous êtes (commune, salle, club) : on vous répond avec un prix.</span></li>
   <li><b>Copiez une ligne sur votre site</b><span>Devis accepté, on vous envoie le code du module. Votre webmaster le colle où il veut, comme une vidéo YouTube.</span></li>

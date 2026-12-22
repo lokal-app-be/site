@@ -133,3 +133,13 @@ test("affiche en grand, fiche qui glisse, page Communes en construction (Arnaud,
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.panneau\.entre/);
   assert.match(lire("communes.html"), /Page en construction/);
 });
+
+test("Communes et salles : diaporama des modules validés, images présentes, aucun badge de store (Arnaud, 22 déc. 2026)", () => {
+  const s = lire("communes.html");
+  const images = [...s.matchAll(/<img src="\/assets\/modules\/([a-z-]+\.webp)"/g)].map((m) => m[1]);
+  assert.equal(images.length, 6);
+  for (const f of images) assert.ok(readdirSync(join(racine, "assets/modules")).includes(f), f);
+  assert.equal((s.match(/class="mod-point"/g) || []).length, 6);
+  assert.match(s, /src="\/assets\/modules\.js"/);
+  assert.doesNotMatch(s, /Google Play|App Store/);
+});
