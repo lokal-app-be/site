@@ -25,7 +25,14 @@
 .pub-createur .kicker { margin: 0; text-align: left; }
 .pub-createur h2 { margin: 0; font: 900 italic 22px/1.1 var(--police); }
 .pub-createur p:not(.kicker) { margin: 0; color: var(--muted); font-size: 15px; max-width: 720px; }
-@media (min-width: 760px) { .pub-createur { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px; padding: 28px; } }
+/* Avantages du profil créateur (Arnaud, 22 déc. 2026) : 1 colonne sur téléphone, 2 sur tablette, 3 sur ordinateur. */
+.avantages { list-style: none; margin: 4px 0 6px; padding: 0; width: 100%; display: grid; grid-template-columns: 1fr; gap: 12px; }
+.avantages li { display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; row-gap: 2px; align-items: start; padding: 14px; border: 1.5px solid var(--line); border-radius: var(--r-champ); background: var(--bg); }
+.av-ico { grid-row: span 2; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 20px; font-weight: 900; color: var(--rose); }
+.avantages b { font: 900 italic 16px/1.2 var(--police); }
+.avantages small { color: var(--muted); font-size: 14px; line-height: 1.4; }
+@media (min-width: 760px) { .pub-createur { padding: 28px; gap: 18px; } .avantages { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .avantages { grid-template-columns: repeat(3, 1fr); } }
 /* 3e façon (coller un lien) : un rectangle pleine largeur sous les deux autres, sur chaque écran. */
 .option-large { grid-column: 1 / -1; }
 .visuel.mini-lien { width: 100%; max-width: 320px; height: auto; padding-bottom: 14px; }
