@@ -53,7 +53,7 @@ test("aucune donnée insérée comme du code : innerHTML seulement pour les icô
   for (const f of nosScripts.filter((x) => !x.includes("maplibre"))) {
     for (const ligne of lire(f).split("\n")) {
       if (/insertAdjacentHTML|outerHTML\s*=|document\.write|\beval\(|new Function\(/.test(ligne)) assert.fail(`${f} : ${ligne.trim()}`);
-      if (/innerHTML\s*=/.test(ligne)) assert.match(ligne, /innerHTML = (svgIcone\(|(telephone|retour) \? SVG_RETOUR : SVG_FERMER|SVG_(FERMER|AGRANDIR);)/, `${f} : ${ligne.trim()}`);
+      if (/innerHTML\s*=/.test(ligne)) assert.match(ligne, /innerHTML = (svgIcone\(|(telephone|retour) \? SVG_RETOUR : SVG_FERMER|SVG_AGRANDIR;)/, `${f} : ${ligne.trim()}`);
     }
   }
 });
@@ -125,11 +125,11 @@ test("K1-K2 : les réglages oui/non sont des interrupteurs, les cases roses serv
 
 test("affiche en grand, fiche qui glisse, page Communes en construction (Arnaud, 22 déc. 2026)", () => {
   const js = lire("assets/accueil.js"), css = lire("assets/accueil.css");
-  assert.match(js, /function ouvrirAffiche\(/);
+  assert.match(js, /classList\.toggle\("deplie", ouvert\)/, "l'affiche s'agrandit dans la fiche, pas en plein écran");
   assert.match(js, /"Agrandir l'affiche"/);
   assert.match(js, /PANNEAU\.classList\.add\("entre"\)/);
-  assert.match(js, /!visionneuse\?\.open\) fermerFiche\(\)/, "Échap ferme d'abord l'affiche");
-  assert.match(js, /credit-vision/, "la source d'une image d'agenda reste visible en grand (licence)");
+  assert.match(js, /if \(deplie\) deplie\.click\(\);\s*else fermerFiche\(\);/, "Échap remet d'abord l'affiche");
+  assert.doesNotMatch(js, /visionneuse/);
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.panneau\.entre/);
   assert.match(lire("communes.html"), /Page en construction/);
 });
