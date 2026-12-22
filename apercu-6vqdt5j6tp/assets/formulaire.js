@@ -1,6 +1,6 @@
 // « Ajouter un événement » sur le site : les mêmes règles que le formulaire de l'appli (src/app/evenement/formulaire.tsx).
 // Fonctions sans écran, testées automatiquement (tests/formulaire.test.mjs).
-import { ajouterJours, isoLocal, chercherLieux, distanceKm } from "./lokal.js?v=ca179a3d96";
+import { ajouterJours, isoLocal, chercherLieux, distanceKm } from "./lokal.js?v=0d65325ec0";
 
 // Les règles du prototype, dans le même ordre. Renvoie le message et le champ fautif.
 export function verifier(s) {
