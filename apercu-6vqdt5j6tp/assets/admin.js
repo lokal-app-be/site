@@ -2,20 +2,20 @@
 // chaque lecture et chaque décision passe par une fonction de la base qui vérifie le rôle de la personne
 // connectée (admin ou fondateur). Un compte qui n'est pas de l'équipe ne reçoit rien.
 // Aucune donnée n'est insérée comme du code dans la page : tout passe par textContent.
-import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=26bf6ae84f";
+import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=f94fb362f4";
 import {
   SUPABASE_URL, SUPABASE_CLE, COLONNES, CATEGORIES, svgIcone, depuisLigne, formatJour, aujourdhuiBelgique, lireLieux,
   libelleLieu, chercherLieux, adresseComplete, texteEntree, texteQuand, pastilleDate, periode, dansPeriode,
-} from "./lokal.js?v=26bf6ae84f";
+} from "./lokal.js?v=f94fb362f4";
 import {
   texteMotif, SIGNALEMENTS_POUR_MASQUER, LIGNES_STATS, formatNombre, lireActivite, NOMS_ECRANS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, JOURS_COURTS, resumeActivite,
   detailAlerte, parCommune, communeDuVillage, nomSource, lienSourceValide, versBrouillons, trouverLieu, dejaSurLokal, joursAVerifier, joursPeriode, choixJours, messageScan,
   cadrePixels, tailleScan, texteOrigine, pluriel, PHOTOS_UN_EVENEMENT_MAX, photoDeLaFiche, filtrerNonCertifies, dureeImport, emailAdminValide,
   estCapture, listeAjouts, texteComplement, fusionnerLectures,
-} from "./admin-lib.js?v=26bf6ae84f";
-import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=26bf6ae84f";
-import { maintenirPourConfirmer, TEXTE_MAINTIEN } from "./maintenir.js?v=26bf6ae84f";
-import { animerTousLesDetails } from "./deplier.js?v=26bf6ae84f";
+} from "./admin-lib.js?v=f94fb362f4";
+import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=f94fb362f4";
+import { maintenirPourConfirmer, TEXTE_MAINTIEN } from "./maintenir.js?v=f94fb362f4";
+import { animerTousLesDetails } from "./deplier.js?v=f94fb362f4";
 animerTousLesDetails();
 
 const $ = (id) => document.getElementById(id);

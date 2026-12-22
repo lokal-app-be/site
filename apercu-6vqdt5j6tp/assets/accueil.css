@@ -182,3 +182,23 @@
 @media (prefers-reduced-motion: reduce) { .etat-carte.charge { animation: none; } }
 /* S8 (20 déc. 2026) : sur téléphone, les puces sous la carte font 44 px de haut, pour bien les toucher. */
 @media (max-width: 759px) { .puces .chip { height: 44px; } }
+
+/* Affiche agrandie (Arnaud, 22 déc. 2026) : toucher l'affiche l'agrandit à la taille de la fiche, en entier ; un second toucher la remet.
+   Même règle partout : sur téléphone et tablette en hauteur la fiche fait tout l'écran, sur ordinateur c'est le bloc de droite. */
+.grande-affiche { transition: height .25s ease-out; }
+.grande-affiche.cliquable { cursor: zoom-in; }
+.grande-affiche.deplie { height: var(--h-fiche, 70vh); background: #0A0C14 !important; cursor: zoom-out; }
+.grande-affiche.deplie img { object-fit: contain; }
+.grande-affiche.deplie::after { opacity: 0; }
+.agrandir { position: absolute; right: 16px; bottom: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px;
+  border: 0; border-radius: var(--rond); background: var(--fg); color: #fff; font: 700 13px var(--police); cursor: pointer; box-shadow: 3px 3px 0 var(--rose); }
+.agrandir span { display: grid; } .agrandir svg { width: 16px; height: 16px; }
+.deplie .agrandir svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .grande-affiche { transition: none; } }
+
+/* La fiche apparaît en glissant depuis la droite (Arnaud, 22 déc. 2026), en 0,25 s.
+   Ordinateur et tablette en largeur : à droite de la carte. Téléphone et tablette en hauteur : par-dessus la carte, comme un écran de l'appli. */
+.panneau.entre { animation: panneau-entre .25s ease-out; }
+@keyframes panneau-entre { from { opacity: 0; transform: translateX(40px); } }
+@media (max-width: 899px) { @keyframes panneau-entre { from { opacity: .4; transform: translateX(100%); } } }
+@media (prefers-reduced-motion: reduce) { .panneau.entre { animation: none; } }
