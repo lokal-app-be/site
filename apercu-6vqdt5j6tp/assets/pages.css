@@ -90,3 +90,33 @@
 
 /* Page « Communes et salles » en construction (Arnaud, 22 déc. 2026) : pastille centrée, même rendu sur téléphone, tablette et ordinateur. */
 .en-construction { margin: 0 0 6px; padding: 8px 16px; border-radius: var(--rond); border: 1.5px solid var(--rose); background: #FCE7EF; color: var(--rose); font: 700 14px/1.3 var(--police); text-align: center; max-width: 100%; }
+
+/* Diaporama des modules (Arnaud, 22 déc. 2026).
+   Téléphone et tablette en hauteur : l'image en haut, le texte dessous, on glisse au doigt.
+   Tablette en largeur et ordinateur : l'image à gauche, le texte à droite. Flèches et points sous la diapositive, partout. */
+.mod-carrousel { max-width: var(--large); margin: 0 auto 32px; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-carte); box-shadow: var(--ombre-carte); overflow: hidden; }
+.mod-piste { list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; outline-offset: -3px; }
+.mod-piste::-webkit-scrollbar { display: none; }
+.mod-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-columns: 1fr; }
+.mod-image { margin: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 16px; height: 300px; overflow: hidden; border-bottom: 1.5px solid var(--line); }
+.mod-image img { max-width: 100%; max-height: 268px; width: auto; height: auto; object-fit: contain; border-radius: var(--r-champ); box-shadow: var(--ombre-carte); }
+.mod-texte { display: grid; gap: 8px; align-content: center; padding: 20px; }
+.mod-num { font: 900 italic 15px var(--police); color: var(--rose); }
+.mod-texte h2 { margin: 0; font: 900 italic 24px/1.1 var(--police); text-wrap: balance; }
+.mod-texte p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.45; }
+.mod-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 20px 20px; }
+.mod-points { display: flex; gap: 2px; }
+.mod-point { width: 28px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.mod-point::before { content: ""; width: 10px; height: 10px; border-radius: var(--rond); background: var(--line); transition: width .2s ease-out, background-color .2s ease-out; }
+.mod-point[aria-current="true"] { width: 40px; }
+.mod-point[aria-current="true"]::before { width: 26px; background: var(--fg); }
+.mod-fleches { display: flex; gap: 12px; }
+.mod-fleches .rond:disabled { opacity: .35; cursor: default; box-shadow: none; }
+@media (min-width: 760px) { .mod-image { height: 420px; padding: 24px; } .mod-image img { max-height: 372px; } .mod-texte { padding: 24px 32px; } .mod-texte h2 { font-size: 28px; } .mod-nav { padding: 0 32px 24px; } }
+@media (min-width: 900px) {
+  .mod-slide { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .mod-image { height: 460px; border-bottom: 0; border-right: 1.5px solid var(--line); }
+  .mod-image img { max-height: 412px; }
+  .mod-nav { padding-top: 0; border-top: 1.5px solid var(--line); padding-top: 16px; padding-bottom: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .mod-point::before { transition: none; } }
