@@ -29,7 +29,11 @@
 .f > span:first-child, .f > label > span { font: 700 13px var(--police); }
 .champ { width: 100%; min-height: 48px; border: 1.5px solid var(--line); border-radius: var(--r-champ); background: var(--surface); padding: 0 14px; font: 500 16px var(--police); color: var(--fg); }
 textarea.champ { padding: 12px 14px; resize: vertical; min-height: 110px; }
-select.champ { padding-right: 8px; }
+/* Menus déroulants : notre propre flèche, à 16 px du bord comme le texte (Arnaud, 22 déc. 2026 : la flèche du navigateur était collée au bord).
+   Même rendu sur téléphone, tablette et ordinateur. */
+select.champ { appearance: none; -webkit-appearance: none; padding-right: 44px; cursor: pointer; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; background-size: 16px 16px; }
 .champ:focus { outline: none; border-color: var(--fg); box-shadow: 0 0 0 3px rgba(209, 15, 92, .25); }
 .champ.faux, .faux .champ, .faux .types { border-color: var(--rose); }
 .code { letter-spacing: .3em; font-weight: 700; max-width: 220px; }
