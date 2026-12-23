@@ -1,12 +1,12 @@
 // Page « Profil » (ex-« Mon compte », choix 1 d'Arnaud du 24 nov. 2026, renommée le 1er déc. 2026) : se connecter avec le même compte que l'appli,
 // voir son profil et ses événements publiés, se déconnecter, supprimer son compte (comme dans l'appli).
 // Les règles d'accès de la base (RLS) ne donnent que MES événements et MON profil.
-import { CATEGORIES, COLONNES, svgIcone, aujourdhuiBelgique, depuisLigne, pastilleDate } from "./lokal.js?v=337c3f6199";
-import { sb, moi, seDeconnecter, etatMien, trierMiens } from "./compte.js?v=337c3f6199";
-import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=337c3f6199";
-import { chargerCreateur, oublierCreateur } from "./createur.js?v=337c3f6199";
-import { maintenirPourConfirmer } from "./maintenir.js?v=337c3f6199";
-import { squelettes } from "./squelette.js?v=337c3f6199";
+import { CATEGORIES, COLONNES, svgIcone, aujourdhuiBelgique, depuisLigne, pastilleDate } from "./lokal.js?v=a2b24cab3c";
+import { sb, moi, seDeconnecter, etatMien, trierMiens } from "./compte.js?v=a2b24cab3c";
+import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=a2b24cab3c";
+import { chargerCreateur, oublierCreateur } from "./createur.js?v=a2b24cab3c";
+import { maintenirPourConfirmer } from "./maintenir.js?v=a2b24cab3c";
+import { squelettes } from "./squelette.js?v=a2b24cab3c";
 
 const aujourdhui = aujourdhuiBelgique();
 const VUES = ["chargement", "connexion", "creer", "code", "oubli"];
