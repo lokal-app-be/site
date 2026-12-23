@@ -154,3 +154,16 @@ test("Haut de page : Profil / Se connecter en bouton noir lisible, « Bientôt �
     if (html.includes('id="lien-compte"')) assert.match(html, /class="btn petit lien-compte"/, f);
   }
 });
+
+test("Menus déroulants : chaque liste du site passe par la liste Lokal (Arnaud, 23 déc. 2026)", () => {
+  const nb = (f, re) => (lire(f).match(re) ?? []).length;
+  // Autant d'appels à liste(…) que de <select> créés : aucun menu du navigateur ne reste visible.
+  assert.equal(nb("assets/ajouter.js", /liste\(form\.(repeter|createur)\)/g), 2);
+  assert.equal(nb("ajouter.html", /<select/g), 2);
+  assert.match(lire("assets/accueil.js"), /liste\(choixWe, \{ declencheur: \$\("#puce-we"\) \}\)/);
+  assert.equal(nb("index.html", /<select/g), 1);
+  assert.equal(nb("assets/createur.js", /h\("select"/g), nb("assets/createur.js", /liste\((choix|champ)\)/g));
+  for (const f of pages.filter((p) => !["index.html", "ajouter.html"].includes(p))) assert.doesNotMatch(lire(f), /<select/, f);
+  assert.match(lire("assets/site.css"), /\.liste-cachee \{ display: none !important; \}/);
+  assert.doesNotMatch(lire("assets/liste.js"), /innerHTML|insertAdjacentHTML/);
+});

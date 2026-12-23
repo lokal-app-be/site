@@ -3,6 +3,7 @@ import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, l
 import { sb, moi, seDeconnecter } from "./compte.js";
 import { $, erreur, occupe, brancherConnexion } from "./connexion.js";
 import { verifierALaSortie } from "./verifier.js";
+import { liste } from "./liste.js";
 import {
   verifier, datesSerie, nouvelleSerie, positionDepuisAdresse, versLigne, lirePrix, messageErreur, REPETITIONS, DUREE_SERIE_JOURS, tailleReduite, lienEnvoyable,
 } from "./formulaire.js";
@@ -66,6 +67,8 @@ const form = $("#formulaire");
 form.date.value = aujourdhui;
 form.date.min = aujourdhui;
 for (const [v, nom] of REPETITIONS) form.repeter.append(new Option(nom, v));
+liste(form.repeter);
+liste(form.createur);
 
 // « Publier en tant que » : moi, ou un de mes profils d'organisateur (espace créateur de l'appli).
 let profils = [];

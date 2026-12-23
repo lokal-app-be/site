@@ -13,6 +13,7 @@ import {
   choixCarte, TEXTES_CHOIX_CARTE, messageErreurCarte,
 } from "./createur-lib.js";
 import { squelettes } from "./squelette.js";
+import { liste } from "./liste.js";
 
 let compte = null;
 let aujourdhui = "";
@@ -218,7 +219,7 @@ async function afficherProfil() {
   } }, ...profils.map((p) => new Option(p.nom, p.id, false, p.id === profil.id)), new Option("+ Créer un profil", "__nouveau"));
 
   corps().replaceChildren(
-    h("label", { class: "f" }, h("span", { texte: "Mes profils" }), choix),
+    h("label", { class: "f" }, h("span", { texte: "Mes profils" }), liste(choix)),
     h("div", { class: "chiffres cr-chiffres" },
       ...[[t.vues, "vues"], [t.yVais, "J'y vais"], [t.messages, "messages"], [profil.abonnes, "abonnés"]].map(([n, texte]) => h("div", { class: "chiffre" }, h("b", { texte: String(n) }), h("span", { texte })))),
     h("div", {}, h("a", { class: "btn", href: `./ajouter?profil=${encodeURIComponent(profil.id)}`, texte: "+ Créer un événement" })),
@@ -310,7 +311,7 @@ function choixCarteEvenement(e, { profil, permanente, liee }) {
     void chargerCreateur(compte, aujourdhui);
   });
   return h("div", { class: "cr-carte-ev" },
-    h("label", { class: "f" }, h("span", { texte: "Carte des boissons" }), champ),
+    h("label", { class: "f" }, h("span", { texte: "Carte des boissons" }), liste(champ)),
     !permanente ? h("small", { texte: "Crée d'abord ta carte permanente, plus haut." }) : null,
     actuel === "speciale" ? h("div", { class: "cr-boutons" }, h("button", { class: "btn sec petit", type: "button", texte: "Modifier cette carte", onclick: () => afficherEditeur(profil, e) }), bientot("🖨️ QR de cette carte")) : null);
 }
