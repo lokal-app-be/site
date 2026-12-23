@@ -169,7 +169,5 @@ main:focus { outline: none; }
 .oeil:hover { color: var(--fg); }
 .oeil svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Boutons ronds (flèches, fermer) : les couleurs s'inversent pendant l'appui (Arnaud, 22 déc. 2026). Même chose sur téléphone, tablette et ordinateur. */
-.rond { transition: background-color .1s ease-out, color .1s ease-out; }
-.rond:active:not(:disabled), .zoom .rond:active:not(:disabled) { background: var(--fg); color: var(--surface); }
-@media (prefers-reduced-motion: reduce) { .rond { transition: none; } }
+/* Boutons ronds avec ombre rose (flèches) : même effet au survol que les boutons noirs « .btn » (Arnaud, 23 déc. 2026, remplace l'inversion des couleurs du 22 déc.). Seulement sur les écrans à souris : un téléphone n'a pas de survol. */
+@media (hover: hover) { .rond:not(.petit):not(:disabled):hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--rose); } .zoom .rond:hover { transform: none; box-shadow: none; } }
