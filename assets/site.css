@@ -51,6 +51,11 @@ a { color: var(--rose); }
    (ordinateur) ; sur téléphone et tablette, il est dans le pied de page et dans la page. */
 .nav .lien-compte { flex: none; }
 @media (max-width: 1099px) { .tete .nav .bientot { display: none; } }
+/* Haut de page (choix 1 d'Arnaud, 23 déc. 2026) : « Profil » / « Se connecter » mis en évidence en bouton noir à ombre rose,
+   « Bientôt sur Android et iPhone » en simple texte gris (ce n'est pas un bouton). */
+.nav .bientot { min-height: 0; padding: 0; background: none; font-weight: 600; font-size: 13px; }
+.nav .btn.lien-compte { padding: 0 22px; font-size: 14px; color: #fff; }
+.nav .lien-compte:hover { color: #fff; }
 @media (min-width: 760px) { .marque img { height: 38px; } .tete { min-height: 72px; } }
 
 /* ---------- Boutons et pastilles (pièces de l'appli) ---------- */

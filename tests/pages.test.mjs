@@ -143,3 +143,14 @@ test("Communes et salles : diaporama des modules validés, images présentes, au
   assert.match(s, /src="\/assets\/modules\.js"/);
   assert.doesNotMatch(s, /Google Play|App Store/);
 });
+
+test("Haut de page : Profil / Se connecter en bouton noir lisible, « Bientôt » en texte (choix 1, 23 déc. 2026)", () => {
+  const css = readFileSync(new URL("../assets/site.css", import.meta.url), "utf8");
+  assert.match(css, /\.nav \.btn\.lien-compte \{[^}]*color: #fff/);
+  assert.match(css, /\.nav \.lien-compte:hover \{ color: #fff; \}/);
+  assert.match(css, /\.nav \.bientot \{[^}]*background: none/);
+  for (const f of readdirSync(new URL("..", import.meta.url)).filter((n) => n.endsWith(".html"))) {
+    const html = readFileSync(new URL("../" + f, import.meta.url), "utf8");
+    if (html.includes('id="lien-compte"')) assert.match(html, /class="btn petit lien-compte"/, f);
+  }
+});
