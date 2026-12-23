@@ -1,11 +1,12 @@
 // Page « Ajouter un événement » : connexion au compte Lokal, puis le formulaire (mêmes règles que l'appli).
-import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu, codePostalDuLieu } from "./lokal.js?v=30c19205ef";
-import { sb, moi, seDeconnecter } from "./compte.js?v=30c19205ef";
-import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=30c19205ef";
-import { verifierALaSortie } from "./verifier.js?v=30c19205ef";
+import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu, codePostalDuLieu } from "./lokal.js?v=a0414bf2cb";
+import { sb, moi, seDeconnecter } from "./compte.js?v=a0414bf2cb";
+import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=a0414bf2cb";
+import { verifierALaSortie } from "./verifier.js?v=a0414bf2cb";
+import { liste } from "./liste.js?v=a0414bf2cb";
 import {
   verifier, datesSerie, nouvelleSerie, positionDepuisAdresse, versLigne, lirePrix, messageErreur, REPETITIONS, DUREE_SERIE_JOURS, tailleReduite, lienEnvoyable,
-} from "./formulaire.js?v=30c19205ef";
+} from "./formulaire.js?v=a0414bf2cb";
 
 const aujourdhui = aujourdhuiBelgique();
 const VUES = ["chargement", "connexion", "creer", "code", "oubli", "formulaire", "publie"];
@@ -66,6 +67,8 @@ const form = $("#formulaire");
 form.date.value = aujourdhui;
 form.date.min = aujourdhui;
 for (const [v, nom] of REPETITIONS) form.repeter.append(new Option(nom, v));
+liste(form.repeter);
+liste(form.createur);
 
 // « Publier en tant que » : moi, ou un de mes profils d'organisateur (espace créateur de l'appli).
 let profils = [];

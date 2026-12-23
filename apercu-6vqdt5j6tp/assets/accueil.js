@@ -3,7 +3,8 @@ import {
   SUPABASE_URL, SUPABASE_CLE, TELLIN, CATEGORIES, COLONNES, svgIcone, depuisLigne, ecarter,
   aujourdhuiBelgique, periode, dansPeriode, pastilleDate, bientot, formatJour, texteEntree, texteQuand,
   adresseComplete, distanceKm, lireLieux, chercherLieux, libelleLieu, estCodePostal, communesDuCode, cadreCommunes, nomsCommunes, indexerParNom, evenementsDuCode,
-} from "./lokal.js?v=30c19205ef";
+} from "./lokal.js?v=a0414bf2cb";
+import { liste } from "./liste.js?v=a0414bf2cb";
 
 const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
@@ -603,6 +604,7 @@ const champDate = $("#autre-date");
 const puceDate = $("#puce-date");
 champDate.min = aujourdhui;
 const choixWe = $("#choix-we");
+liste(choixWe, { declencheur: $("#puce-we") });
 function choisirMode(m) {
   mode = m;
   // La puce du week-end garde son nom choisi (« Ce week-end » ou « Week-end prochain ») et s'allume pour les deux.
