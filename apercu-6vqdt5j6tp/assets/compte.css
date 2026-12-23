@@ -124,7 +124,7 @@
 .cr-euro { color: var(--muted); font-weight: 700; }
 .cr-ajout { display: grid; gap: 8px; }
 .cr-ajout-ligne { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 8px; }
-.cr-ajout .chip, .cr-ajout .chip.actif { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: var(--rond); border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); font: 600 13px/1 var(--police); cursor: pointer; }
+.cr-ajout .chip, .cr-ajout .chip.actif { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: var(--rond); border: 1.5px solid var(--fg); background: var(--surface); color: var(--fg); font: 900 italic 13px/1 var(--police); box-shadow: 3px 3px 0 var(--rose); cursor: pointer; }
 .cr-ajout .chip.actif { background: var(--fg); border-color: var(--fg); color: #fff; }
 .cr-ajout .champ[hidden] { display: none; }
 #cr-corps .erreur { margin: 0; padding: 10px 14px; border-radius: var(--r-champ); background: #FDECEC; color: #C62828; font: 600 14px var(--police); }
