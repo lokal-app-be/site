@@ -3,16 +3,17 @@
 // gérants, réseaux. Choix d'Arnaud (1A 2A 3A) : la page publique et les QR sont grisés « Bientôt » ;
 // les messages : seulement le nombre de non lus, à lire dans l'appli, sans lien vers l'appli.
 // Toutes les règles sont dans la base (fonctions mes_createurs, equipe_createur, inviter_gerant…).
-import { CATEGORIES, COLONNES, svgIcone, depuisLigne, pastilleDate, lireLieux } from "./lokal.js?v=30c19205ef";
-import { sb, etatMien, emailValide } from "./compte.js?v=30c19205ef";
-import { $, occupe } from "./connexion.js?v=30c19205ef";
+import { CATEGORIES, COLONNES, svgIcone, depuisLigne, pastilleDate, lireLieux } from "./lokal.js?v=a0414bf2cb";
+import { sb, etatMien, emailValide } from "./compte.js?v=a0414bf2cb";
+import { $, occupe } from "./connexion.js?v=a0414bf2cb";
 import {
   MAX_GERANTS, lireStats, statsDe, lireProfils, trierCreateur, totaux, texteStatut, texteMembre, nbGerants, pourcentage,
   messageInvitation, messageReponse, messageDemande, communeReconnue, verifierProfil, nbNonLus, texteNonLus,
   CHAMPS_CARTE, MAX_BOISSONS, versCarte, resumeCarte, categoriesDe, lirePrixBoisson, prixChamp, prixTexte, ajouterBoisson, verifierCarte,
   choixCarte, TEXTES_CHOIX_CARTE, messageErreurCarte,
-} from "./createur-lib.js?v=30c19205ef";
-import { squelettes } from "./squelette.js?v=30c19205ef";
+} from "./createur-lib.js?v=a0414bf2cb";
+import { squelettes } from "./squelette.js?v=a0414bf2cb";
+import { liste } from "./liste.js?v=a0414bf2cb";
 
 let compte = null;
 let aujourdhui = "";
@@ -218,7 +219,7 @@ async function afficherProfil() {
   } }, ...profils.map((p) => new Option(p.nom, p.id, false, p.id === profil.id)), new Option("+ Créer un profil", "__nouveau"));
 
   corps().replaceChildren(
-    h("label", { class: "f" }, h("span", { texte: "Mes profils" }), choix),
+    h("label", { class: "f" }, h("span", { texte: "Mes profils" }), liste(choix)),
     h("div", { class: "chiffres cr-chiffres" },
       ...[[t.vues, "vues"], [t.yVais, "J'y vais"], [t.messages, "messages"], [profil.abonnes, "abonnés"]].map(([n, texte]) => h("div", { class: "chiffre" }, h("b", { texte: String(n) }), h("span", { texte })))),
     h("div", {}, h("a", { class: "btn", href: `./ajouter?profil=${encodeURIComponent(profil.id)}`, texte: "+ Créer un événement" })),
@@ -310,7 +311,7 @@ function choixCarteEvenement(e, { profil, permanente, liee }) {
     void chargerCreateur(compte, aujourdhui);
   });
   return h("div", { class: "cr-carte-ev" },
-    h("label", { class: "f" }, h("span", { texte: "Carte des boissons" }), champ),
+    h("label", { class: "f" }, h("span", { texte: "Carte des boissons" }), liste(champ)),
     !permanente ? h("small", { texte: "Crée d'abord ta carte permanente, plus haut." }) : null,
     actuel === "speciale" ? h("div", { class: "cr-boutons" }, h("button", { class: "btn sec petit", type: "button", texte: "Modifier cette carte", onclick: () => afficherEditeur(profil, e) }), bientot("🖨️ QR de cette carte")) : null);
 }
