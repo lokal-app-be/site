@@ -26,9 +26,10 @@
 .photo img { width: 100%; height: auto; }
 .collage .c2 { right: 0; bottom: 4%; width: 78%; }
 /* Puces (Aujourd'hui, Ce week-end, Autre date) : même style que la puce choisie, seule la couleur change : blanche avec bord noir et ombre rose (Arnaud, 23 déc. 2026). */
+/* « Autre date » a un champ de date invisible posé dessus : le survol se lit sur son enveloppe (Arnaud, 24 déc. 2026). */
 .chip { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: var(--rond); border: 1.5px solid var(--fg); background: var(--surface); color: var(--fg); font: 900 italic 13px/1 var(--police); box-shadow: 3px 3px 0 var(--rose); white-space: nowrap; cursor: pointer; }
-@media (hover: hover) { .chip:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--rose); } }
 .chip.actif { background: var(--fg); border-color: var(--fg); color: #fff; font: 900 italic 13px/1 var(--police); box-shadow: 3px 3px 0 var(--rose); }
+@media (hover: hover) { .chip:hover, .puce-date:hover .chip { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--rose); } }
 .affiche-b { left: 6%; right: 6%; top: 0; bottom: 0; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-carte); overflow: hidden; box-shadow: var(--ombre-carte); display: grid; grid-template-rows: 1fr auto; }
 .affiche-b .aff { position: relative; display: grid; align-content: space-between; padding: 16px 14px 34px; color: #fff; font: 900 italic 21px/1.05 var(--police); background: linear-gradient(160deg, #B98CFF, #5A2AC0); }
 .affiche-b .aff::after { content: ""; position: absolute; inset: auto 0 0; height: 60%; background: linear-gradient(transparent, var(--surface)); }

@@ -1,8 +1,8 @@
 // Connexion au compte Lokal (Google, Facebook ou e-mail, créer un compte, code, mot de passe oublié) :
 // la même partie sur « Ajouter un événement » et « Mon compte ». Les pages ont les mêmes blocs HTML
 // (#connexion, #creer, #code, #oubli) ; chacune dit comment montrer un bloc et quoi faire une fois connecté.
-import { seConnecter, connexionSociale, creerCompte, confirmerCode, renvoyerCode, envoyerCodeOubli, nouveauMotDePasse, verifierInscription, emailValide, motDePasseValide, messageErreurCompte, messageEmail } from "./compte.js?v=a0414bf2cb";
-import { verifierALaSortie } from "./verifier.js?v=a0414bf2cb";
+import { seConnecter, connexionSociale, creerCompte, confirmerCode, renvoyerCode, envoyerCodeOubli, nouveauMotDePasse, verifierInscription, emailValide, motDePasseValide, messageErreurCompte, messageEmail } from "./compte.js?v=2774e8f08f";
+import { verifierALaSortie } from "./verifier.js?v=2774e8f08f";
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const SANS_PSEUDO = "Compte créé. Ce pseudo n'a pas pu être gardé (déjà pris ou pas autorisé) : choisis-en un autre dans l'appli, Modifier mon profil.";
