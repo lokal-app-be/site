@@ -3,8 +3,9 @@ import {
   SUPABASE_URL, SUPABASE_CLE, TELLIN, CATEGORIES, COLONNES, svgIcone, depuisLigne, ecarter,
   aujourdhuiBelgique, periode, dansPeriode, pastilleDate, bientot, formatJour, texteEntree, texteQuand,
   adresseComplete, distanceKm, lireLieux, chercherLieux, libelleLieu, estCodePostal, communesDuCode, cadreCommunes, nomsCommunes, indexerParNom, evenementsDuCode,
-} from "./lokal.js?v=2774e8f08f";
-import { liste } from "./liste.js?v=2774e8f08f";
+} from "./lokal.js?v=ceed302aeb";
+import { liste } from "./liste.js?v=ceed302aeb";
+import { calendrier } from "./calendrier.js?v=ceed302aeb";
 
 const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
@@ -603,6 +604,7 @@ const puces = [...document.querySelectorAll("[data-mode]")];
 const champDate = $("#autre-date");
 const puceDate = $("#puce-date");
 champDate.min = aujourdhui;
+calendrier(champDate, { declencheur: puceDate });
 const choixWe = $("#choix-we");
 liste(choixWe, { declencheur: $("#puce-we") });
 function choisirMode(m) {
@@ -628,7 +630,6 @@ champDate.addEventListener("change", () => {
   dateChoisie = champDate.value;
   choisirMode("date");
 });
-champDate.addEventListener("click", () => champDate.showPicker && champDate.showPicker());
 
 // ================= Zoom =================
 // Boutons + et − (demande d'Arnaud, 24 nov. 2026) : même pas de zoom que la molette, grisés aux limites.
