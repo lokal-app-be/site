@@ -174,3 +174,12 @@ test("Autre date : calendrier Lokal, pas celui du navigateur (Arnaud, 24 déc. 2
   assert.doesNotMatch(lire("assets/calendrier.js"), /innerHTML|insertAdjacentHTML/);
   assert.match(lire("assets/site.css"), /\.cal-jour\[aria-pressed="true"\]/);
 });
+
+test("Boutons à maintenir : animation B, ruban à rayures (Arnaud, 24 déc. 2026)", () => {
+  const js = lire("assets/maintenir.js"), css = lire("assets/site.css");
+  assert.match(js, /maintien-ruban/);
+  assert.match(js, /ruban\.setAttribute\("aria-hidden", "true"\)/); // le nom du bouton n'est pas lu deux fois
+  assert.match(css, /@keyframes maintien-rayures/);
+  assert.match(css, /\.btn\.maintien\.non \{ animation: maintien-non/);
+  assert.doesNotMatch(css, /\.btn\.maintien::before/);
+});
