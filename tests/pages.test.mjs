@@ -167,3 +167,10 @@ test("Menus déroulants : chaque liste du site passe par la liste Lokal (Arnaud,
   assert.match(lire("assets/site.css"), /\.liste-cachee \{ display: none !important; \}/);
   assert.doesNotMatch(lire("assets/liste.js"), /innerHTML|insertAdjacentHTML/);
 });
+
+test("Autre date : calendrier Lokal, pas celui du navigateur (Arnaud, 24 déc. 2026)", () => {
+  assert.match(lire("assets/accueil.js"), /calendrier\(champDate, \{ declencheur: puceDate \}\)/);
+  assert.doesNotMatch(lire("assets/accueil.js"), /showPicker/);
+  assert.doesNotMatch(lire("assets/calendrier.js"), /innerHTML|insertAdjacentHTML/);
+  assert.match(lire("assets/site.css"), /\.cal-jour\[aria-pressed="true"\]/);
+});

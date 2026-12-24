@@ -196,3 +196,21 @@ main:focus { outline: none; }
 .liste-boite [role="option"][aria-disabled="true"] { color: var(--muted); cursor: default; }
 .fleche-we { transition: transform .15s ease-out; }
 @media (prefers-reduced-motion: reduce) { .liste-chevron, .fleche-we { transition: none; } }
+
+/* Calendrier Lokal (assets/calendrier.js, Arnaud 24 déc. 2026) : même boîte que les menus déroulants (bord noir, ombre rose),
+   le jour choisi comme une puce choisie (noir), aujourd'hui entouré. Même rendu sur téléphone, tablette et ordinateur. */
+.cal-boite { position: absolute; left: 0; top: calc(100% + 8px); z-index: 40; width: 304px; max-width: calc(100vw - 24px); padding: 12px; background: var(--surface); border: 1.5px solid var(--fg); border-radius: var(--r-carte); box-shadow: 4px 4px 0 var(--rose); }
+.cal-boite[hidden] { display: none; }
+.cal-boite:focus { outline: none; }
+.cal-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.cal-titre { font: 900 italic 16px/1.2 var(--police); color: var(--fg); text-align: center; }
+.cal-tete .rond svg { width: 18px; height: 18px; fill: none; stroke: var(--fg); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cal-tete .rond:disabled { opacity: .35; cursor: default; }
+.cal-noms, .cal-grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-noms span { padding: 4px 0; text-align: center; font: 700 12px var(--police); color: var(--muted); text-transform: uppercase; }
+.cal-jour { height: 40px; border: 1.5px solid transparent; border-radius: var(--r-champ); background: none; color: var(--fg); font: 600 15px var(--police); cursor: pointer; }
+.cal-jour:hover:not(:disabled) { background: var(--bg); }
+.cal-jour[aria-current="date"] { border-color: var(--fg); }
+.cal-jour[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: #fff; font: 900 italic 15px var(--police); box-shadow: 2px 2px 0 var(--rose); }
+.cal-jour:disabled { color: var(--muted); opacity: .4; cursor: default; }
+.cal-jour:focus-visible { outline: 3px solid var(--rose); outline-offset: 1px; }
