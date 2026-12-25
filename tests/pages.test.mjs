@@ -191,5 +191,6 @@ test("Carrousel : seules les images des slides passent en 3D, immobiles si moins
   assert.match(css, /@media \(max-width: 899px\) \{\s*\.collage \{ transform: perspective/); // téléphone et tablette définis
   assert.match(js, /if \(doux && matchMedia\("\(hover: hover\) and \(pointer: fine\)"\)\.matches\)/); // souris : ordinateur seulement
   // Les textes du carrousel ne reçoivent ni ombre ni contour (charte, Arnaud 25 déc.).
+  assert.match(css, /\.collage \.photo, \.collage \.evc, \.affiche-b, \.navig \{ box-shadow: none; \}/); // ombre coupée au bord (25 déc.)
   assert.doesNotMatch(css, /\.slide h[12][^{]*\{[^}]*(text-shadow|-webkit-text-stroke)/);
 });
