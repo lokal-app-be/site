@@ -129,9 +129,17 @@ button.evc { cursor: pointer; } button.evc:hover { border-color: var(--fg); }
 
 /* S1 : maintenir pour confirmer (20 déc. 2026). Le rouge remplit le bouton pendant l'appui. */
 .btn.maintien { position: relative; overflow: hidden; isolation: isolate; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.btn.maintien::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #C62828; transform: scaleX(0); transform-origin: left; }
-.btn.maintien.en-cours { color: #fff; }
-.btn.maintien.en-cours::before { transform: scaleX(1); transition: transform var(--duree-maintien, 1200ms) linear; }
+/* Animation B (Arnaud, 24 déc. 2026) : ruban rouge à rayures qui avance, texte blanc dessus, petit saut à la fin, « non » si lâché trop tôt. */
+.maintien-ruban { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: inherit; pointer-events: none; color: #fff;
+  background: repeating-linear-gradient(-45deg, #C62828 0 12px, #A51F1F 12px 24px) 0 0 / 34px 34px; clip-path: inset(0 100% 0 0); }
+.btn.maintien.en-cours .maintien-ruban { clip-path: inset(0 0 0 0); transition: clip-path var(--duree-maintien, 1200ms) linear; animation: maintien-rayures .5s linear infinite; }
+.btn.maintien.fini .maintien-ruban { clip-path: inset(0 0 0 0); background: #C62828; }
+.btn.maintien.fini { animation: maintien-saut .4s ease-out; }
+.btn.maintien.non { animation: maintien-non .35s ease-out; }
+@keyframes maintien-rayures { to { background-position: 34px 0; } }
+@keyframes maintien-saut { 40% { transform: scale(1.06); } 100% { transform: none; } }
+@keyframes maintien-non { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .btn.maintien.en-cours .maintien-ruban { animation: none; } .btn.maintien.fini, .btn.maintien.non { animation: none; } }
 .maintien-aide { margin: 0; color: #C62828; font: 600 13px/1.4 var(--police); }
 .maintien-aide[hidden] { display: none; }
 
