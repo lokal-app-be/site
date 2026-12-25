@@ -1,12 +1,12 @@
 // Page « Ajouter un événement » : connexion au compte Lokal, puis le formulaire (mêmes règles que l'appli).
-import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu, codePostalDuLieu } from "./lokal.js?v=ba519b3a3f";
-import { sb, moi, seDeconnecter } from "./compte.js?v=ba519b3a3f";
-import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=ba519b3a3f";
-import { verifierALaSortie } from "./verifier.js?v=ba519b3a3f";
-import { liste } from "./liste.js?v=ba519b3a3f";
+import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu, codePostalDuLieu } from "./lokal.js?v=0e18d73b47";
+import { sb, moi, seDeconnecter } from "./compte.js?v=0e18d73b47";
+import { $, erreur, occupe, brancherConnexion } from "./connexion.js?v=0e18d73b47";
+import { verifierALaSortie } from "./verifier.js?v=0e18d73b47";
+import { liste } from "./liste.js?v=0e18d73b47";
 import {
   verifier, datesSerie, nouvelleSerie, positionDepuisAdresse, versLigne, lirePrix, messageErreur, REPETITIONS, DUREE_SERIE_JOURS, tailleReduite, lienEnvoyable,
-} from "./formulaire.js?v=ba519b3a3f";
+} from "./formulaire.js?v=0e18d73b47";
 
 const aujourdhui = aujourdhuiBelgique();
 const VUES = ["chargement", "connexion", "creer", "code", "oubli", "formulaire", "publie"];

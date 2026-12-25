@@ -203,3 +203,62 @@
 @keyframes panneau-entre { from { opacity: 0; transform: translateX(40px); } }
 @media (max-width: 899px) { @keyframes panneau-entre { from { opacity: .4; transform: translateX(100%); } } }
 @media (prefers-reduced-motion: reduce) { .panneau.entre { animation: none; } }
+
+/* ---------- Carrousel : images des slides en 3D (maquette P3, Arnaud 25 déc. 2026) ----------
+   Seules les images bougent : textes, couleurs, contours et ombres restent ceux du site, rien n'est ajouté.
+   Ordinateur : l'image suit la souris (accueil.js). Tablette et téléphone : elle se balance doucement. */
+@property --flotte { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --bal-x { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --bal-y { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.collage {
+  transform-style: preserve-3d;
+  transform: perspective(1100px) scale(.9)
+    rotateX(calc(var(--base-x, 10deg) + var(--bal-x) + var(--souris-x, 0deg)))
+    rotateY(calc(var(--base-y, -14deg) + var(--bal-y) + var(--souris-y, 0deg)));
+  animation: collage-balance 10s ease-in-out infinite;
+}
+@keyframes collage-balance {
+  0%, 100% { --bal-x: 0deg; --bal-y: 0deg; }
+  25% { --bal-x: 3deg; --bal-y: 6deg; }
+  50% { --bal-x: -2deg; --bal-y: 10deg; }
+  75% { --bal-x: 2deg; --bal-y: 3deg; }
+}
+@keyframes collage-flotte { 0%, 100% { --flotte: 0px; } 50% { --flotte: -6px; } }
+.slide:nth-child(1) .c2, .rond-gratuit, .affiche-b .duo, .navig .evc { animation: collage-flotte 4.5s ease-in-out infinite; }
+.rond-gratuit, .navig .evc:nth-of-type(2) { animation-delay: -1.5s; }
+.affiche-b .duo, .navig .evc:nth-of-type(3) { animation-delay: -3s; }
+
+/* Slide 1 : la carte posée en arrière, la carte d'événement flotte devant. */
+.slide:nth-child(1) .collage { --base-x: 14deg; --base-y: -10deg; }
+.slide:nth-child(1) .photo { transform: translateZ(-30px); }
+.slide:nth-child(1) .c2 { transform: translateZ(60px) translateY(var(--flotte)); }
+/* Slide 2 : la capture de l'appli debout, le rond « Gratuit » flotte devant. */
+.slide:nth-child(2) .collage { --base-x: 6deg; --base-y: 18deg; }
+.slide:nth-child(2) .rond-gratuit { transform: translateZ(110px) translateY(var(--flotte)); }
+/* Slide 3 : la fiche en couches : affiche au fond, infos et boutons qui sortent. */
+.slide:nth-child(3) .collage { --base-x: 8deg; --base-y: -20deg; }
+.affiche-b { overflow: visible; transform-style: preserve-3d; }
+.affiche-b .aff { border-radius: 18.5px 18.5px 0 0; transform: translateZ(10px); }
+.affiche-b .sous { transform-style: preserve-3d; }
+.affiche-b .sous .pills { transform: translateZ(40px); }
+.affiche-b .sous b { transform: translateZ(55px); }
+.affiche-b .duo { transform: translateZ(75px) translateY(var(--flotte)); }
+/* Slide 4 : les événements sortent du site de la commune, l'un après l'autre. */
+.slide:nth-child(4) .collage { --base-x: 8deg; --base-y: 16deg; }
+.navig { overflow: visible; transform-style: preserve-3d; }
+.navig .barre { border-radius: 18.5px 18.5px 0 0; }
+.navig .site { transform-style: preserve-3d; border-radius: 0 0 18.5px 18.5px; }
+.navig .site-tete { transform: translateZ(4px); }
+.navig .evc:nth-of-type(1) { transform: translateZ(18px) translateY(var(--flotte)); }
+.navig .evc:nth-of-type(2) { transform: translateZ(32px) translateY(var(--flotte)); }
+.navig .evc:nth-of-type(3) { transform: translateZ(46px) translateY(var(--flotte)); }
+/* Téléphone et tablette en hauteur : moins penché, pour ne rien couper au bord de l'écran. */
+@media (max-width: 899px) {
+  .collage { transform: perspective(1000px) scale(.84)
+    rotateX(calc(var(--base-x, 10deg) * .7 + var(--bal-x) * .7))
+    rotateY(calc(var(--base-y, -14deg) * .5 + var(--bal-y) * .5)); }
+}
+/* Mouvement réduit demandé sur l'appareil : la 3D reste, immobile. */
+@media (prefers-reduced-motion: reduce) {
+  .collage, .slide:nth-child(1) .c2, .rond-gratuit, .affiche-b .duo, .navig .evc { animation: none; }
+}
