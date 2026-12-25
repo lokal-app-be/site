@@ -1,7 +1,7 @@
 // Commun à toutes les pages de lokalapp.be : les vraies icônes de l'appli dans les visuels, et « Remonter en haut ».
-import { CATEGORIES, svgIcone, SUPABASE_URL } from "./lokal.js?v=0e18d73b47";
-import { animerTousLesDetails } from "./deplier.js?v=0e18d73b47";
-import { preparerPage } from "./oeil.js?v=0e18d73b47";
+import { CATEGORIES, svgIcone, SUPABASE_URL } from "./lokal.js?v=da9f5e3c73";
+import { animerTousLesDetails } from "./deplier.js?v=da9f5e3c73";
+import { preparerPage } from "./oeil.js?v=da9f5e3c73";
 
 // Œil des mots de passe et lien « Aller au contenu » (Arnaud, 20 déc. 2026).
 preparerPage();

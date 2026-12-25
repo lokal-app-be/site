@@ -1,7 +1,7 @@
 // Connexion au compte Lokal sur le site : le même compte que dans l'appli (Supabase, serveurs à Francfort).
 // La clé est la clé « publishable » de l'appli : publique par nature, ce sont les règles d'accès (RLS) qui protègent.
 // La session est gardée dans ce navigateur (stockage local), comme « rester connecté » dans l'appli.
-import { SUPABASE_URL, SUPABASE_CLE } from "./lokal.js?v=0e18d73b47";
+import { SUPABASE_URL, SUPABASE_CLE } from "./lokal.js?v=da9f5e3c73";
 
 let client = null;
 export function sb() {
