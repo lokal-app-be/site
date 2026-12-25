@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Les modules Lokal pour votre site · Communes et salles</title>
+<meta name="description" content="Communes, salles, clubs : affichez vos événements Lokal sur votre site, toujours à jour. Service sur devis.">
+<link rel="canonical" href="https://lokalapp.be/communes">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lokal">
+<meta property="og:locale" content="fr_BE">
+<meta property="og:url" content="https://lokalapp.be/communes">
+<meta property="og:title" content="Les modules Lokal pour votre site · Communes et salles">
+<meta property="og:description" content="Communes, salles, clubs : affichez vos événements Lokal sur votre site, toujours à jour. Service sur devis.">
+<meta property="og:image" content="https://lokalapp.be/partage.png">
+<link rel="preload" href="/assets/polices/rubik-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/pages.css">
+<script type="module" src="/assets/page.js"></script>
+<script type="module" src="/assets/modules.js"></script>
+</head>
+<body>
+
+<header class="tete cadre">
+  <a class="marque" href="/" aria-label="Lokal, accueil"><img src="/assets/images/lokal.png" width="360" height="114" alt="Lokal."></a>
+  <nav class="nav" aria-label="Menu">
+    <a class="lien" href="/#carte">La carte</a>
+    <a class="lien" href="/organisateurs">Organisateurs</a>
+    <a class="lien" href="/communes">Communes et salles</a>
+    <span class="bientot petit">Bientôt sur Android et iPhone</span>
+    <a class="btn petit lien-compte" href="/compte" id="lien-compte">Se connecter</a>
+  </nav>
+</header>
+
+<main class="page cadre">
+<div class="page-tete">
+  <p class="en-construction" role="note"><span aria-hidden="true">🚧</span> Page en construction : son contenu peut encore changer.</p>
+  <p class="kicker">Commune, salle, professionnel ?</p>
+  <h1>Les modules Lokal sur votre site</h1>
+  <p class="intro">Voici les modules que vous pouvez choisir. Les événements se mettent à jour tout seuls. C'est un service payant : on vous fait un devis en fonction de vos besoins.</p>
+</div>
+<!-- Les modules dont la maquette est validée (Arnaud, 22 déc. 2026), en diaporama. Exemples inventés ; QR code flouté (exemple). -->
+<section class="mod-carrousel" aria-roledescription="carrousel" aria-label="Les modules Lokal">
+  <ul class="mod-piste" id="mod-piste" tabindex="0">
+    <li class="mod-slide" id="module-1" aria-roledescription="diapositive" aria-label="1 sur 6">
+      <figure class="mod-image"><img src="/assets/modules/ligne-du-temps-carte.webp" width="1200" height="851" alt="Exemple : La ligne du temps et la carte" loading="eager"></figure>
+      <div class="mod-texte"><span class="mod-num">01</span><h2>La ligne du temps et la carte</h2><p>Les prochains événements de la commune et leur carte, directement sur votre site. Toujours à jour, sans rien encoder deux fois.</p></div>
+    </li>
+    <li class="mod-slide" id="module-2" aria-roledescription="diapositive" aria-label="2 sur 6">
+      <figure class="mod-image"><img src="/assets/modules/tv.webp" width="1200" height="694" alt="Exemple : L'agenda sur une TV" loading="lazy"></figure>
+      <div class="mod-texte"><span class="mod-num">02</span><h2>L'agenda sur une TV</h2><p>Pour l'Office du tourisme, la maison communale ou une salle : les prochains événements, les heures d'ouverture et un QR code défilent à l'écran.</p></div>
+    </li>
+    <li class="mod-slide" id="module-3" aria-roledescription="diapositive" aria-label="3 sur 6">
+      <figure class="mod-image portrait"><img src="/assets/modules/qr-code.webp" width="800" height="1014" alt="Exemple : Le QR code d'un lieu ou de la région" loading="lazy"></figure>
+      <div class="mod-texte"><span class="mod-num">03</span><h2>Le QR code d'un lieu ou de la région</h2><p>Une affiche à coller sur une porte ou un comptoir. On scanne et on voit les prochains événements du lieu ou de la région.</p></div>
+    </li>
+    <li class="mod-slide" id="module-4" aria-roledescription="diapositive" aria-label="4 sur 6">
+      <figure class="mod-image"><img src="/assets/modules/comites.webp" width="1200" height="409" alt="Exemple : Les comités et associations" loading="lazy"></figure>
+      <div class="mod-texte"><span class="mod-num">04</span><h2>Les comités et associations</h2><p>Les contacts des comités de la commune, publiés avec l'accord de chaque responsable.</p></div>
+    </li>
+    <li class="mod-slide" id="module-5" aria-roledescription="diapositive" aria-label="5 sur 6">
+      <figure class="mod-image"><img src="/assets/modules/salles.webp" width="1200" height="557" alt="Exemple : Les salles à louer" loading="lazy"></figure>
+      <div class="mod-texte"><span class="mod-num">05</span><h2>Les salles à louer</h2><p>Les salles communales et privées, avec leurs photos et la personne à contacter pour réserver.</p></div>
+    </li>
+    <li class="mod-slide" id="module-6" aria-roledescription="diapositive" aria-label="6 sur 6">
+      <figure class="mod-image"><img src="/assets/modules/agenda-du-mois.webp" width="1200" height="847" alt="Exemple : L'agenda du mois à imprimer" loading="lazy"></figure>
+      <div class="mod-texte"><span class="mod-num">06</span><h2>L'agenda du mois à imprimer</h2><p>Un encart en couleur pour le bulletin communal, prêt à imprimer, avec les événements du mois.</p></div>
+    </li>
+  </ul>
+  <div class="mod-nav">
+    <div class="mod-points" role="group" aria-label="Choisir un module"><button type="button" class="mod-point" aria-label="Module 1 : La ligne du temps et la carte" aria-current="true"></button><button type="button" class="mod-point" aria-label="Module 2 : L'agenda sur une TV"></button><button type="button" class="mod-point" aria-label="Module 3 : Le QR code d'un lieu ou de la région"></button><button type="button" class="mod-point" aria-label="Module 4 : Les comités et associations"></button><button type="button" class="mod-point" aria-label="Module 5 : Les salles à louer"></button><button type="button" class="mod-point" aria-label="Module 6 : L'agenda du mois à imprimer"></button></div>
+    <div class="mod-fleches"><button type="button" class="rond" id="mod-avant" aria-label="Module précédent"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="rond" id="mod-apres" aria-label="Module suivant"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </div>
+</section>
+<ol class="etapes-module">
+  <li><b>Demandez un devis</b><span>Un e-mail suffit. Dites-nous qui vous êtes (commune, salle, club) : on vous répond avec un prix.</span></li>
+  <li><b>Copiez une ligne sur votre site</b><span>Devis accepté, on vous envoie le code du module. Votre webmaster le colle où il veut, comme une vidéo YouTube.</span></li>
+  <li><b>C'est à jour tout seul</b><span>Chaque événement publié sur Lokal apparaît sur votre site et sur la carte, en même temps.</span></li>
+</ol>
+<div class="boutons centre"><a class="btn" href="mailto:contact@lokalapp.be?subject=Demande%20de%20devis%20%3A%20agenda%20Lokal%20sur%20notre%20site">Demander un devis</a></div>
+<p class="intro" style="text-align:center;margin-top:12px;font-size:14px">ou écrivez à <b style="color:var(--fg)">contact@lokalapp.be</b></p>
+</main>
+
+<footer class="pied cadre">
+  <div class="pied-grille">
+    <div class="pied-marque">
+      <img src="/assets/images/lokal.png" width="360" height="114" alt="Lokal.">
+      <p>Ton agenda Lokal dans ta poche. Toutes les sorties autour de toi, en Belgique.</p>
+    </div>
+    <div><h2>L'appli</h2><ul><li><span>Bientôt sur Android et iPhone</span></li><li><a href="/#carte">La carte</a></li></ul></div>
+    <div><h2>Organisateurs</h2><ul><li><a href="/organisateurs">Ajouter un événement</a></li><li><a href="/communes">Communes et salles</a></li><li><a href="mailto:contact@lokalapp.be">contact@lokalapp.be</a></li></ul></div>
+    <div><h2>Infos</h2><ul><li><a href="/compte">Profil</a></li><li><a href="/supprimer-compte">Supprimer mon compte</a></li></ul></div>
+  </div>
+  <div class="bas"><span>© 2026 Lokal · Carte © contributeurs OpenStreetMap</span><a class="lien-legal" href="/infos-legales">Infos légales</a><button class="haut" id="haut" type="button"><span class="rond petit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></span>Remonter en haut</button></div>
+</footer>
+
+</body>
+</html>
