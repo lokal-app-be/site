@@ -3,9 +3,9 @@ import {
   SUPABASE_URL, SUPABASE_CLE, TELLIN, CATEGORIES, COLONNES, svgIcone, depuisLigne, ecarter,
   aujourdhuiBelgique, periode, dansPeriode, pastilleDate, bientot, formatJour, texteEntree, texteQuand,
   adresseComplete, distanceKm, lireLieux, chercherLieux, libelleLieu, estCodePostal, communesDuCode, cadreCommunes, nomsCommunes, indexerParNom, evenementsDuCode,
-} from "./lokal.js?v=ceed302aeb";
-import { liste } from "./liste.js?v=ceed302aeb";
-import { calendrier } from "./calendrier.js?v=ceed302aeb";
+} from "./lokal.js?v=ba519b3a3f";
+import { liste } from "./liste.js?v=ba519b3a3f";
+import { calendrier } from "./calendrier.js?v=ba519b3a3f";
 
 const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
