@@ -228,6 +228,10 @@
 .rond-gratuit, .navig .evc:nth-of-type(2) { animation-delay: -1.5s; }
 .affiche-b .duo, .navig .evc:nth-of-type(3) { animation-delay: -3s; }
 
+/* Pas d'ombre douce sur les images en 3D : penchées, elle était coupée net au bord du carrousel (Arnaud, 25 déc. 2026). */
+.collage .photo, .collage .evc, .affiche-b, .navig { box-shadow: none; }
+/* Chaque slide garde ses ombres chez elle : l'ombre des QR de la slide 2 ne déborde plus en bande grise sur la slide 1. */
+.slide { contain: paint; }
 /* Slide 1 : la carte posée en arrière, la carte d'événement flotte devant. */
 .slide:nth-child(1) .collage { --base-x: 14deg; --base-y: -10deg; }
 .slide:nth-child(1) .photo { transform: translateZ(-30px); }
