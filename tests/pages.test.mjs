@@ -183,3 +183,13 @@ test("Boutons à maintenir : animation B, ruban à rayures (Arnaud, 24 déc. 202
   assert.match(css, /\.btn\.maintien\.non \{ animation: maintien-non/);
   assert.doesNotMatch(css, /\.btn\.maintien::before/);
 });
+
+test("Carrousel : seules les images des slides passent en 3D, immobiles si moins de mouvement (Arnaud, 25 déc. 2026)", () => {
+  const css = lire("assets/accueil.css"), js = lire("assets/accueil.js");
+  assert.match(css, /\.collage \{\s*transform-style: preserve-3d;/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.collage, [^}]*animation: none; \}/);
+  assert.match(css, /@media \(max-width: 899px\) \{\s*\.collage \{ transform: perspective/); // téléphone et tablette définis
+  assert.match(js, /if \(doux && matchMedia\("\(hover: hover\) and \(pointer: fine\)"\)\.matches\)/); // souris : ordinateur seulement
+  // Les textes du carrousel ne reçoivent ni ombre ni contour (charte, Arnaud 25 déc.).
+  assert.doesNotMatch(css, /\.slide h[12][^{]*\{[^}]*(text-shadow|-webkit-text-stroke)/);
+});

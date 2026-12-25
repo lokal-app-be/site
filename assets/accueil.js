@@ -71,6 +71,34 @@ document.querySelectorAll("a[data-diapo]").forEach((a) =>
 );
 marquer(0);
 
+// Images des slides en 3D (Arnaud, 25 déc. 2026) : sur ordinateur, l'image de la slide visible se penche vers la souris.
+// Rien ne bouge si l'appareil demande moins de mouvement ; tablette et téléphone gardent le balancement du CSS.
+if (doux && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const hero = $(".hero");
+  let vise = { x: 0, y: 0 }, cour = { x: 0, y: 0 }, tourne = false;
+  const pencher = () => {
+    cour.x += (vise.x - cour.x) * 0.08;
+    cour.y += (vise.y - cour.y) * 0.08;
+    const c = diapos[actuelle].querySelector(".collage");
+    if (c) {
+      c.style.setProperty("--souris-x", cour.x.toFixed(2) + "deg");
+      c.style.setProperty("--souris-y", cour.y.toFixed(2) + "deg");
+    }
+    tourne = Math.abs(vise.x - cour.x) + Math.abs(vise.y - cour.y) > 0.05;
+    if (tourne) requestAnimationFrame(pencher);
+  };
+  const relancer = () => { if (!tourne) { tourne = true; requestAnimationFrame(pencher); } };
+  hero.addEventListener("pointermove", (e) => {
+    const c = diapos[actuelle].querySelector(".collage")?.getBoundingClientRect();
+    if (!c || !c.width) return;
+    const dx = Math.max(-1, Math.min(1, (e.clientX - (c.left + c.width / 2)) / c.width));
+    const dy = Math.max(-1, Math.min(1, (e.clientY - (c.top + c.height / 2)) / c.height));
+    vise = { x: -dy * 14, y: dx * 18 };
+    relancer();
+  });
+  hero.addEventListener("pointerleave", () => { vise = { x: 0, y: 0 }; relancer(); });
+}
+
 // ================= Carte =================
 const ZONE = $("#zone");
 const PANNEAU = $("#panneau");
