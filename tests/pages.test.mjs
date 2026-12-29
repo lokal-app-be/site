@@ -229,3 +229,9 @@ test("Ajouter : la page ne saute plus au chargement, « Bientôt dans l'appli »
   assert.match(css, /\.ajout-grille \{ min-height: min\(640px, 75vh\); \}/);
   assert.doesNotMatch(css, /\.facon\.off \{ opacity/);
 });
+
+test("F1 : « Continuer avec Facebook » caché tant que Meta n'a pas vérifié l'entreprise (Arnaud, 29 déc. 2026)", () => {
+  for (const f of ["admin.html", "ajouter.html", "compte.html"])
+    assert.match(lire(f), /data-fournisseur="facebook" hidden>/, f);
+  assert.match(lire("assets/site.css"), /\.btn\[hidden\] \{ display: none; \}/);
+});

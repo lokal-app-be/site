@@ -1441,7 +1441,7 @@ CHARGEURS.equipe = async () => {
               ? "accès à tout"
               : m.statut === "actif"
                 ? `admin depuis le ${jourCourt(m.depuis)}${m.email && m.nom ? " · " + m.email : ""}`
-                : "en attente : sera admin dès sa connexion avec Google ou Facebook",
+                : "en attente : sera admin dès sa connexion avec Google",
           }),
         ),
         m.niveau === "admin" ? boutonMaintenu(m.statut === "actif" ? "Retirer" : "Annuler", () => retirerMembre(m, true), () => retirerMembre(m)) : null,

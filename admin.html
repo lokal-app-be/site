@@ -32,9 +32,10 @@
     <img src="/assets/images/lokal.png" width="360" height="114" alt="Lokal.">
     <p class="kicker">L'équipe Lokal…</p>
     <h1>Admin</h1>
-    <p class="note">Réservé à l'équipe Lokal. Connecte-toi avec le compte Google ou Facebook de ton adresse d'admin.</p>
+    <p class="note">Réservé à l'équipe Lokal. Connecte-toi avec le compte Google de ton adresse d'admin.</p>
     <button class="btn" type="button" data-fournisseur="google">Continuer avec Google</button>
-    <button class="btn sec" type="button" data-fournisseur="facebook">Continuer avec Facebook</button>
+<!-- F1 (Arnaud, 29 déc. 2026) : « Continuer avec Facebook » caché tant que Meta n'a pas vérifié l'entreprise (seul Arnaud peut s'y connecter). Retirer « hidden » pour le remettre. -->
+    <button class="btn sec" type="button" data-fournisseur="facebook" hidden>Continuer avec Facebook</button>
     <p class="erreur" id="erreur-cnx" role="alert" hidden></p>
     <p class="note">Une adresse tapée à la main n'est pas vérifiée : elle ne donne jamais accès à l'admin.</p>
     <a class="note" href="/">Retour au site</a>
@@ -152,7 +153,7 @@
       <section class="partie" id="p-equipe" hidden aria-labelledby="t-eq"><div class="partie-tete"><p class="kicker">Le fondateur…</p><h1 id="t-eq">Équipe Lokal</h1><p class="note">Les admins traitent les signalements, les messages signalés, les retraits et les non certifiés. Toi seul gères l'équipe et vois les statistiques.</p></div>
         <div class="bloc pad" id="membres"></div>
         <form class="bloc pad champs" id="f-inviter" novalidate><label class="f"><span class="et">Adresse e-mail du nouvel admin</span><span class="invite"><input class="champ" name="email" type="email" maxlength="254" placeholder="prenom@gmail.com" autocomplete="off"><button class="btn" type="submit">Inviter comme admin</button></span></label>
-          <p class="erreur" role="alert" hidden></p><p class="note">Pour la sécurité, l'invitation ne marche qu'avec une connexion Google ou Facebook à cette adresse.</p></form></section>
+          <p class="erreur" role="alert" hidden></p><p class="note">Pour la sécurité, l'invitation ne marche qu'avec une connexion Google à cette adresse.</p></form></section>
     </main>
   </div>
 </div>

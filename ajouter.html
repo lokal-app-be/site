@@ -59,7 +59,8 @@
   <section class="bloc carte-compte" id="connexion" hidden aria-labelledby="t-cnx">
     <h2 class="cs-titre" id="t-cnx">Connecte-toi d'abord</h2>
     <p class="intro">Avec ton compte Lokal, le même que dans l'appli.</p>
-    <div class="cs-boutons"><button class="btn" type="button" data-fournisseur="google">Continuer avec Google</button><button class="btn sec" type="button" data-fournisseur="facebook">Continuer avec Facebook</button></div>
+<!-- F1 (Arnaud, 29 déc. 2026) : « Continuer avec Facebook » caché tant que Meta n'a pas vérifié l'entreprise (seul Arnaud peut s'y connecter). Retirer « hidden » pour le remettre. -->
+    <div class="cs-boutons"><button class="btn" type="button" data-fournisseur="google">Continuer avec Google</button><button class="btn sec" type="button" data-fournisseur="facebook" hidden>Continuer avec Facebook</button></div>
     <p class="ou"><span>ou avec ton e-mail</span></p>
     <form class="champs" id="f-cnx" novalidate>
       <label class="f"><span>E-mail</span><input class="champ" name="email" type="email" autocomplete="email" maxlength="80" required></label>
