@@ -2,20 +2,20 @@
 // chaque lecture et chaque décision passe par une fonction de la base qui vérifie le rôle de la personne
 // connectée (admin ou fondateur). Un compte qui n'est pas de l'équipe ne reçoit rien.
 // Aucune donnée n'est insérée comme du code dans la page : tout passe par textContent.
-import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=da9f5e3c73";
+import { sb, moi, seDeconnecter, connexionSociale, messageErreurCompte } from "./compte.js?v=7388930797";
 import {
   SUPABASE_URL, SUPABASE_CLE, COLONNES, CATEGORIES, svgIcone, depuisLigne, formatJour, aujourdhuiBelgique, lireLieux,
   libelleLieu, chercherLieux, adresseComplete, texteEntree, texteQuand, pastilleDate, periode, dansPeriode,
-} from "./lokal.js?v=da9f5e3c73";
+} from "./lokal.js?v=7388930797";
 import {
   texteMotif, SIGNALEMENTS_POUR_MASQUER, LIGNES_STATS, formatNombre, lireActivite, NOMS_ECRANS, partsEcrans, lireStatutAdmin, codeValide, messageErreurCode, imageQr, JOURS_COURTS, resumeActivite,
   detailAlerte, parCommune, communeDuVillage, nomSource, lienSourceValide, versBrouillons, trouverLieu, dejaSurLokal, joursAVerifier, joursPeriode, choixJours, messageScan,
   cadrePixels, tailleScan, texteOrigine, pluriel, PHOTOS_UN_EVENEMENT_MAX, photoDeLaFiche, filtrerNonCertifies, dureeImport, emailAdminValide,
   estCapture, listeAjouts, texteComplement, fusionnerLectures,
-} from "./admin-lib.js?v=da9f5e3c73";
-import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=da9f5e3c73";
-import { maintenirPourConfirmer, TEXTE_MAINTIEN } from "./maintenir.js?v=da9f5e3c73";
-import { animerTousLesDetails } from "./deplier.js?v=da9f5e3c73";
+} from "./admin-lib.js?v=7388930797";
+import { positionDepuisAdresse, adresseDuLieu, versLigne, messageErreur } from "./formulaire.js?v=7388930797";
+import { maintenirPourConfirmer, TEXTE_MAINTIEN } from "./maintenir.js?v=7388930797";
+import { animerTousLesDetails } from "./deplier.js?v=7388930797";
 animerTousLesDetails();
 
 const $ = (id) => document.getElementById(id);
@@ -1441,7 +1441,7 @@ CHARGEURS.equipe = async () => {
               ? "accès à tout"
               : m.statut === "actif"
                 ? `admin depuis le ${jourCourt(m.depuis)}${m.email && m.nom ? " · " + m.email : ""}`
-                : "en attente : sera admin dès sa connexion avec Google ou Facebook",
+                : "en attente : sera admin dès sa connexion avec Google",
           }),
         ),
         m.niveau === "admin" ? boutonMaintenu(m.statut === "actif" ? "Retirer" : "Annuler", () => retirerMembre(m, true), () => retirerMembre(m)) : null,

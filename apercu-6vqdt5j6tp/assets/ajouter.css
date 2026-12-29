@@ -1,6 +1,8 @@
 /* « Ajouter un événement » sur le site. Même logique sur téléphone, tablette et ordinateur :
    une colonne ; les cases courtes côte à côte dès la tablette ; l'aperçu passe à droite dès 1200 px. */
 .ajout-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: var(--large); margin: 0 auto; align-items: start; }
+/* V3 (Arnaud, 29 déc. 2026) : la place du bloc est réservée pendant « Un instant… » : le bas de la page ne saute plus quand la connexion ou le formulaire apparaît. */
+.ajout-grille { min-height: min(640px, 75vh); }
 @media (min-width: 1200px) {
   .ajout-grille { grid-template-columns: minmax(0, 1fr) 360px; }
   .apercu-ev { position: sticky; top: 96px; grid-column: 2; grid-row: 1 / span 6; }
@@ -114,6 +116,7 @@ select.champ { appearance: none; -webkit-appearance: none; padding-right: 44px; 
 .facon b { display: block; font: 900 italic 16px/1.15 var(--police); }
 .facon small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
 a.facon:hover { border-color: var(--fg); }
-.facon.off { opacity: .6; }
+/* V4 (Arnaud, 29 déc. 2026) : « Bientôt dans l'appli » reste lisible (contraste 6,4 au lieu de 2,6) ; seuls le titre et le numéro sont pâlis. */
+.facon.off b, .facon.off .num { opacity: .6; }
 #formulaire, #lien-propose, #connexion { scroll-margin-top: 80px; }
 @media (min-width: 760px) { #formulaire, #lien-propose, #connexion { scroll-margin-top: 96px; } }

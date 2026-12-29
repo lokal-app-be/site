@@ -3,9 +3,9 @@ import {
   SUPABASE_URL, SUPABASE_CLE, TELLIN, CATEGORIES, COLONNES, svgIcone, depuisLigne, ecarter,
   aujourdhuiBelgique, periode, dansPeriode, pastilleDate, bientot, formatJour, texteEntree, texteQuand,
   adresseComplete, distanceKm, lireLieux, chercherLieux, libelleLieu, estCodePostal, communesDuCode, cadreCommunes, nomsCommunes, indexerParNom, evenementsDuCode,
-} from "./lokal.js?v=da9f5e3c73";
-import { liste } from "./liste.js?v=da9f5e3c73";
-import { calendrier } from "./calendrier.js?v=da9f5e3c73";
+} from "./lokal.js?v=7388930797";
+import { liste } from "./liste.js?v=7388930797";
+import { calendrier } from "./calendrier.js?v=7388930797";
 
 const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
@@ -827,14 +827,30 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest(".recherche")) fermerSuggestions();
 });
 
-// La carte ne se prépare que lorsqu'elle approche de l'écran (le haut de la page reste léger).
+// V1 (Arnaud, 29 déc. 2026) : la carte, la plus lourde de la page, ne se charge que lorsqu'on descend vers elle.
+// Son programme (MapLibre) et son style ne sont téléchargés qu'à ce moment-là : le carrousel s'affiche et répond tout de suite.
 const blocCarte = $("#map");
 let demarree = false;
+let maplibrePret = null;
+function chargerMaplibre() {
+  if (window.maplibregl) return Promise.resolve();
+  maplibrePret ??= new Promise((fini) => {
+    const style = document.createElement("link");
+    style.rel = "stylesheet";
+    style.href = "/apercu-6vqdt5j6tp/assets/maplibre/maplibre-gl.css";
+    const prog = document.createElement("script");
+    prog.src = "/apercu-6vqdt5j6tp/assets/maplibre/maplibre-gl-csp.js";
+    prog.onload = fini;
+    prog.onerror = fini; // demarrerCarte() affiche alors le message « La carte n'a pas pu s'afficher »
+    document.head.append(style, prog);
+  });
+  return maplibrePret;
+}
 const demarrer = () => {
   if (demarree) return;
   demarree = true;
-  demarrerCarte();
   chargerEvenements();
+  chargerMaplibre().then(demarrerCarte);
 };
 // Lien « Voir sur la carte » de la page Mon compte : /?e=<id>#carte ouvre la fiche de cet événement.
 let aCentrer = null;
@@ -851,12 +867,16 @@ if (idLien && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.
     })
     .catch(() => undefined);
 }
-if ("IntersectionObserver" in window) {
+// Elle démarre quand on voit au moins un petit morceau de la carte (un peu plus de 10 %), une fois la page affichée.
+const surveiller = () => {
+  if (!("IntersectionObserver" in window)) return demarrer();
   const io = new IntersectionObserver((entrees) => {
     if (entrees.some((x) => x.isIntersecting)) {
       io.disconnect();
       demarrer();
     }
-  }, { rootMargin: "600px 0px" });
+  }, { threshold: 0.12 });
   io.observe(blocCarte);
-} else demarrer();
+};
+if (document.readyState === "complete") surveiller();
+else addEventListener("load", surveiller, { once: true });
