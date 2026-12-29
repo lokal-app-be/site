@@ -194,3 +194,38 @@ test("Carrousel : seules les images des slides passent en 3D, immobiles si moins
   assert.match(css, /\.collage \.photo, \.collage \.evc, \.affiche-b, \.navig \{ box-shadow: none; \}/); // ombre coupée au bord (25 déc.)
   assert.doesNotMatch(css, /\.slide h[12][^{]*\{[^}]*(text-shadow|-webkit-text-stroke)/);
 });
+
+// Règle d'Arnaud (29 déc. 2026) : aucune image du site ne dépasse 1 Mo. Une image plus lourde doit être compressée avant d'être ajoutée.
+test("Images : aucune ne dépasse 1 Mo (règle d'Arnaud, 29 déc. 2026)", async () => {
+  const { statSync } = await import("node:fs");
+  const lourdes = [];
+  const parcourir = (dossier) => {
+    for (const e of readdirSync(join(racine, dossier), { withFileTypes: true })) {
+      if ([".git", "node_modules"].includes(e.name)) continue;
+      const chemin = dossier ? `${dossier}/${e.name}` : e.name;
+      if (e.isDirectory()) parcourir(chemin);
+      else if (/\.(png|jpe?g|webp|gif|svg|avif|ico)$/i.test(e.name) && statSync(join(racine, chemin)).size > 1024 * 1024) lourdes.push(chemin);
+    }
+  };
+  parcourir("");
+  assert.deepEqual(lourdes, []);
+});
+
+test("Vitesse : la carte de l'accueil ne se charge que lorsqu'on descend vers elle (V1, 29 déc. 2026)", () => {
+  const html = lire("index.html"), js = lire("assets/accueil.js");
+  assert.doesNotMatch(html, /maplibre-gl-csp\.js|maplibre-gl\.css/); // plus chargée d'office
+  assert.match(js, /prog\.src = "\/assets\/maplibre\/maplibre-gl-csp\.js"/);
+  assert.match(js, /\{ threshold: 0\.12 \}/);
+  assert.match(js, /addEventListener\("load", surveiller, \{ once: true \}\)/);
+});
+
+test("Icône Lokal dans l'onglet du navigateur sur chaque page (V2, 29 déc. 2026)", () => {
+  for (const f of readdirSync(racine).filter((x) => x.endsWith(".html") && x !== "404.html"))
+    assert.match(lire(f), /<link rel="icon" href="\/assets\/images\/icone-32\.png"/, f);
+});
+
+test("Ajouter : la page ne saute plus au chargement, « Bientôt dans l'appli » lisible (V3, V4, 29 déc. 2026)", () => {
+  const css = lire("assets/ajouter.css");
+  assert.match(css, /\.ajout-grille \{ min-height: min\(640px, 75vh\); \}/);
+  assert.doesNotMatch(css, /\.facon\.off \{ opacity/);
+});
