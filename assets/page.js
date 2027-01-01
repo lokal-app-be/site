@@ -42,3 +42,22 @@ if (lienCompte) {
 // (Google Play et l'appli ouvrent ces adresses) : on descend à la bonne partie.
 const partie = { "/conditions": "conditions", "/mentions-legales": "mentions-legales" }[location.pathname.replace(/^\/apercu-[^/]+/, "").replace(/\.html$/, "")];
 if (partie && !location.hash) document.getElementById(partie)?.scrollIntoView({ behavior: "instant" });
+
+// A1 (Arnaud, 1er janv. 2027) : fondu entre les pages du site. Un lien vers une autre page du site efface d'abord le contenu
+// (0,15 s), puis la nouvelle page apparaît en fondu (site.css). Liens externes, nouvel onglet, ancres : rien ne change.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.("a[href]");
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if ((a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || u.pathname === location.pathname) return;
+    e.preventDefault();
+    document.documentElement.classList.add("page-sort");
+    setTimeout(() => location.assign(u.href), 150);
+  });
+  // Retour arrière : la page gardée en mémoire par le navigateur réapparaît tout de suite.
+  addEventListener("pageshow", (e) => {
+    if (e.persisted) document.documentElement.classList.remove("page-sort");
+  });
+}

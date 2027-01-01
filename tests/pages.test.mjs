@@ -246,3 +246,11 @@ test("Fiche : le contenu glisse d'une fiche à l'autre et la fiche repart en gli
   assert.match(css, /@keyframes panneau-sort/);
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.panneau\.entre, \.panneau\.suivant > \*, \.panneau\.revient > \*, \.panneau\.sort \{ animation: none; \}/);
 });
+
+test("A1 : fondu entre les pages du site, coupé si moins d'animations (Arnaud, 1er janv. 2027)", () => {
+  const css = lire("assets/site.css"), js = lire("assets/page.js");
+  assert.match(css, /main, \.pied \{ animation: page-entre \.25s ease-out; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ main, \.pied \{ animation: none; \}/);
+  assert.match(js, /if \(!matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\) \{\s*document\.addEventListener\("click"/);
+  assert.match(js, /u\.origin !== location\.origin \|\| u\.pathname === location\.pathname/); // liens externes et ancres : rien
+});
