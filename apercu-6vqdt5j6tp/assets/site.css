@@ -223,3 +223,10 @@ main:focus { outline: none; }
 .cal-jour[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: #fff; font: 900 italic 15px var(--police); box-shadow: 2px 2px 0 var(--rose); }
 .cal-jour:disabled { color: var(--muted); opacity: .4; cursor: default; }
 .cal-jour:focus-visible { outline: 3px solid var(--rose); outline-offset: 1px; }
+
+/* A1 (Arnaud, 1er janv. 2027) : fondu en passant d'une page du site à l'autre (page.js). L'en-tête ne bouge pas ;
+   le contenu s'efface puis la nouvelle page apparaît en fondu. Rien ne bouge si l'appareil demande moins d'animations. */
+main, .pied { animation: page-entre .25s ease-out; }
+@keyframes page-entre { from { opacity: 0; } }
+html.page-sort main, html.page-sort .pied { opacity: 0; transition: opacity .15s ease-in; }
+@media (prefers-reduced-motion: reduce) { main, .pied { animation: none; } html.page-sort main, html.page-sort .pied { transition: none; } }

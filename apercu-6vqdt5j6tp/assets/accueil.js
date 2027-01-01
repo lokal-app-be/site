@@ -3,9 +3,9 @@ import {
   SUPABASE_URL, SUPABASE_CLE, TELLIN, CATEGORIES, COLONNES, svgIcone, depuisLigne, ecarter,
   aujourdhuiBelgique, periode, dansPeriode, pastilleDate, bientot, formatJour, texteEntree, texteQuand,
   adresseComplete, distanceKm, lireLieux, chercherLieux, libelleLieu, estCodePostal, communesDuCode, cadreCommunes, nomsCommunes, indexerParNom, evenementsDuCode,
-} from "./lokal.js?v=7388930797";
-import { liste } from "./liste.js?v=7388930797";
-import { calendrier } from "./calendrier.js?v=7388930797";
+} from "./lokal.js?v=83b5fb0de7";
+import { liste } from "./liste.js?v=83b5fb0de7";
+import { calendrier } from "./calendrier.js?v=83b5fb0de7";
 
 const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
@@ -415,14 +415,20 @@ let ficheDansHistorique = false;
 let groupeOuvert = null; // { liste, centre, zoom } ou { liste, commune } : la fiche ouverte depuis cette liste y revient
 
 // Montre le panneau (à droite sur tablette et ordinateur, en plein écran sur téléphone).
-function montrerPanneau(contenu, titre) {
+// sens : « avant » (une fiche ou une liste s'ouvre), « retour » (retour à la liste), « aucun » (même contenu redessiné).
+function montrerPanneau(contenu, titre, { sens = "avant" } = {}) {
+  const dejaOuvert = !PANNEAU.hidden && !PANNEAU.classList.contains("sort");
+  annulerFermeture();
   PANNEAU.replaceChildren(...contenu);
   PANNEAU.setAttribute("aria-labelledby", titre.id);
-  // La fiche glisse depuis la droite quand elle apparaît (Arnaud, 22 déc. 2026). Pas d'animation d'une fiche à l'autre.
-  if (PANNEAU.hidden) {
-    PANNEAU.classList.remove("entre");
+  // La fiche glisse depuis la droite quand elle apparaît (Arnaud, 22 déc. 2026).
+  // D'une fiche à l'autre, ou de la liste à une fiche, le contenu glisse aussi : depuis la droite en avançant,
+  // depuis la gauche en revenant à la liste (Arnaud, 1er janv. 2027 : « tout semble figé et juste popé »).
+  const classe = !dejaOuvert ? "entre" : sens === "retour" ? "revient" : sens === "avant" ? "suivant" : null;
+  PANNEAU.classList.remove("entre", "suivant", "revient");
+  if (classe) {
     void PANNEAU.offsetWidth;
-    PANNEAU.classList.add("entre");
+    PANNEAU.classList.add(classe);
   }
   PANNEAU.hidden = false;
   PANNEAU.scrollTop = 0;
@@ -440,7 +446,7 @@ function montrerPanneau(contenu, titre) {
 }
 
 // Les événements d'un rond avec un nombre, par date.
-function ouvrirGroupe(g) {
+function ouvrirGroupe(g, { sens = "avant" } = {}) {
   groupeOuvert = g;
   selection = null;
   marquerSelection();
@@ -481,10 +487,10 @@ function ouvrirGroupe(g) {
       : `Aucun événement ${quandPeriode()} dans ${c.communes.length > 1 ? "ces communes" : "la commune"}. Choisis une autre période au-dessus de la carte.`));
   }
   corps.append(actions, liste);
-  montrerPanneau([fermer, corps], titre);
+  montrerPanneau([fermer, corps], titre, { sens });
 }
 
-function ouvrirFiche(e, { deplacer, depuisGroupe = false }) {
+function ouvrirFiche(e, { deplacer, depuisGroupe = false, sens = "avant" }) {
   if (!depuisGroupe) groupeOuvert = null;
   selection = e.id;
   const avant = horsPeriode;
@@ -498,7 +504,7 @@ function ouvrirFiche(e, { deplacer, depuisGroupe = false }) {
   const retour = telephone || !!groupeOuvert;
   fermer.setAttribute("aria-label", groupeOuvert ? "Retour à la liste" : telephone ? "Retour à la carte" : "Fermer la fiche");
   fermer.innerHTML = retour ? SVG_RETOUR : SVG_FERMER;
-  fermer.addEventListener("click", () => (groupeOuvert ? ouvrirGroupe(groupeOuvert) : fermerFiche()));
+  fermer.addEventListener("click", () => (groupeOuvert ? ouvrirGroupe(groupeOuvert, { sens: "retour" }) : fermerFiche()));
 
   // Affiche en grand en haut (option B de la charte) : la photo, sinon une affiche dessinée aux couleurs du type.
   const aff = el("div", "grande-affiche");
@@ -589,18 +595,35 @@ function ouvrirFiche(e, { deplacer, depuisGroupe = false }) {
   }
   contenu.push(corps);
 
-  montrerPanneau(contenu, titre);
+  montrerPanneau(contenu, titre, { sens });
   if (carte && deplacer) carte.easeTo({ center: [e.lng, e.lat], zoom: Math.max(carte.getZoom(), 14), duration: doux ? 700 : 0 });
 }
 
-function fermerFiche(depuisHistorique = false) {
-  if (PANNEAU.hidden) return;
-  groupeOuvert = null;
+// La fiche repart en glissant (vers la droite sur téléphone, en fondu sur ordinateur) avant de disparaître.
+let finFermeture = null;
+function annulerFermeture() {
+  if (!finFermeture) return;
+  clearTimeout(finFermeture);
+  finFermeture = null;
+  PANNEAU.classList.remove("sort");
+}
+function cacherPanneau() {
+  finFermeture = null;
   PANNEAU.hidden = true;
-  PANNEAU.classList.remove("entre");
+  PANNEAU.classList.remove("entre", "suivant", "revient", "sort");
   PANNEAU.replaceChildren();
   ZONE.classList.remove("ouvert");
   document.body.classList.remove("fiche-ouverte");
+  if (carte) carte.resize();
+}
+function fermerFiche(depuisHistorique = false) {
+  if (PANNEAU.hidden || PANNEAU.classList.contains("sort")) return;
+  groupeOuvert = null;
+  if (doux) {
+    PANNEAU.classList.remove("entre", "suivant", "revient");
+    PANNEAU.classList.add("sort");
+    finFermeture = setTimeout(cacherPanneau, 200);
+  } else cacherPanneau();
   selection = null;
   if (horsPeriode) {
     horsPeriode = null;
@@ -623,8 +646,8 @@ document.addEventListener("keydown", (e) => {
 deuxColonnes.addEventListener("change", () => {
   if (PANNEAU.hidden) return;
   const e = evenements.find((x) => x.id === selection) || horsPeriode;
-  if (e) ouvrirFiche(e, { deplacer: false, depuisGroupe: !!groupeOuvert });
-  else if (groupeOuvert) ouvrirGroupe(groupeOuvert);
+  if (e) ouvrirFiche(e, { deplacer: false, depuisGroupe: !!groupeOuvert, sens: "aucun" });
+  else if (groupeOuvert) ouvrirGroupe(groupeOuvert, { sens: "aucun" });
 });
 
 // ================= Filtres de date =================

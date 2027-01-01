@@ -202,7 +202,16 @@
 .panneau.entre { animation: panneau-entre .25s ease-out; }
 @keyframes panneau-entre { from { opacity: 0; transform: translateX(40px); } }
 @media (max-width: 899px) { @keyframes panneau-entre { from { opacity: .4; transform: translateX(100%); } } }
-@media (prefers-reduced-motion: reduce) { .panneau.entre { animation: none; } }
+/* D'une fiche à l'autre : le contenu glisse depuis la droite en avançant, depuis la gauche en revenant à la liste.
+   À la fermeture, la fiche repart (vers la droite sur téléphone, en fondu sur ordinateur). Arnaud, 1er janv. 2027. */
+.panneau.suivant > * { animation: contenu-suivant .22s ease-out; }
+.panneau.revient > * { animation: contenu-revient .22s ease-out; }
+@keyframes contenu-suivant { from { opacity: 0; transform: translateX(32px); } }
+@keyframes contenu-revient { from { opacity: 0; transform: translateX(-32px); } }
+.panneau.sort { animation: panneau-sort .2s ease-in forwards; pointer-events: none; }
+@keyframes panneau-sort { to { opacity: 0; transform: translateX(24px); } }
+@media (max-width: 899px) { @keyframes panneau-sort { to { opacity: .4; transform: translateX(100%); } } }
+@media (prefers-reduced-motion: reduce) { .panneau.entre, .panneau.suivant > *, .panneau.revient > *, .panneau.sort { animation: none; } }
 
 /* ---------- Carrousel : images des slides en 3D (maquette P3, Arnaud 25 déc. 2026) ----------
    Seules les images bougent : textes, couleurs, contours et ombres restent ceux du site, rien n'est ajouté.
