@@ -127,7 +127,8 @@ test("affiche en grand, fiche qui glisse, page Communes en construction (Arnaud,
   const js = lire("assets/accueil.js"), css = lire("assets/accueil.css");
   assert.match(js, /classList\.toggle\("deplie", ouvert\)/, "l'affiche s'agrandit dans la fiche, pas en plein écran");
   assert.match(js, /"Agrandir l'affiche"/);
-  assert.match(js, /PANNEAU\.classList\.add\("entre"\)/);
+  assert.match(js, /const classe = !dejaOuvert \? "entre"/);
+  assert.match(js, /PANNEAU\.classList\.add\(classe\)/);
   assert.match(js, /if \(deplie\) deplie\.click\(\);\s*else fermerFiche\(\);/, "Échap remet d'abord l'affiche");
   assert.doesNotMatch(js, /visionneuse/);
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.panneau\.entre/);
@@ -234,4 +235,14 @@ test("F1 : « Continuer avec Facebook » caché tant que Meta n'a pas vérifié 
   for (const f of ["admin.html", "ajouter.html", "compte.html"])
     assert.match(lire(f), /data-fournisseur="facebook" hidden>/, f);
   assert.match(lire("assets/site.css"), /\.btn\[hidden\] \{ display: none; \}/);
+});
+
+test("Fiche : le contenu glisse d'une fiche à l'autre et la fiche repart en glissant (Arnaud, 1er janv. 2027)", () => {
+  const js = lire("assets/accueil.js"), css = lire("assets/accueil.css");
+  assert.match(js, /ouvrirGroupe\(groupeOuvert, \{ sens: "retour" \}\)/); // retour à la liste : depuis la gauche
+  assert.match(js, /sens: "aucun"/); // tourner la tablette ne relance pas d'animation
+  assert.match(js, /finFermeture = setTimeout\(cacherPanneau, 200\)/);
+  assert.match(css, /@keyframes contenu-suivant/);
+  assert.match(css, /@keyframes panneau-sort/);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{ \.panneau\.entre, \.panneau\.suivant > \*, \.panneau\.revient > \*, \.panneau\.sort \{ animation: none; \}/);
 });
