@@ -3,17 +3,17 @@
 // gérants, réseaux. Choix d'Arnaud (1A 2A 3A) : la page publique et les QR sont grisés « Bientôt » ;
 // les messages : seulement le nombre de non lus, à lire dans l'appli, sans lien vers l'appli.
 // Toutes les règles sont dans la base (fonctions mes_createurs, equipe_createur, inviter_gerant…).
-import { CATEGORIES, COLONNES, svgIcone, depuisLigne, pastilleDate, lireLieux } from "./lokal.js?v=7388930797";
-import { sb, etatMien, emailValide } from "./compte.js?v=7388930797";
-import { $, occupe } from "./connexion.js?v=7388930797";
+import { CATEGORIES, COLONNES, svgIcone, depuisLigne, pastilleDate, lireLieux } from "./lokal.js?v=83b5fb0de7";
+import { sb, etatMien, emailValide } from "./compte.js?v=83b5fb0de7";
+import { $, occupe } from "./connexion.js?v=83b5fb0de7";
 import {
   MAX_GERANTS, lireStats, statsDe, lireProfils, trierCreateur, totaux, texteStatut, texteMembre, nbGerants, pourcentage,
   messageInvitation, messageReponse, messageDemande, communeReconnue, verifierProfil, nbNonLus, texteNonLus,
   CHAMPS_CARTE, MAX_BOISSONS, versCarte, resumeCarte, categoriesDe, lirePrixBoisson, prixChamp, prixTexte, ajouterBoisson, verifierCarte,
   choixCarte, TEXTES_CHOIX_CARTE, messageErreurCarte,
-} from "./createur-lib.js?v=7388930797";
-import { squelettes } from "./squelette.js?v=7388930797";
-import { liste } from "./liste.js?v=7388930797";
+} from "./createur-lib.js?v=83b5fb0de7";
+import { squelettes } from "./squelette.js?v=83b5fb0de7";
+import { liste } from "./liste.js?v=83b5fb0de7";
 
 let compte = null;
 let aujourdhui = "";
