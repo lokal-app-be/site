@@ -15,6 +15,8 @@ if (typeof window !== "undefined" && window.top !== window.self) {
   }
 }
 
+import { t, LOCALE } from "./langue.js";
+
 export const SUPABASE_URL = "https://ggubfbpiqmbzakyywezf.supabase.co";
 export const SUPABASE_CLE = "sb_publishable_FCD3P6-hoMV-9RgHQq5VAw_4rhAQZUP";
 
@@ -23,11 +25,11 @@ export const TELLIN = { lat: 50.08102, lng: 5.21683 };
 
 // ---------- Types d'événements (src/lib/categories.ts) ----------
 export const CATEGORIES = {
-  culture: { nom: "Culture", couleur: "#2F6BFF" },
-  fete: { nom: "Fête", couleur: "#D10F5C" },
-  jeux: { nom: "Jeux", couleur: "#12A76A" },
-  sport: { nom: "Sport", couleur: "#8A3FFC" },
-  autre: { nom: "Autre", couleur: "#E07000" },
+  culture: { nom: t("Culture"), couleur: "#2F6BFF" },
+  fete: { nom: t("Fête"), couleur: "#D10F5C" },
+  jeux: { nom: t("Jeux"), couleur: "#12A76A" },
+  sport: { nom: t("Sport"), couleur: "#8A3FFC" },
+  autre: { nom: t("Autre"), couleur: "#E07000" },
 };
 export const estCategorie = (v) => typeof v === "string" && Object.prototype.hasOwnProperty.call(CATEGORIES, v);
 
@@ -122,8 +124,8 @@ export function dansPeriode(e, p) {
 
 // « Sam. 29 nov. »
 export function formatJour(iso, opts) {
-  const t = versDate(iso).toLocaleDateString("fr-BE", opts || { weekday: "short", day: "numeric", month: "short" });
-  return t.charAt(0).toUpperCase() + t.slice(1);
+  const txt = versDate(iso).toLocaleDateString(LOCALE, opts || { weekday: "short", day: "numeric", month: "short" });
+  return txt.charAt(0).toUpperCase() + txt.slice(1);
 }
 
 // Une des dates de l'événement n'est pas de l'année en cours : il faut écrire l'année (comme l'appli 27.1).
@@ -141,17 +143,17 @@ export function pastilleDate(e, aujourdhui) {
     return annee ? `${d}.${m}.${y.slice(2)}` : `${d}.${m}`;
   };
   const h = e.heure ? ` · ${e.heure.slice(0, 5)}` : "";
-  if (e.dateFin) return `${e.date === aujourdhui ? "AUJ." : jm(e.date)} → ${jm(e.dateFin)}${h}`;
-  if (e.date === aujourdhui) return `AUJ.${h}`;
-  const wd = versDate(e.date).toLocaleDateString("fr-BE", { weekday: "short" }).replace(".", "").slice(0, 3).toUpperCase();
+  if (e.dateFin) return `${e.date === aujourdhui ? t("AUJ.") : jm(e.date)} → ${jm(e.dateFin)}${h}`;
+  if (e.date === aujourdhui) return `${t("AUJ.")}${h}`;
+  const wd = versDate(e.date).toLocaleDateString(LOCALE, { weekday: "short" }).replace(".", "").slice(0, 3).toUpperCase();
   return `${wd} ${jm(e.date)}${h}`;
 }
 
 // « c'est ce soir ! », « c'est demain ! »
 export function bientot(e, aujourdhui) {
-  if (e.date === aujourdhui) return (e.heure || "") >= "17:00" ? "c'est ce soir !" : "c'est aujourd'hui !";
-  if (aLieuLe(e, aujourdhui)) return "c'est en ce moment !";
-  if (e.date === ajouterJours(aujourdhui, 1)) return "c'est demain !";
+  if (e.date === aujourdhui) return (e.heure || "") >= "17:00" ? t("c'est ce soir !") : t("c'est aujourd'hui !");
+  if (aLieuLe(e, aujourdhui)) return t("c'est en ce moment !");
+  if (e.date === ajouterJours(aujourdhui, 1)) return t("c'est demain !");
   return "";
 }
 
@@ -179,7 +181,7 @@ function lirePrix(v) {
   return v
     .filter((x) => typeof x === "object" && x !== null)
     // Un montant absent n'est pas « gratuit » : Number(null) vaudrait 0, donc on l'écarte (relecture du 1er déc. 2026).
-    .map((x) => ({ nom: String(x.nom ?? "Entrée").slice(0, 30), montant: x.montant === null || x.montant === "" ? NaN : Number(x.montant) }))
+    .map((x) => ({ nom: String(x.nom ?? t("Entrée")).slice(0, 30), montant: x.montant === null || x.montant === "" ? NaN : Number(x.montant) }))
     .filter((x) => Number.isFinite(x.montant) && x.montant >= 0);
 }
 
@@ -225,9 +227,9 @@ const montant = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace("
 
 // Ligne « Entrée » de la fiche, comme dans l'appli.
 export function texteEntree(e) {
-  if (e.prix.length && e.prix.every((p) => p.montant === 0)) return "Gratuit";
+  if (e.prix.length && e.prix.every((p) => p.montant === 0)) return t("Gratuit");
   if (e.prix.length) return e.prix.map((p) => `${p.nom} : ${montant(p.montant)} €`).join("\n");
-  return e.source === "agenda" ? "Pas précisé (voir la description)" : "Gratuit";
+  return e.source === "agenda" ? t("Pas précisé (voir la description)") : t("Gratuit");
 }
 
 // Ligne « Quand » (seulement pour un événement sur plusieurs jours, avec une heure de fin ou toute la journée).
@@ -238,14 +240,14 @@ export function texteQuand(e, aujourdhui = aujourdhuiBelgique()) {
   const lignes = [];
   const long = { weekday: "long", day: "numeric", month: "long" };
   if (e.dateFin && autreAnnee(e, aujourdhui)) long.year = "numeric";
-  if (e.dateFin) lignes.push(`Du ${formatJour(e.date, long).toLowerCase()} au ${formatJour(e.dateFin, long).toLowerCase()}`);
+  if (e.dateFin) lignes.push(t("Du {debut} au {fin}", { debut: formatJour(e.date, long).toLowerCase(), fin: formatJour(e.dateFin, long).toLowerCase() }));
   // Sur plusieurs jours, une fin plus tôt que le début (20:00 → 17:00) n'est pas « chaque jour » (comme l'appli 27.1).
   if (e.heureFin) {
-    if (!e.dateFin) lignes.push(`De ${e.heure} à ${e.heureFin}`);
-    else if (e.heureFin > e.heure) lignes.push(`Chaque jour de ${e.heure} à ${e.heureFin}`);
-    else lignes.push(`Dès ${e.heure} le premier jour, jusqu'à ${e.heureFin} le dernier jour`);
+    if (!e.dateFin) lignes.push(t("De {debut} à {fin}", { debut: e.heure, fin: e.heureFin }));
+    else if (e.heureFin > e.heure) lignes.push(t("Chaque jour de {debut} à {fin}", { debut: e.heure, fin: e.heureFin }));
+    else lignes.push(t("Dès {debut} le premier jour, jusqu'à {fin} le dernier jour", { debut: e.heure, fin: e.heureFin }));
   }
-  if (e.journee) lignes.push(["affiche", "import", "agenda"].includes(e.source) ? "Heure à préciser" : "Toute la journée");
+  if (e.journee) lignes.push(["affiche", "import", "agenda"].includes(e.source) ? t("Heure à préciser") : t("Toute la journée"));
   return lignes.join("\n");
 }
 
@@ -347,7 +349,7 @@ export function cadreCommunes(communes, lieux) {
 
 // « Tellin » ou « Rochefort et Wellin ».
 export const nomsCommunes = (communes) =>
-  communes.length <= 1 ? communes[0] ?? "" : `${communes.slice(0, -1).join(", ")} et ${communes[communes.length - 1]}`;
+  communes.length <= 1 ? communes[0] ?? "" : t("{liste} et {dernier}", { liste: communes.slice(0, -1).join(", "), dernier: communes[communes.length - 1] });
 
 export function indexerParNom(lieux) {
   const m = new Map();
