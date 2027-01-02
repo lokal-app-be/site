@@ -50,6 +50,25 @@ a { color: var(--rose); }
 /* Le bouton du compte est toujours dans l'en-tête. « Bientôt sur Android et iPhone » y reste quand il y a la place
    (ordinateur) ; sur téléphone et tablette, il est dans le pied de page et dans la page. */
 .nav .lien-compte { flex: none; }
+/* Langue du site (Arnaud, 2 janv. 2027) : « FR · NL · EN » à côté du bouton du compte, sur téléphone, tablette
+   et ordinateur. La langue de la page est en noir ; les deux autres en gris, roses au survol. */
+.nav .langues { flex: none; display: inline-flex; align-items: center; font: 700 13px var(--police); color: var(--muted); }
+.nav .langues b { color: var(--fg); font-weight: 900; padding: 0 6px; }
+.nav .langues a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--muted); }
+.nav .langues a:hover { color: var(--rose); }
+.nav .langues i { font-style: normal; }
+/* Téléphone : pas la place pour les trois, on montre seulement les deux autres langues (« NL · EN » sur une page française). */
+@media (max-width: 759px) {
+  .nav .langues { order: 1; }
+  .nav .langues b, .nav .langues b + i, .nav .langues i:has(+ b:last-child) { display: none; }
+  .nav .langues a { padding: 0 5px; }
+  .tete { column-gap: 8px; }
+  .tete .nav .btn.lien-compte { padding: 0 18px; }
+}
+/* Tablette : les liens du menu restent sur une ligne, même avec le bouton des langues. */
+@media (min-width: 760px) and (max-width: 1023px) { .nav { gap: 12px; } .nav .lien { white-space: nowrap; } .nav .langues a { padding: 0 4px; } }
+/* Pages légales traduites : la version française fait foi. */
+.note-langue { margin: 16px auto 0; max-width: var(--large); padding: 0 var(--marge); color: var(--muted); font-size: 14px; }
 @media (max-width: 1099px) { .tete .nav .bientot { display: none; } }
 /* Haut de page (choix 1 d'Arnaud, 23 déc. 2026) : « Profil » / « Se connecter » mis en évidence en bouton noir à ombre rose,
    « Bientôt sur Android et iPhone » en simple texte gris (ce n'est pas un bouton). */

@@ -1,6 +1,7 @@
 // Connexion au compte Lokal sur le site : le même compte que dans l'appli (Supabase, serveurs à Francfort).
 // La clé est la clé « publishable » de l'appli : publique par nature, ce sont les règles d'accès (RLS) qui protègent.
 // La session est gardée dans ce navigateur (stockage local), comme « rester connecté » dans l'appli.
+import { tr } from "./langue.js";
 import { SUPABASE_URL, SUPABASE_CLE } from "./lokal.js";
 
 let client = null;
@@ -20,30 +21,30 @@ export const motDePasseValide = (s) => String(s).length >= 8;
 // S3 (20 déc. 2026) : le message sous le champ e-mail, quand on le quitte.
 export function messageEmail(s) {
   const t = String(s ?? "").trim();
-  if (!t) return "Ajoute ton adresse e-mail.";
+  if (!t) return tr("Ajoute ton adresse e-mail.");
   if (emailValide(t)) return "";
-  if (/^[^\s@]+@[^\s@.]+$/.test(t)) return "Adresse incomplète : il manque la fin (ex. : .com, .be).";
-  return "Cet e-mail n'a pas l'air correct.";
+  if (/^[^\s@]+@[^\s@.]+$/.test(t)) return tr("Adresse incomplète : il manque la fin (ex. : .com, .be).");
+  return tr("Cet e-mail n'a pas l'air correct.");
 }
 export const PSEUDO_MIN = 3;
 
 export function verifierInscription(v) {
-  if (!v.prenom.trim()) return "Ajoute ton prénom.";
-  if (!v.nom.trim()) return "Ajoute ton nom.";
-  if (!emailValide(v.email)) return "Cet e-mail n'a pas l'air correct.";
-  if (!motDePasseValide(v.motDePasse)) return "Ton mot de passe doit avoir au moins 8 caractères.";
+  if (!v.prenom.trim()) return tr("Ajoute ton prénom.");
+  if (!v.nom.trim()) return tr("Ajoute ton nom.");
+  if (!emailValide(v.email)) return tr("Cet e-mail n'a pas l'air correct.");
+  if (!motDePasseValide(v.motDePasse)) return tr("Ton mot de passe doit avoir au moins 8 caractères.");
   return problemePseudo(v.pseudo || "");
 }
 
 export function problemePseudo(p) {
   if (!p.trim()) return null;
-  if (p.includes("@")) return "C'est une adresse e-mail. Ton pseudo est visible par tout le monde : choisis plutôt un surnom (ex. : lulu_bure).";
-  if (p.trim().length < PSEUDO_MIN) return `Ton pseudo doit avoir au moins ${PSEUDO_MIN} caractères.`;
+  if (p.includes("@")) return tr("C'est une adresse e-mail. Ton pseudo est visible par tout le monde : choisis plutôt un surnom (ex. : lulu_bure).");
+  if (p.trim().length < PSEUDO_MIN) return tr("Ton pseudo doit avoir au moins {1} caractères.", [PSEUDO_MIN]);
   return null;
 }
 
 export function nomPublic(p) {
-  if (!p) return "Invité Lokal";
+  if (!p) return tr("Invité Lokal");
   if (p.pseudo && p.pseudo.trim()) return p.pseudo.trim();
   return `${p.prenom.trim()} ${p.nom.trim().charAt(0).toUpperCase()}.`;
 }
@@ -66,17 +67,17 @@ export function profilDepuisFournisseur(meta) {
 export function messageErreurCompte(e) {
   const m = e && typeof e === "object" && "message" in e ? String(e.message) : "";
   const code = e && typeof e === "object" && "code" in e ? String(e.code) : "";
-  if (code === "invalid_credentials" || /Invalid login/i.test(m)) return "E-mail ou mot de passe incorrect.";
+  if (code === "invalid_credentials" || /Invalid login/i.test(m)) return tr("E-mail ou mot de passe incorrect.");
   if (code === "email_not_confirmed" || /not confirmed/i.test(m))
-    return "Ton e-mail n'est pas encore confirmé. Crée ton compte à nouveau avec le même e-mail : un nouveau code t'arrive.";
+    return tr("Ton e-mail n'est pas encore confirmé. Crée ton compte à nouveau avec le même e-mail : un nouveau code t'arrive.");
   if (code === "user_already_exists" || code === "email_exists" || /already (registered|been registered)/i.test(m))
-    return "Un compte existe déjà avec cet e-mail. Connecte-toi plutôt.";
-  if (code === "same_password") return "Choisis un mot de passe différent de l'ancien.";
-  if (code === "weak_password" || /password/i.test(m)) return "Mot de passe trop faible : 8 caractères minimum.";
-  if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || /rate limit/i.test(m)) return "Trop d'essais. Attends quelques minutes.";
-  if (code === "otp_expired" || /expired|invalid.*(otp|token)|token.*(expired|invalid)/i.test(m)) return "Ce code n'est pas bon ou a expiré. Vérifie-le, ou demande un nouveau code.";
-  if (/network|fetch|Failed/i.test(m)) return "Pas de connexion. Vérifie ton internet et réessaie.";
-  return "Ça n'a pas marché. Réessaie dans un instant.";
+    return tr("Un compte existe déjà avec cet e-mail. Connecte-toi plutôt.");
+  if (code === "same_password") return tr("Choisis un mot de passe différent de l'ancien.");
+  if (code === "weak_password" || /password/i.test(m)) return tr("Mot de passe trop faible : 8 caractères minimum.");
+  if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || /rate limit/i.test(m)) return tr("Trop d'essais. Attends quelques minutes.");
+  if (code === "otp_expired" || /expired|invalid.*(otp|token)|token.*(expired|invalid)/i.test(m)) return tr("Ce code n'est pas bon ou a expiré. Vérifie-le, ou demande un nouveau code.");
+  if (/network|fetch|Failed/i.test(m)) return tr("Pas de connexion. Vérifie ton internet et réessaie.");
+  return tr("Ça n'a pas marché. Réessaie dans un instant.");
 }
 
 // ---- Session ----
@@ -174,11 +175,11 @@ export async function nouveauMotDePasse(email, code, motDePasse) {
 // L'état affiché à côté d'un de mes événements, et s'il peut s'ouvrir sur la carte publique du site.
 export function etatMien(e, aujourdhui) {
   const passe = (e.dateFin || e.date) < aujourdhui;
-  if (e.visibilite === "retire") return { texte: "Retiré par l'équipe Lokal", alerte: true, carte: false, passe };
-  if (e.visibilite === "masque") return { texte: "Caché pendant une vérification", alerte: true, carte: false, passe };
-  if (e.statut === "annule") return { texte: "Annulé", alerte: true, carte: false, passe };
-  if (passe) return { texte: "Passé", alerte: false, carte: false, passe };
-  if (e.prive) return { texte: "Privé", alerte: false, carte: false, passe };
+  if (e.visibilite === "retire") return { texte: tr("Retiré par l'équipe Lokal"), alerte: true, carte: false, passe };
+  if (e.visibilite === "masque") return { texte: tr("Caché pendant une vérification"), alerte: true, carte: false, passe };
+  if (e.statut === "annule") return { texte: tr("Annulé"), alerte: true, carte: false, passe };
+  if (passe) return { texte: tr("Passé"), alerte: false, carte: false, passe };
+  if (e.prive) return { texte: tr("Privé"), alerte: false, carte: false, passe };
   return { texte: null, alerte: false, carte: true, passe };
 }
 // À venir d'abord (par date), puis les passés ; à part, « Scannés par toi » (affiches et imports).

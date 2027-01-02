@@ -2,8 +2,9 @@
 // défaire, on garde le bouton appuyé (doigt ou clic) pendant 1,2 s ; le rouge remplit le bouton. Lâché trop tôt :
 // « Maintiens le bouton appuyé jusqu'au bout pour confirmer ». Au clavier ou avec un lecteur d'écran, la fenêtre
 // de confirmation reste (secours), car on ne peut pas « maintenir » une touche Entrée.
+import { tr } from "./langue.js";
 export const DUREE_MAINTIEN = 1200;
-export const TEXTE_MAINTIEN = "Maintiens le bouton appuyé jusqu'au bout pour confirmer";
+export const TEXTE_MAINTIEN = tr("Maintiens le bouton appuyé jusqu'au bout pour confirmer");
 
 // Animation B (Arnaud, 24 déc. 2026) : un ruban rouge à rayures qui défilent avance de gauche à droite, avec le texte en blanc
 // dessus ; à la fin un petit saut ; lâché trop tôt, le bouton fait « non » (petite secousse).

@@ -46,6 +46,12 @@ export function construire(sortie) {
   mkdirSync(cible, { recursive: true });
   const version = versionFichiers();
   for (const p of pagesApercu()) writeFileSync(join(cible, p), transformerPage(readFileSync(join(RACINE, p), "utf8"), `/${DOSSIER}`, version));
+  // Pages en néerlandais et en anglais (fabriquées par outils/langues.mjs).
+  for (const l of ["nl", "en"]) {
+    mkdirSync(join(cible, l), { recursive: true });
+    for (const p of readdirSync(join(RACINE, l)).filter((f) => f.endsWith(".html")))
+      writeFileSync(join(cible, l, p), transformerPage(readFileSync(join(RACINE, l, p), "utf8"), `/${DOSSIER}`, version));
+  }
   cpSync(join(RACINE, "assets"), join(cible, "assets"), { recursive: true });
   for (const f of readdirSync(join(cible, "assets"))) {
     if (!f.endsWith(".js")) continue;

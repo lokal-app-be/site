@@ -94,7 +94,7 @@ export function unites(html) {
 export function traduire(html, dico, manque = () => {}) {
   let s = html;
   for (const u of unites(html).reverse()) {
-    const t = dico[u.fr];
+    const t = dico[normaliser(u.fr)];
     if (t == null || t === "") { manque(u.fr, u.type); continue; }
     const brut = html.slice(u.debut, u.fin);
     const avant = brut.match(/^\s*/)[0], apres = brut.match(/\s*$/)[0];

@@ -1,4 +1,5 @@
 // Commun à toutes les pages de lokalapp.be : les vraies icônes de l'appli dans les visuels, et « Remonter en haut ».
+import { tr } from "./langue.js";
 import { CATEGORIES, svgIcone, SUPABASE_URL } from "./lokal.js";
 import { animerTousLesDetails } from "./deplier.js";
 import { preparerPage } from "./oeil.js";
@@ -32,7 +33,7 @@ if (lienCompte) {
   try {
     const cle = `sb-${new URL(SUPABASE_URL).hostname.split(".")[0]}-auth-token`;
     const session = JSON.parse(localStorage.getItem(cle) || "null");
-    if (session?.user && !session.user.is_anonymous) lienCompte.textContent = "Profil";
+    if (session?.user && !session.user.is_anonymous) lienCompte.textContent = tr("Profil");
   } catch {
     // stockage bloqué : on garde « Se connecter »
   }
@@ -40,7 +41,7 @@ if (lienCompte) {
 
 // Infos légales (Arnaud, 2 déc. 2026) : les anciennes adresses /conditions et /mentions-legales montrent la même page
 // (Google Play et l'appli ouvrent ces adresses) : on descend à la bonne partie.
-const partie = { "/conditions": "conditions", "/mentions-legales": "mentions-legales" }[location.pathname.replace(/^\/apercu-[^/]+/, "").replace(/\.html$/, "")];
+const partie = { "/conditions": "conditions", "/mentions-legales": "mentions-legales" }[location.pathname.replace(/^\/apercu-[^/]+/, "").replace(/^\/(nl|en)(?=\/)/, "").replace(/\.html$/, "")];
 if (partie && !location.hash) document.getElementById(partie)?.scrollIntoView({ behavior: "instant" });
 
 // A1 (Arnaud, 1er janv. 2027) : fondu entre les pages du site. Un lien vers une autre page du site efface d'abord le contenu
@@ -61,3 +62,16 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     if (e.persisted) document.documentElement.classList.remove("page-sort");
   });
 }
+
+// Langue (W2, W3) : la première visite est en français. Quand la personne choisit NL ou EN avec le bouton, le choix
+// est gardé sur son appareil : les pages françaises l'envoient ensuite vers la même page dans sa langue.
+const LANGUE_CHOISIE = "lokal-langue";
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.(".langues [data-langue]");
+  if (a) try { localStorage.setItem(LANGUE_CHOISIE, a.dataset.langue); } catch {}
+}, true);
+try {
+  const choix = localStorage.getItem(LANGUE_CHOISIE);
+  const vers = choix && document.documentElement.lang.startsWith("fr") && document.querySelector(`.langues [data-langue="${choix}"]`);
+  if (vers) location.replace(vers.href + location.search + location.hash);
+} catch {}

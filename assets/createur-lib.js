@@ -1,6 +1,7 @@
 // Espace créateur sur le site (Profil), comme l'écran « Espace créateur » de l'appli (src/app/createur, src/lib/createurs.ts).
 // Fonctions sans écran, testées automatiquement (tests/createur.test.mjs). Toutes les règles (qui peut quoi) sont
 // vérifiées par la base : le site ne fait qu'afficher.
+import { tr } from "./langue.js";
 import { normaliser } from "./lokal.js";
 
 export const MAX_GERANTS = 3;
@@ -48,24 +49,24 @@ export function totaux(evs, stats, passes) {
 }
 
 // « Annulé », « Reporté », « Complet » à côté de la date (rien pour un événement prévu).
-export const texteStatut = (s) => (s === "annule" ? "Annulé" : s === "reporte" ? "Reporté" : s === "complet" ? "Complet" : "");
+export const texteStatut = (s) => (s === "annule" ? tr("Annulé") : s === "reporte" ? tr("Reporté") : s === "complet" ? tr("Complet") : "");
 
 // Gestionnaires : la ligne sous le nom.
 export const texteMembre = (statut) =>
-  statut === "proprietaire" ? "Créateur du profil"
-    : statut === "membre" ? "Peut publier, modifier et répondre aux messages"
-    : statut === "invite" ? "Invitation envoyée"
-    : "Demande l'accès";
+  statut === "proprietaire" ? tr("Créateur du profil")
+    : statut === "membre" ? tr("Peut publier, modifier et répondre aux messages")
+    : statut === "invite" ? tr("Invitation envoyée")
+    : tr("Demande l'accès");
 export const nbGerants = (equipe) => equipe.filter((m) => m.statut === "membre" || m.statut === "invite").length;
 
 // Les réponses de la base, en phrases (les mêmes que l'appli).
 export const messageInvitation = (r) =>
-  r === "ok" ? "Invitation envoyée. Il la verra dans son Espace créateur en se connectant avec cette adresse."
-    : r === "plein" ? `${MAX_GERANTS} gérants au plus en plus de toi`
-    : r === "deja" ? "Cette personne est déjà invitée"
-    : "C'est ta propre adresse";
-export const messageReponse = (r) => (r === "membre" ? "C'est fait : tu gères ce profil" : r === "plein" ? "L'équipe est déjà complète (3 gérants)" : "Invitation refusée");
-export const messageDemande = (r) => (r === "ok" ? "Demande envoyée : le créateur du profil va te répondre" : r === "deja" ? "Tu as déjà demandé l'accès" : "Profil introuvable");
+  r === "ok" ? tr("Invitation envoyée. Il la verra dans son Espace créateur en se connectant avec cette adresse.")
+    : r === "plein" ? tr("{1} gérants au plus en plus de toi", [MAX_GERANTS])
+    : r === "deja" ? tr("Cette personne est déjà invitée")
+    : tr("C'est ta propre adresse");
+export const messageReponse = (r) => (r === "membre" ? tr("C'est fait : tu gères ce profil") : r === "plein" ? tr("L'équipe est déjà complète (3 gérants)") : tr("Invitation refusée"));
+export const messageDemande = (r) => (r === "ok" ? tr("Demande envoyée : le créateur du profil va te répondre") : r === "deja" ? tr("Tu as déjà demandé l'accès") : tr("Profil introuvable"));
 
 // Nouveau profil : la commune telle qu'elle est écrite dans la liste des lieux de Belgique (un village donne sa commune).
 export function communeReconnue(texte, lieux) {
@@ -78,16 +79,16 @@ export const telephoneValide = (t) => !String(t ?? "").trim() || /^[0-9 +./()-]{
 
 // Nouveau profil : le premier problème à corriger, ou null.
 export function verifierProfil({ nom, commune, telephone }, lieux) {
-  if (String(nom ?? "").trim().length < 2) return { message: "Ajoute le nom du profil.", champ: "nom" };
+  if (String(nom ?? "").trim().length < 2) return { message: tr("Ajoute le nom du profil."), champ: "nom" };
   const co = communeReconnue(commune, lieux);
-  if (!co) return { message: "Écris le nom d'une commune de Belgique (par exemple Tellin).", champ: "commune" };
-  if (!telephoneValide(telephone)) return { message: "Ce numéro de téléphone n'est pas valable.", champ: "tel" };
+  if (!co) return { message: tr("Écris le nom d'une commune de Belgique (par exemple Tellin)."), champ: "commune" };
+  if (!telephoneValide(telephone)) return { message: tr("Ce numéro de téléphone n'est pas valable."), champ: "tel" };
   return null;
 }
 
 // Messages non lus (comme « Messages · 2 non lus » dans l'appli) : les conversations pas lues et pas supprimées.
 export const nbNonLus = (convs) => (Array.isArray(convs) ? convs : []).filter((c) => c.non_lu && !c.supprime_le).length;
-export const texteNonLus = (n) => (n ? `${n} message${n > 1 ? "s" : ""} non lu${n > 1 ? "s" : ""}` : "Aucun message non lu");
+export const texteNonLus = (n) => (n ? (n > 1 ? tr("{1} messages non lus", [n]) : tr("1 message non lu")) : tr("Aucun message non lu"));
 
 // ---- Carte des boissons de l'organisateur (Arnaud, 17-18 déc. 2026 ; mêmes règles que l'appli) ----
 // Une carte permanente par profil ; pour un événement : pas de carte, la permanente, ou une carte spéciale.
@@ -112,7 +113,7 @@ export const categoriesDe = (boissons) => [...new Set(boissons.map((b) => b.cate
 export function resumeCarte(boissons) {
   const n = boissons.length, k = categoriesDe(boissons).length;
   const apercu = boissons.slice(0, 3).map((b) => `${b.nom} ${prixTexte(b.prix).replace(",00 €", " €")}`).join(" · ");
-  return { compte: `${n} boisson${n > 1 ? "s" : ""} · ${k} catégorie${k > 1 ? "s" : ""}`, apercu: apercu + (n > 3 ? "…" : "") };
+  return { compte: `${n > 1 ? tr("{1} boissons", [n]) : tr("{1} boisson", [n])} · ${k > 1 ? tr("{1} catégories", [k]) : tr("{1} catégorie", [k])}`, apercu: apercu + (n > 3 ? "…" : "") };
 }
 // Une boisson ajoutée va à la fin de sa catégorie (les catégories restent groupées).
 export function ajouterBoisson(lignes, nouvelle) {
@@ -121,19 +122,19 @@ export function ajouterBoisson(lignes, nouvelle) {
 }
 // Avant d'enregistrer : un message d'erreur, ou la liste prête pour le serveur.
 export function verifierCarte(lignes) {
-  if (!lignes.length) return { erreur: "Ajoute au moins une boisson." };
-  if (lignes.length > MAX_BOISSONS) return { erreur: `${MAX_BOISSONS} boissons au plus.` };
+  if (!lignes.length) return { erreur: tr("Ajoute au moins une boisson.") };
+  if (lignes.length > MAX_BOISSONS) return { erreur: tr("{1} boissons au plus.", [MAX_BOISSONS]) };
   const mauvaise = lignes.find((l) => !l.nom.trim() || !lirePrixBoisson(l.prix));
-  if (mauvaise) return { erreur: mauvaise.nom.trim() ? `Prix obligatoire : vérifie « ${mauvaise.nom.trim()} ».` : "Chaque boisson a besoin d'un nom." };
-  return { boissons: lignes.map((l) => ({ categorie: l.categorie.trim().slice(0, 30) || "Boissons", nom: l.nom.trim().slice(0, 40), prix: lirePrixBoisson(l.prix) })) };
+  if (mauvaise) return { erreur: mauvaise.nom.trim() ? tr("Prix obligatoire : vérifie « {1} ».", [mauvaise.nom.trim()]) : tr("Chaque boisson a besoin d'un nom.") };
+  return { boissons: lignes.map((l) => ({ categorie: l.categorie.trim().slice(0, 30) || tr("Boissons"), nom: l.nom.trim().slice(0, 40), prix: lirePrixBoisson(l.prix) })) };
 }
 // Le choix enregistré pour un événement : la carte qu'il montre (ou aucune), comparée à la permanente.
 export const choixCarte = (carteLiee, permanenteId) => (!carteLiee ? "aucune" : carteLiee === permanenteId ? "permanente" : "speciale");
-export const TEXTES_CHOIX_CARTE = { aucune: "Pas de carte", permanente: "Ma carte permanente", speciale: "Carte spéciale" };
+export const TEXTES_CHOIX_CARTE = { aucune: tr("Pas de carte"), permanente: tr("Ma carte permanente"), speciale: tr("Carte spéciale") };
 export function messageErreurCarte(e) {
   const m = String(e?.message ?? "");
   if (/Prix obligatoire|Ajoute au moins|200 boissons|Crée d'abord/.test(m)) return m;
-  if (/network|fetch|Failed/i.test(m)) return "Pas de connexion. Vérifie ton internet et réessaie.";
-  if (/gérants/i.test(m)) return "Seuls les gérants de ce profil peuvent modifier sa carte.";
-  return "Ça n'a pas marché. Réessaie dans un instant.";
+  if (/network|fetch|Failed/i.test(m)) return tr("Pas de connexion. Vérifie ton internet et réessaie.");
+  if (/gérants/i.test(m)) return tr("Seuls les gérants de ce profil peuvent modifier sa carte.");
+  return tr("Ça n'a pas marché. Réessaie dans un instant.");
 }

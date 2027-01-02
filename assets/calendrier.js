@@ -2,10 +2,13 @@
 // Le vrai <input type="date"> reste dans la page (caché) : il garde la valeur, son minimum et l'écouteur « change ».
 // La semaine commence le lundi (Belgique). Même rendu sur téléphone, tablette et ordinateur.
 // Clavier : flèches (jour, semaine), Page précédente / suivante (mois), Entrée pour choisir, Échap pour fermer.
+import { tr, LOCALE } from "./langue.js";
 
-const MOIS = new Intl.DateTimeFormat("fr-BE", { month: "long", year: "numeric", timeZone: "UTC" });
-const JOUR = new Intl.DateTimeFormat("fr-BE", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-const JOURS = ["lu", "ma", "me", "je", "ve", "sa", "di"];
+const MOIS = new Intl.DateTimeFormat(LOCALE, { month: "long", year: "numeric", timeZone: "UTC" });
+const JOUR = new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+// Initiales des jours, du lundi 4 au dimanche 10 janv. 2027, dans la langue de la page (« lu », « ma »… en français).
+const JOURS = [4, 5, 6, 7, 8, 9, 10].map((d) =>
+  new Intl.DateTimeFormat(LOCALE, { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2027, 0, d))).replace(".", "").slice(0, 2).toLowerCase());
 let numero = 0;
 
 // Dates en « AAAA-MM-JJ », calculées en UTC pour ne jamais glisser d'un jour.
@@ -53,11 +56,11 @@ export function calendrier(champ, { declencheur }) {
   boite.hidden = true;
   boite.setAttribute("role", "dialog");
   boite.tabIndex = -1;
-  boite.setAttribute("aria-label", "Choisir une date");
+  boite.setAttribute("aria-label", tr("Choisir une date"));
   const tete = document.createElement("div");
   tete.className = "cal-tete";
-  const avant = bouton("rond petit cal-avant", "Mois précédent", -1);
-  const apres = bouton("rond petit cal-apres", "Mois suivant", 1);
+  const avant = bouton("rond petit cal-avant", tr("Mois précédent"), -1);
+  const apres = bouton("rond petit cal-apres", tr("Mois suivant"), 1);
   const titre = document.createElement("b");
   titre.className = "cal-titre";
   titre.setAttribute("aria-live", "polite");

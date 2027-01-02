@@ -1,11 +1,12 @@
 // Connexion au compte Lokal (Google, Facebook ou e-mail, créer un compte, code, mot de passe oublié) :
 // la même partie sur « Ajouter un événement » et « Mon compte ». Les pages ont les mêmes blocs HTML
 // (#connexion, #creer, #code, #oubli) ; chacune dit comment montrer un bloc et quoi faire une fois connecté.
+import { tr } from "./langue.js";
 import { seConnecter, connexionSociale, creerCompte, confirmerCode, renvoyerCode, envoyerCodeOubli, nouveauMotDePasse, verifierInscription, emailValide, motDePasseValide, messageErreurCompte, messageEmail } from "./compte.js";
 import { verifierALaSortie } from "./verifier.js";
 
 export const $ = (s, r = document) => r.querySelector(s);
-export const SANS_PSEUDO = "Compte créé. Ce pseudo n'a pas pu être gardé (déjà pris ou pas autorisé) : choisis-en un autre dans l'appli, Modifier mon profil.";
+export const SANS_PSEUDO = tr("Compte créé. Ce pseudo n'a pas pu être gardé (déjà pris ou pas autorisé) : choisis-en un autre dans l'appli, Modifier mon profil.");
 export function erreur(form, message) {
   const p = $(".erreur", form);
   p.textContent = message || "";
@@ -39,8 +40,8 @@ export function brancherConnexion({ montrer, apres }) {
   $("#f-cnx").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const f = ev.currentTarget;
-    if (!emailValide(f.email.value)) return erreur(f, "Cet e-mail n'a pas l'air correct.");
-    if (!f.mdp.value) return erreur(f, "Ajoute ton mot de passe.");
+    if (!emailValide(f.email.value)) return erreur(f, tr("Cet e-mail n'a pas l'air correct."));
+    if (!f.mdp.value) return erreur(f, tr("Ajoute ton mot de passe."));
     occupe($("button[type=submit]", f), async () => {
       try {
         await seConnecter(f.email.value, f.mdp.value);
@@ -61,7 +62,7 @@ export function brancherConnexion({ montrer, apres }) {
   regleMdp.id = "regle-mdp";
   const majRegle = () => {
     const ok = motDePasseValide(fc.mdp.value);
-    regleMdp.textContent = `${ok ? "✓" : "○"} 8 caractères minimum`;
+    regleMdp.textContent = tr("{1} 8 caractères minimum", [ok ? "✓" : "○"]);
     regleMdp.classList.toggle("ok", ok);
   };
   majRegle();
@@ -90,7 +91,7 @@ export function brancherConnexion({ montrer, apres }) {
   $("#f-code").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const f = ev.currentTarget;
-    if (!/^\d{6}$/.test(f.code.value.trim())) return erreur(f, "Le code a 6 chiffres. Tu le trouves dans l'e-mail.");
+    if (!/^\d{6}$/.test(f.code.value.trim())) return erreur(f, tr("Le code a 6 chiffres. Tu le trouves dans l'e-mail."));
     occupe($("button[type=submit]", f), async () => {
       try {
         const r = await confirmerCode(f.code.value);
@@ -104,7 +105,7 @@ export function brancherConnexion({ montrer, apres }) {
   $("#renvoyer").addEventListener("click", (ev) => occupe(ev.currentTarget, async () => {
     try {
       await renvoyerCode();
-      erreur($("#f-code"), "Nouveau code envoyé.");
+      erreur($("#f-code"), tr("Nouveau code envoyé."));
     } catch (e) {
       erreur($("#f-code"), messageErreurCompte(e));
     }
@@ -115,19 +116,19 @@ export function brancherConnexion({ montrer, apres }) {
     const f = ev.currentTarget;
     const suite = $(".oubli-suite", f);
     const bouton = $("button[type=submit]", f);
-    if (!emailValide(f.email.value)) return erreur(f, "Cet e-mail n'a pas l'air correct.");
+    if (!emailValide(f.email.value)) return erreur(f, tr("Cet e-mail n'a pas l'air correct."));
     occupe(bouton, async () => {
       try {
         if (suite.hidden) {
           await envoyerCodeOubli(f.email.value);
           suite.hidden = false;
-          bouton.textContent = "Changer mon mot de passe";
+          bouton.textContent = tr("Changer mon mot de passe");
           erreur(f, "");
           f.code.focus();
           return;
         }
-        if (!/^\d{6}$/.test(f.code.value.trim())) return erreur(f, "Le code a 6 chiffres. Tu le trouves dans l'e-mail.");
-        if (!motDePasseValide(f.mdp.value)) return erreur(f, "Ton mot de passe doit avoir au moins 8 caractères.");
+        if (!/^\d{6}$/.test(f.code.value.trim())) return erreur(f, tr("Le code a 6 chiffres. Tu le trouves dans l'e-mail."));
+        if (!motDePasseValide(f.mdp.value)) return erreur(f, tr("Ton mot de passe doit avoir au moins 8 caractères."));
         await nouveauMotDePasse(f.email.value, f.code.value, f.mdp.value);
         erreur(f, "");
         await apres("");

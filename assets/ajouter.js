@@ -1,4 +1,5 @@
 // Page « Ajouter un événement » : connexion au compte Lokal, puis le formulaire (mêmes règles que l'appli).
+import { tr } from "./langue.js";
 import { CATEGORIES, svgIcone, aujourdhuiBelgique, ajouterJours, pastilleDate, lireLieux, chercherLieux, libelleLieu, codePostalDuLieu } from "./lokal.js";
 import { sb, moi, seDeconnecter } from "./compte.js";
 import { $, erreur, occupe, brancherConnexion } from "./connexion.js";
@@ -80,7 +81,7 @@ async function chargerProfils() {
     profils = [];
   }
   const sel = form.createur;
-  sel.replaceChildren(new Option("Choisis…", ""), new Option(`Moi (${compte.nom})`, "moi"), ...profils.map((p) => new Option(String(p.nom), String(p.id))));
+  sel.replaceChildren(new Option(tr("Choisis…"), ""), new Option(tr("Moi ({1})", [compte.nom]), "moi"), ...profils.map((p) => new Option(String(p.nom), String(p.id))));
   $("#ligne-profil").hidden = profils.length === 0;
   // « + Créer un événement » depuis l'espace créateur (Profil) : ce profil est déjà choisi.
   const demande = new URLSearchParams(location.search).get("profil");
@@ -145,7 +146,7 @@ verifierALaSortie(champVillage, async (v) => {
   await new Promise((ok) => setTimeout(ok, 160)); // le temps de choisir dans la liste
   if (lieuChoisi || !v.trim()) return "";
   const ls = await chargerLieux().catch(() => null);
-  return ls && !chercherLieux(v, ls, 1).length ? "Village introuvable en Belgique. Choisis-le dans la liste proposée." : "";
+  return ls && !chercherLieux(v, ls, 1).length ? tr("Village introuvable en Belgique. Choisis-le dans la liste proposée.") : "";
 }, { apres: $(".village-f") });
 champVillage.addEventListener("keydown", (e) => {
   const options = [...listeVillages.querySelectorAll("button")];
@@ -169,7 +170,7 @@ const majSerie = () => {
   const note = $("#note-serie");
   if (r && form.date.value) {
     const n = datesSerie(form.date.value, r, form.jusqua.value || ajouterJours(form.date.value, DUREE_SERIE_JOURS)).length;
-    note.textContent = `${n} date${n > 1 ? "s" : ""} seront publiées (26 au maximum). Chacune se modifie ou s'annule ensuite à part, dans l'appli.`;
+    note.textContent = n > 1 ? tr("{1} dates seront publiées (26 au maximum). Chacune se modifie ou s'annule ensuite à part, dans l'appli.", [n]) : tr("1 date sera publiée. Elle se modifie ou s'annule ensuite dans l'appli.");
     note.hidden = false;
   } else note.hidden = true;
 };
@@ -178,25 +179,25 @@ form.jusqua.addEventListener("change", majSerie);
 form.date.addEventListener("change", () => { majSerie(); apercu(); });
 
 // Prix
-const lignesPrix = [{ nom: "Entrée", montant: "" }];
+const lignesPrix = [{ nom: tr("Entrée"), montant: "" }];
 function dessinerPrix() {
   const zone = $("#prix");
   zone.replaceChildren(
     ...lignesPrix.map((p, i) => {
       const d = document.createElement("div");
       d.className = "ligne-prix";
-      const nom = Object.assign(document.createElement("input"), { className: "champ", value: p.nom, maxLength: 30, placeholder: "Entrée" });
-      nom.setAttribute("aria-label", "Nom du prix");
+      const nom = Object.assign(document.createElement("input"), { className: "champ", value: p.nom, maxLength: 30, placeholder: tr("Entrée") });
+      nom.setAttribute("aria-label", tr("Nom du prix"));
       const montant = Object.assign(document.createElement("input"), { className: "champ", value: p.montant, inputMode: "decimal", placeholder: "0" });
-      montant.setAttribute("aria-label", "Montant en euros");
+      montant.setAttribute("aria-label", tr("Montant en euros"));
       nom.addEventListener("input", () => (p.nom = nom.value));
       montant.addEventListener("input", () => (p.montant = montant.value));
       d.append(nom, montant);
       // S3 : un montant qui n'est pas un nombre est signalé en quittant la case.
-      queueMicrotask(() => verifierALaSortie(montant, (v) => (v.trim() && !(Number.isFinite(Number(v.trim().replace(",", "."))) && Number(v.trim().replace(",", ".")) >= 0) ? "Ce prix n'est pas un nombre (ex. : 5 ou 2,50)." : ""), { apres: d }));
+      queueMicrotask(() => verifierALaSortie(montant, (v) => (v.trim() && !(Number.isFinite(Number(v.trim().replace(",", "."))) && Number(v.trim().replace(",", ".")) >= 0) ? tr("Ce prix n'est pas un nombre (ex. : 5 ou 2,50).") : ""), { apres: d }));
       if (lignesPrix.length > 1) {
         const x = Object.assign(document.createElement("button"), { type: "button", className: "retirer", textContent: "×" });
-        x.setAttribute("aria-label", "Retirer ce prix");
+        x.setAttribute("aria-label", tr("Retirer ce prix"));
         x.addEventListener("click", () => { lignesPrix.splice(i, 1); dessinerPrix(); });
         d.append(x);
       } else d.append(document.createElement("span"));
@@ -218,8 +219,8 @@ const majCases = () => {
   form.groupe.disabled = prive;
   $("#ligne-groupe").hidden = prive || !(form.groupe.checked || form.cacher.checked);
   $("#detail-groupe").textContent = form.cacher.checked
-    ? "Avec une adresse cachée, on te demande à rejoindre et tu acceptes chaque personne."
-    : "Ex. : il manque 2 joueurs pour le quiz. Chacun rejoint le groupe en un geste.";
+    ? tr("Avec une adresse cachée, on te demande à rejoindre et tu acceptes chaque personne.")
+    : tr("Ex. : il manque 2 joueurs pour le quiz. Chacun rejoint le groupe en un geste.");
 };
 ["prive", "cacher", "groupe"].forEach((n) => form[n].addEventListener("change", majCases));
 
@@ -245,11 +246,11 @@ async function reduire(f) {
   c.width = l;
   c.height = h;
   c.getContext("2d").drawImage(img, 0, 0, l, h);
-  return new Promise((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error("Image illisible"))), "image/jpeg", 0.85));
+  return new Promise((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error(tr("Image illisible")))), "image/jpeg", 0.85));
 }
 async function prendreFichier(f) {
-  if (!f || !/^image\/(jpeg|png|webp)$/.test(f.type)) return erreur(form, "Choisis une image (JPEG, PNG ou WebP).");
-  if (f.size > 15 * 1024 * 1024) return erreur(form, "Cette image est trop lourde (15 Mo au maximum).");
+  if (!f || !/^image\/(jpeg|png|webp)$/.test(f.type)) return erreur(form, tr("Choisis une image (JPEG, PNG ou WebP)."));
+  if (f.size > 15 * 1024 * 1024) return erreur(form, tr("Cette image est trop lourde (15 Mo au maximum)."));
   try {
     affiche = await reduire(f);
     envoiAffiche = televerserAffiche(affiche).catch(() => null);
@@ -261,7 +262,7 @@ async function prendreFichier(f) {
     depot.hidden = true;
     erreur(form, "");
   } catch {
-    erreur(form, "Cette image ne s'ouvre pas. Essaie avec une autre.");
+    erreur(form, tr("Cette image ne s'ouvre pas. Essaie avec une autre."));
   }
 }
 fichier.addEventListener("change", () => prendreFichier(fichier.files[0]));
@@ -278,11 +279,11 @@ $("#retirer-affiche").addEventListener("click", () => {
 
 // Aperçu de la carte de l'événement
 function apercu() {
-  $("#ap-titre").textContent = form.titre.value.trim() || "Ton titre ici";
+  $("#ap-titre").textContent = form.titre.value.trim() || tr("Ton titre ici");
   const lieu = form.lieu.value.trim();
   const village = champVillage.value.trim();
-  $("#ap-lieu").textContent = form.cacher.checked ? village || "Ton village" : [lieu, village].filter(Boolean).join(" · ") || "Ton village";
-  $("#ap-date").textContent = form.date.value ? pastilleDate({ date: form.date.value, heure: form.heure.value, dateFin: form.dateFin.value > form.date.value ? form.dateFin.value : null }, aujourdhui) : "Date";
+  $("#ap-lieu").textContent = form.cacher.checked ? village || tr("Ton village") : [lieu, village].filter(Boolean).join(" · ") || tr("Ton village");
+  $("#ap-date").textContent = form.date.value ? pastilleDate({ date: form.date.value, heure: form.heure.value, dateFin: form.dateFin.value > form.date.value ? form.dateFin.value : null }, aujourdhui) : tr("Date");
   const ico = $("#ap-ico");
   const cat = categorie || "autre";
   ico.style.background = categorie ? CATEGORIES[cat].couleur : "#C9CCD3";
@@ -300,7 +301,7 @@ form.addEventListener("submit", (ev) => {
     lieu: form.lieu.value, rue: form.rue.value, numero: form.numero.value, codePostal: "",
     heureFin: form.heureFin.value, dateFin: form.dateFin.value, payant: form.payant.checked, prix: lignesPrix, description: form.description.value,
   };
-  const pb = profils.length && !form.createur.value ? { message: "Choisis le profil avec lequel publier.", champ: "createur" } : verifier(s);
+  const pb = profils.length && !form.createur.value ? { message: tr("Choisis le profil avec lequel publier."), champ: "createur" } : verifier(s);
   if (pb) {
     erreur(form, pb.message);
     if (["heureFin", "dateFin", "prix"].includes(pb.champ)) $("#plus").open = true;
@@ -329,7 +330,7 @@ async function publier(s) {
     if (!pos) pos = await positionDepuisAdresse({ village: choisi ? choisi.nom : village, rue: s.rue, numero: s.numero, codePostal: s.codePostal }, liste);
     if (!pos) {
       champVillage.classList.add("faux");
-      return erreur(form, "On ne trouve pas ce village en Belgique. Vérifie l'orthographe.");
+      return erreur(form, tr("On ne trouve pas ce village en Belgique. Vérifie l'orthographe."));
     }
     const prive = form.prive.checked;
     const cache = form.cacher.checked && !prive;
@@ -337,7 +338,7 @@ async function publier(s) {
     if (cache) {
       const c0 = choisi ?? (await positionDepuisAdresse({ village, rue: "", numero: "", codePostal: s.codePostal }, liste));
       // Jamais le point exact en public : sans centre du village, on ne publie pas.
-      if (!c0) return erreur(form, "On ne trouve pas le centre de ce village pour cacher l'adresse. Choisis le village dans la liste.");
+      if (!c0) return erreur(form, tr("On ne trouve pas le centre de ce village pour cacher l'adresse. Choisis le village dans la liste."));
       centre = c0;
     }
     let photo = null;
@@ -382,9 +383,9 @@ async function publier(s) {
     }
     $("#t-pub").textContent = s.titre.trim();
     $("#pub-detail").textContent = [
-      serie ? `Série publiée : ${dates.length} dates.` : "Ton événement est sur la carte.",
-      premier.certifie ? "Il est marqué « Certifié »." : "",
-      premier.prive ? "Il est privé : invite tes amis depuis l'appli." : "",
+      serie ? tr("Série publiée : {1} dates.", [dates.length]) : tr("Ton événement est sur la carte."),
+      premier.certifie ? tr("Il est marqué « Certifié ».") : "",
+      premier.prive ? tr("Il est privé : invite tes amis depuis l'appli.") : "",
       messageApresCompte,
     ].filter(Boolean).join(" ");
     messageApresCompte = "";
@@ -402,7 +403,7 @@ $("#encore").addEventListener("click", () => {
   lieuChoisi = null;
   affiche = null;
   envoiAffiche = null;
-  lignesPrix.splice(0, lignesPrix.length, { nom: "Entrée", montant: "" });
+  lignesPrix.splice(0, lignesPrix.length, { nom: tr("Entrée"), montant: "" });
   form.querySelectorAll(".type-btn").forEach((x) => x.setAttribute("aria-pressed", "false"));
   $("#prix").hidden = true;
   $("#apercu-affiche").hidden = true;
@@ -424,7 +425,7 @@ try {
   // Supabase pas chargé : message ci-dessous
 }
 demarrer().catch(() => {
-  $("#chargement").textContent = "La page ne se charge pas. Vérifie ta connexion et recharge la page.";
+  $("#chargement").textContent = tr("La page ne se charge pas. Vérifie ta connexion et recharge la page.");
 });
 
 // ================= Déjà un lien ? =================
@@ -441,7 +442,7 @@ fLien.addEventListener("submit", async (ev) => {
   const dire = (t) => ((err.textContent = t), (err.hidden = !t));
   if (!lienEnvoyable(lien)) {
     fLien.lien.classList.add("faux");
-    return dire("Colle l'adresse complète de la page, qui commence par https://");
+    return dire(tr("Colle l'adresse complète de la page, qui commence par https://"));
   }
   fLien.lien.classList.remove("faux");
   dire("");
@@ -453,7 +454,7 @@ fLien.addEventListener("submit", async (ev) => {
     fLien.reset();
     merci.hidden = false;
   } catch (e) {
-    dire(e?.code === "P0001" && e.message ? e.message : "Le lien n'est pas parti. Vérifie ta connexion et réessaie.");
+    dire(e?.code === "P0001" && e.message ? e.message : tr("Le lien n'est pas parti. Vérifie ta connexion et réessaie."));
   } finally {
     bouton.disabled = false;
   }

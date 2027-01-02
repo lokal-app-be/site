@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://ggubfbpiqmbzakyywezf.supabase.co; connect-src 'self' https://ggubfbpiqmbzakyywezf.supabase.co https://nominatim.openstreetmap.org; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex">
+<title>Evenement toevoegen · Lokal</title>
+<meta name="description" content="Publiceer je evenement op Lokal via de site, met je Lokal-account: het verschijnt meteen op de kaart.">
+<link rel="canonical" href="https://lokalapp.be/nl/ajouter">
+<link rel="alternate" hreflang="fr" href="https://lokalapp.be/ajouter">
+<link rel="alternate" hreflang="nl" href="https://lokalapp.be/nl/ajouter">
+<link rel="alternate" hreflang="en" href="https://lokalapp.be/en/ajouter">
+<link rel="alternate" hreflang="x-default" href="https://lokalapp.be/ajouter">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lokal">
+<meta property="og:locale" content="nl_BE">
+<meta property="og:url" content="https://lokalapp.be/nl/ajouter">
+<meta property="og:title" content="Evenement toevoegen · Lokal">
+<meta property="og:description" content="Publiceer je evenement op Lokal via de site, met je Lokal-account: het verschijnt meteen op de kaart.">
+<meta property="og:image" content="https://lokalapp.be/partage.png">
+<link rel="preload" href="/assets/polices/rubik-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/assets/images/icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/images/icone-180.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/pages.css">
+<link rel="stylesheet" href="/assets/ajouter.css">
+<script src="/assets/supabase/supabase-2.119.0.js" defer></script>
+<script type="module" src="/assets/page.js"></script>
+<script type="module" src="/assets/ajouter.js"></script>
+</head>
+<body>
+
+<header class="tete cadre">
+  <a class="marque" href="/nl/" aria-label="Lokal, startpagina"><img src="/assets/images/lokal.png" width="360" height="114" alt="Lokal."></a>
+  <nav class="nav" aria-label="Menu">
+    <a class="lien" href="/nl/#carte">De kaart</a>
+    <a class="lien" href="/nl/organisateurs">Organisatoren</a>
+    <a class="lien" href="/nl/communes">Gemeenten en zalen</a>
+    <span class="bientot petit">Binnenkort op Android en iPhone</span>
+    <span class="langues" translate="no" role="group" aria-label="Langue · Taal · Language"><a href="/ajouter" hreflang="fr" lang="fr" title="Français" data-langue="fr">FR</a><i aria-hidden="true">·</i><b lang="nl" aria-current="true" title="Nederlands">NL</b><i aria-hidden="true">·</i><a href="/en/ajouter" hreflang="en" lang="en" title="English" data-langue="en">EN</a></span>
+    <a class="btn petit lien-compte" href="/nl/compte" id="lien-compte">Aanmelden</a>
+  </nav>
+</header>
+
+<main class="page cadre">
+<div class="page-tete">
+  <p class="kicker">Ben jij de organisator?</p>
+  <h1>Evenement toevoegen</h1>
+  <p class="intro">Dezelfde velden als in de app. Je evenement verschijnt meteen op de kaart en in de app.</p>
+</div>
+<!-- Les 3 façons d'ajouter un événement, comme sur la page Organisateurs (Arnaud, 3 déc. 2026). -->
+<nav class="facons" aria-label="Drie manieren om je evenement toe te voegen">
+  <div class="facon off"><span class="num">1</span><span><b>Affiche scannen</b><small>Binnenkort in de app</small></span></div>
+  <a class="facon" href="#formulaire"><span class="num">2</span><span><b>Met de hand toevoegen</b><small>Het formulier hieronder</small></span></a>
+  <a class="facon" href="#lien-propose"><span class="num">3</span><span><b>Een link plakken</b><small>Wij voegen het voor je toe</small></span></a>
+</nav>
+<div class="ajout-grille" id="ajout">
+  <p class="bloc chargement" id="chargement" role="status">Even geduld…</p>
+
+  <!-- 1. Connexion (le même compte que dans l'appli) -->
+  <section class="bloc carte-compte" id="connexion" hidden aria-labelledby="t-cnx">
+    <h2 class="cs-titre" id="t-cnx">Meld je eerst aan</h2>
+    <p class="intro">Met je Lokal-account, dezelfde als in de app.</p>
+<!-- F1 (Arnaud, 29 déc. 2026) : « Continuer avec Facebook » caché tant que Meta n'a pas vérifié l'entreprise (seul Arnaud peut s'y connecter). Retirer « hidden » pour le remettre. -->
+    <div class="cs-boutons"><button class="btn" type="button" data-fournisseur="google">Doorgaan met Google</button><button class="btn sec" type="button" data-fournisseur="facebook" hidden>Doorgaan met Facebook</button></div>
+    <p class="ou"><span>of met je e-mail</span></p>
+    <form class="champs" id="f-cnx" novalidate>
+      <label class="f"><span>E-mail</span><input class="champ" name="email" type="email" autocomplete="email" maxlength="80" required></label>
+      <label class="f"><span>Wachtwoord</span><input class="champ" name="mdp" type="password" autocomplete="current-password" maxlength="72" required></label>
+      <p class="erreur" role="alert" hidden></p>
+      <div class="f-bas"><button class="btn" type="submit">Aanmelden</button><button class="lien-btn" type="button" data-vers="oubli">Wachtwoord vergeten?</button></div>
+    </form>
+    <p class="note-f">Nog geen account? <button class="lien-btn" type="button" data-vers="creer">Maak er hier een aan in één minuut</button></p>
+  </section>
+
+  <!-- 2. Créer un compte -->
+  <section class="bloc carte-compte" id="creer" hidden aria-labelledby="t-creer">
+    <h2 class="cs-titre" id="t-creer">Maak je account aan</h2>
+    <form class="champs" id="f-creer" novalidate>
+      <div class="f-ligne"><label class="f"><span>Voornaam</span><input class="champ" name="prenom" maxlength="24" autocomplete="given-name"></label><label class="f"><span>Achternaam</span><input class="champ" name="nom" maxlength="30" autocomplete="family-name"></label></div>
+      <p class="note-f">Je voornaam en achternaam blijven privé. Anderen zien je gebruikersnaam, of je voornaam en de eerste letter van je achternaam.</p>
+      <label class="f"><span>Gebruikersnaam (niet verplicht)</span><input class="champ" name="pseudo" maxlength="24" autocomplete="off" placeholder="bv.: lulu_bure"></label>
+      <label class="f"><span>E-mail</span><input class="champ" name="email" type="email" maxlength="80" autocomplete="email" placeholder="jij@voorbeeld.be"></label>
+      <label class="f"><span>Wachtwoord</span><input class="champ" name="mdp" type="password" maxlength="72" autocomplete="new-password" placeholder="Minstens 8 tekens"></label>
+      <p class="note-f">Lokal is toegankelijk vanaf 13 jaar. Door je account aan te maken, aanvaard je de <a href="/nl/infos-legales#conditions" target="_blank" rel="noopener">gebruiksvoorwaarden</a> en het <a href="/nl/infos-legales#confidentialite" target="_blank" rel="noopener">privacybeleid</a>.</p>
+      <p class="erreur" role="alert" hidden></p>
+      <div class="f-bas"><button class="btn" type="submit">Mijn account aanmaken</button><button class="lien-btn" type="button" data-vers="connexion">Ik heb al een account</button></div>
+    </form>
+  </section>
+
+  <!-- 3. Code reçu par e-mail -->
+  <section class="bloc carte-compte" id="code" hidden aria-labelledby="t-code">
+    <h2 class="cs-titre" id="t-code">Bevestig je e-mail</h2>
+    <p class="intro">We hebben je een code van 6 cijfers gestuurd. Kijk ook bij je ongewenste berichten.</p>
+    <form class="champs" id="f-code" novalidate>
+      <label class="f"><span>Code ontvangen per e-mail</span><input class="champ code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+      <p class="erreur" role="alert" hidden></p>
+      <div class="f-bas"><button class="btn" type="submit">Bevestigen</button><button class="lien-btn" type="button" id="renvoyer">Nieuwe code sturen</button><button class="lien-btn" type="button" data-vers="creer">Ander e-mailadres</button></div>
+    </form>
+  </section>
+
+  <!-- 4. Mot de passe oublié -->
+  <section class="bloc carte-compte" id="oubli" hidden aria-labelledby="t-oubli">
+    <h2 class="cs-titre" id="t-oubli">Wachtwoord vergeten</h2>
+    <form class="champs" id="f-oubli" novalidate>
+      <label class="f"><span>E-mail van je account</span><input class="champ" name="email" type="email" maxlength="80" autocomplete="email"></label>
+      <div class="oubli-suite" hidden>
+        <label class="f"><span>Code ontvangen per e-mail</span><input class="champ code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+        <label class="f"><span>Nieuw wachtwoord</span><input class="champ" name="mdp" type="password" maxlength="72" autocomplete="new-password" placeholder="Minstens 8 tekens"></label>
+      </div>
+      <p class="erreur" role="alert" hidden></p>
+      <div class="f-bas"><button class="btn" type="submit">Een code ontvangen</button><button class="lien-btn" type="button" data-vers="connexion">Terug</button></div>
+    </form>
+  </section>
+
+  <!-- 5. Le formulaire -->
+  <form class="bloc formulaire" id="formulaire" hidden novalidate aria-label="Je evenement">
+    <div class="connecte"><span>Aangemeld · <b id="mon-nom"></b></span><button class="lien-btn" type="button" id="deconnexion">Afmelden</button></div>
+    <label class="f" id="ligne-profil" hidden><span>Publiceren als</span><select class="champ" name="createur" id="createur"></select></label>
+    <label class="f"><span>Titel</span><input class="champ" name="titre" maxlength="60" placeholder="Bv.: Balletjesavond van de club"></label>
+    <div class="f" data-champ="categorie"><span>Soort uitstap</span><div class="types" role="group" aria-label="Soort uitstap"><button type="button" class="type-btn" data-cat="culture" aria-pressed="false"><span class="ico petit" data-icone="culture"></span>Cultuur</button><button type="button" class="type-btn" data-cat="fete" aria-pressed="false"><span class="ico petit" data-icone="fete"></span>Feest</button><button type="button" class="type-btn" data-cat="jeux" aria-pressed="false"><span class="ico petit" data-icone="jeux"></span>Spelletjes</button><button type="button" class="type-btn" data-cat="sport" aria-pressed="false"><span class="ico petit" data-icone="sport"></span>Sport</button><button type="button" class="type-btn" data-cat="autre" aria-pressed="false"><span class="ico petit" data-icone="autre"></span>Andere</button></div></div>
+    <div class="f-ligne"><label class="f"><span>Datum</span><input class="champ" name="date" type="date"></label><label class="f"><span>Beginuur</span><input class="champ" name="heure" type="time" value="20:00"></label></div>
+    <div class="f village-f"><label class="f" for="village"><span>Dorp of stad</span></label>
+      <input class="champ" id="village" name="village" autocomplete="off" maxlength="60" placeholder="Tellin" role="combobox" aria-expanded="false" aria-controls="villages" aria-autocomplete="list">
+      <ul class="villages" id="villages" role="listbox" hidden></ul></div>
+    <label class="f"><span>Plaats (niet verplicht)</span><input class="champ" name="lieu" maxlength="50" placeholder="Bv.: Dorpszaal"></label>
+    <div class="f-ligne adresse"><label class="f"><span>Straat (niet verplicht)</span><input class="champ" name="rue" maxlength="60" autocomplete="address-line1" placeholder="Stationsstraat"></label><label class="f"><span>Nummer</span><input class="champ" name="numero" maxlength="8" placeholder="12"></label></div>
+    <label class="case" id="case-cacher"><input type="checkbox" role="switch" name="cacher"><span class="inter" aria-hidden="true"><i></i></span><span><b>Adres verbergen</b><small>Standaard ziet iedereen het. Als je het verbergt, zien anderen alleen het dorp, en beslis jij zelf wie het krijgt.</small></span></label>
+
+    <details class="plus" id="plus">
+      <summary>Meer details</summary>
+      <div class="plus-corps">
+        <div class="f-ligne"><label class="f"><span>Einduur</span><input class="champ" name="heureFin" type="time"></label><label class="f"><span>Einddatum (meerdere dagen)</span><input class="champ" name="dateFin" type="date"></label></div>
+        <div class="f-ligne"><label class="f"><span>Herhalen</span><select class="champ" name="repeter" id="repeter"></select></label><label class="f" id="ligne-jusqua" hidden><span>Tot en met</span><input class="champ" name="jusqua" type="date"></label></div>
+        <p class="note-f" id="note-serie" hidden></p>
+        <label class="case"><input type="checkbox" role="switch" name="payant"><span class="inter" aria-hidden="true"><i></i></span><span><b>Betalende toegang</b><small>Anders wordt het evenement als gratis getoond.</small></span></label>
+        <div class="prix" id="prix" hidden data-champ="prix"></div>
+        <button class="lien-btn" type="button" id="ajouter-prix" hidden>+ Nog een prijs toevoegen (bv.: kinderen, voorverkoop)</button>
+        <div class="f"><span>Affiche (niet verplicht)</span>
+          <label class="depot" id="depot"><input type="file" accept="image/jpeg,image/png,image/webp" id="fichier" class="cache"><b>Zet je affiche hier neer</b><small>of</small><span class="btn sec">Kies een afbeelding</span></label>
+          <div class="apercu-affiche" id="apercu-affiche" hidden><img alt="Je affiche"><button class="lien-btn" type="button" id="retirer-affiche">Affiche verwijderen</button></div>
+        </div>
+        <label class="f"><span>Beschrijving</span><textarea class="champ" name="description" rows="4" maxlength="2000" placeholder="Wat je te wachten staat, wat je moet meebrengen…"></textarea></label>
+        <label class="case" id="case-groupe"><input type="checkbox" role="switch" name="groupe"><span class="inter" aria-hidden="true"><i></i></span><span><b>Ik zoek mensen om een groep aan te vullen</b><small id="detail-groupe">Bv.: er ontbreken 2 spelers voor de quiz. Iedereen sluit met één tik aan bij de groep.</small></span></label>
+        <div class="f-ligne" id="ligne-groupe" hidden><label class="f"><span>Grootte van de groep</span><input class="champ" name="taille" type="number" min="2" max="30" value="4"></label><label class="f"><span>Al aanwezig</span><input class="champ" name="deja" type="number" min="1" max="29" value="2"></label></div>
+        <label class="case"><input type="checkbox" role="switch" name="prive"><span class="inter" aria-hidden="true"><i></i></span><span><b>🔒 Privé-evenement</b><small>Alleen de vrienden die je uitnodigt zien het (niet op de kaart van anderen). Dit kan achteraf niet meer veranderd worden. Je nodigt je vrienden uit via de app.</small></span></label>
+      </div>
+    </details>
+
+    <p class="erreur" role="alert" hidden></p>
+    <div class="f-bas"><button class="btn" type="submit" id="publier">Publiceren</button><span class="note-f">Door te publiceren bevestig je dat de info klopt.</span></div>
+  </form>
+
+  <!-- 5b. Déjà un lien ? En bas de la page, sous le formulaire, comme l'appli (capture d'Arnaud du 2 déc.) (module lien, « ok module lien » d'Arnaud du 2 déc. 2026, mêmes textes que l'appli) -->
+  <section class="bloc lien-propose" id="lien-propose" hidden aria-labelledby="t-lien">
+    <h2 class="cs-titre" id="t-lien">Heb je al een link?</h2>
+    <p class="intro">Heb je al een link naar je evenement (Facebook, website…)? Plak hem, we voegen het toe in de dagen daarna.</p>
+    <form class="lien-ligne" id="f-lien" novalidate>
+      <input class="champ" name="lien" type="url" inputmode="url" maxlength="500" placeholder="https://…" aria-label="Link naar je evenement" autocomplete="url">
+      <button class="btn" type="submit">Link versturen</button>
+    </form>
+    <p class="erreur" role="alert" hidden></p>
+    <p class="merci" role="status" hidden>Bedankt! We voegen het toe in de dagen daarna.</p>
+  </section>
+
+
+  <!-- 6. Publié -->
+  <section class="bloc carte-compte" id="publie" hidden aria-labelledby="t-pub" tabindex="-1">
+    <p class="kicker">Het is gepubliceerd!</p>
+    <h2 class="cs-titre" id="t-pub"></h2>
+    <p class="intro" id="pub-detail"></p>
+    <div class="f-bas"><a class="btn" href="/nl/#carte">Bekijk de kaart</a><button class="btn sec" type="button" id="encore">Nog een evenement toevoegen</button></div>
+  </section>
+
+  <aside class="bloc apercu-ev" id="apercu" hidden aria-label="Voorbeeld">
+    <h2 class="cs-titre">Voorbeeld op de kaart</h2>
+    <div class="evc"><span class="ico" id="ap-ico" data-icone="autre"></span><div class="evc-t"><div class="pills"><span class="pdate" id="ap-date"></span><span class="certif">✓ Officieel</span></div><b id="ap-titre">Je titel hier</b><small id="ap-lieu">Je dorp</small></div></div>
+    <p class="note-f">Dit is de kaart die mensen zullen zien op de site en in de app.</p>
+  </aside>
+</div>
+</main>
+
+<footer class="pied cadre">
+  <div class="pied-grille">
+    <div class="pied-marque">
+      <img src="/assets/images/lokal.png" width="360" height="114" alt="Lokal.">
+      <p>Je Lokal-agenda op zak. Alle uitstappen in je buurt, in België.</p>
+    </div>
+    <div><h2>De app</h2><ul><li><span>Binnenkort op Android en iPhone</span></li><li><a href="/nl/#carte">De kaart</a></li></ul></div>
+    <div><h2>Organisatoren</h2><ul><li><a href="/nl/organisateurs">Evenement toevoegen</a></li><li><a href="/nl/communes">Gemeenten en zalen</a></li><li><a href="mailto:contact@lokalapp.be">contact@lokalapp.be</a></li></ul></div>
+    <div><h2>Info</h2><ul><li><a href="/nl/compte">Profiel</a></li><li><a href="/nl/supprimer-compte">Mijn account verwijderen</a></li></ul></div>
+  </div>
+  <div class="bas"><span>© 2026 Lokal · Kaart © OpenStreetMap-bijdragers</span><a class="lien-legal" href="/nl/infos-legales">Juridische informatie</a><button class="haut" id="haut" type="button"><span class="rond petit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></span>Terug naar boven</button></div>
+</footer>
+
+</body>
+</html>

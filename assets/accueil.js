@@ -1,4 +1,5 @@
 // Accueil de lokalapp.be : le carrousel, puis la carte des événements (MapLibre + OpenFreeMap) et la fiche d'un événement.
+import { tr } from "./langue.js";
 import {
   SUPABASE_URL, SUPABASE_CLE, TELLIN, CATEGORIES, COLONNES, svgIcone, depuisLigne, ecarter,
   aujourdhuiBelgique, periode, dansPeriode, pastilleDate, bientot, formatJour, texteEntree, texteQuand,
@@ -35,7 +36,7 @@ diapos.forEach((d, i) => {
   const b = el("button", "point");
   b.type = "button";
   b.setAttribute("role", "tab");
-  b.setAttribute("aria-label", `Diapositive ${i + 1} sur ${diapos.length}`);
+  b.setAttribute("aria-label", tr("Diapositive {1} sur {2}", [i + 1, diapos.length]));
   b.addEventListener("click", () => allerDiapo(i));
   points.append(b);
 });
@@ -142,7 +143,7 @@ async function chargerEvenements() {
   const debut = p.jours[0];
   const fin = p.jours[p.jours.length - 1];
   evenementsPrets = false;
-  etat("Chargement des sorties…", { charge: true });
+  etat(tr("Chargement des sorties…"), { charge: true });
   try {
     const q = new URLSearchParams({
       select: COLONNES,
@@ -162,14 +163,14 @@ async function chargerEvenements() {
     evenements = lignes.map(depuisLigne).filter((e) => Number.isFinite(e.lat) && Number.isFinite(e.lng) && dansPeriode(e, p));
     evenementsPrets = true;
     afficherSurCarte();
-    etat(evenements.length ? "" : `Pas encore de sortie ${quandPeriode()} sur Lokal.`);
+    etat(evenements.length ? "" : tr("Pas encore de sortie {1} sur Lokal.", [quandPeriode()]));
     if (communeEnAttente) {
       const c = communeEnAttente;
       communeEnAttente = null;
       ouvrirCommune(c, { cadrer: false });
     }
   } catch {
-    if (n === demande) etat("Les sorties n'ont pas pu être chargées. Réessaie dans un moment.");
+    if (n === demande) etat(tr("Les sorties n'ont pas pu être chargées. Réessaie dans un moment."));
   }
 }
 
@@ -217,7 +218,7 @@ const PROCHAINEMENT = [
 let essaisCarte = 0;
 async function demarrerCarte() {
   if (!window.maplibregl) {
-    etat("La carte n'a pas pu s'afficher sur ce navigateur.");
+    etat(tr("La carte n'a pas pu s'afficher sur ce navigateur."));
     return;
   }
   const ml = window.maplibregl;
@@ -227,9 +228,9 @@ async function demarrerCarte() {
     prep = await preparerStyle();
   } catch {
     // Réseau coupé : la carte réessaie toute seule, 3 fois au plus, toutes les 5 secondes.
-    etat("La carte n'a pas pu s'afficher. Nouvel essai dans un moment…");
+    etat(tr("La carte n'a pas pu s'afficher. Nouvel essai dans un moment…"));
     if (++essaisCarte < 3) setTimeout(() => ((demarree = false), demarrer()), 5000);
-    else etat("La carte n'a pas pu s'afficher. Recharge la page dans un moment.");
+    else etat(tr("La carte n'a pas pu s'afficher. Recharge la page dans un moment."));
     return;
   }
   const souris = matchMedia("(pointer: fine)").matches;
@@ -248,13 +249,13 @@ async function demarrerCarte() {
     // Sur ordinateur, la molette fait défiler la page ; Ctrl + molette zoome la carte.
     cooperativeGestures: souris,
     locale: {
-      "CooperativeGesturesHandler.WindowsHelpText": "Utilise Ctrl + molette pour zoomer sur la carte",
-      "CooperativeGesturesHandler.MacHelpText": "Utilise ⌘ + molette pour zoomer sur la carte",
-      "CooperativeGesturesHandler.MobileHelpText": "Utilise deux doigts pour déplacer la carte",
-      "AttributionControl.ToggleAttribution": "Afficher les crédits",
-      "ScrollZoomBlocker.CtrlMessage": "Utilise Ctrl + molette pour zoomer sur la carte",
-      "ScrollZoomBlocker.CmdMessage": "Utilise ⌘ + molette pour zoomer sur la carte",
-      "TouchPanBlocker.Message": "Utilise deux doigts pour déplacer la carte",
+      "CooperativeGesturesHandler.WindowsHelpText": tr("Utilise Ctrl + molette pour zoomer sur la carte"),
+      "CooperativeGesturesHandler.MacHelpText": tr("Utilise ⌘ + molette pour zoomer sur la carte"),
+      "CooperativeGesturesHandler.MobileHelpText": tr("Utilise deux doigts pour déplacer la carte"),
+      "AttributionControl.ToggleAttribution": tr("Afficher les crédits"),
+      "ScrollZoomBlocker.CtrlMessage": tr("Utilise Ctrl + molette pour zoomer sur la carte"),
+      "ScrollZoomBlocker.CmdMessage": tr("Utilise ⌘ + molette pour zoomer sur la carte"),
+      "TouchPanBlocker.Message": tr("Utilise deux doigts pour déplacer la carte"),
     },
   });
   carte.on("zoomend", majZoom);
@@ -270,7 +271,7 @@ async function demarrerCarte() {
     });
     carte.addLayer({
       id: "prochainement", type: "symbol", source: "prochainement", maxzoom: 9.5,
-      layout: { "text-field": "Prochainement", "text-font": ["Noto Sans Italic"], "text-size": 15, "text-allow-overlap": true, "text-ignore-placement": true },
+      layout: { "text-field": tr("Prochainement"), "text-font": ["Noto Sans Italic"], "text-size": 15, "text-allow-overlap": true, "text-ignore-placement": true },
       paint: { "text-color": "#5B6275" },
     });
 
@@ -377,7 +378,7 @@ function carteProche(e, { depuisGroupe = false } = {}) {
   const t = el("div", "evc-t");
   const p = el("div", "pills");
   p.append(el("span", "pdate", pastilleDate(e, aujourdhui)));
-  if (e.certifie) p.append(el("span", "certif", "✓ Certifié"));
+  if (e.certifie) p.append(el("span", "certif", tr("✓ Certifié")));
   t.append(p, el("b", "", e.titre), el("small", "", [e.lieu, e.village].filter(Boolean).join(" · ")));
   b.append(ico(e.categorie), t);
   b.addEventListener("click", () => ouvrirFiche(e, { deplacer: !depuisGroupe, depuisGroupe }));
@@ -390,23 +391,23 @@ function noteNonCertifie(e) {
   let detail;
   let explication;
   if (e.source === "agenda") {
-    detail = e.sourceNom || (bxl ? "agenda de Bruxelles" : "agenda de la commune");
+    detail = e.sourceNom || (bxl ? tr("agenda de Bruxelles") : tr("agenda de la commune"));
     explication = bxl
-      ? "Cet événement vient de l'agenda en ligne de Bruxelles (visit.brussels, données ouvertes). Lokal le reprend automatiquement."
-      : "Cet événement vient de l'agenda en ligne de la commune (données ouvertes iMio, licence CC BY). Lokal le reprend automatiquement.";
-    explication += " L'organisateur ne l'a pas encore publié lui-même sur Lokal : regarde la source avant d'y aller.";
+      ? tr("Cet événement vient de l'agenda en ligne de Bruxelles (visit.brussels, données ouvertes). Lokal le reprend automatiquement.")
+      : tr("Cet événement vient de l'agenda en ligne de la commune (données ouvertes iMio, licence CC BY). Lokal le reprend automatiquement.");
+    explication += tr(" L'organisateur ne l'a pas encore publié lui-même sur Lokal : regarde la source avant d'y aller.");
   } else if (e.source === "import") {
-    detail = "infos importées";
-    explication = "Ces infos ont été reprises par l'équipe Lokal d'une annonce publiée ailleurs. L'organisateur ne les a pas encore vérifiées : regarde la source avant d'y aller.";
+    detail = tr("infos importées");
+    explication = tr("Ces infos ont été reprises par l'équipe Lokal d'une annonce publiée ailleurs. L'organisateur ne les a pas encore vérifiées : regarde la source avant d'y aller.");
   } else if (e.source === "affiche") {
-    detail = "affiche scannée";
-    explication = "Ces infos ont été lues sur une affiche. L'organisateur ne les a pas encore vérifiées : regarde l'affiche avant d'y aller.";
+    detail = tr("affiche scannée");
+    explication = tr("Ces infos ont été lues sur une affiche. L'organisateur ne les a pas encore vérifiées : regarde l'affiche avant d'y aller.");
   } else return null;
-  const b = el("b", "", "Non certifié");
+  const b = el("b", "", tr("Non certifié"));
   box.append(b, ` · ${detail}. ${explication}`);
   if (e.sourceUrl) {
     box.append(" ");
-    box.append(lien(e.sourceUrl, `Source : ${e.sourceNom || "voir l'annonce"} ↗`));
+    box.append(lien(e.sourceUrl, tr("Source : {1} ↗", [e.sourceNom || tr("voir l'annonce")])));
   }
   return box;
 }
@@ -453,15 +454,15 @@ function ouvrirGroupe(g, { sens = "avant" } = {}) {
   const telephone = !deuxColonnes.matches;
   const fermer = el("button", "rond petit fermer");
   fermer.type = "button";
-  fermer.setAttribute("aria-label", telephone ? "Retour à la carte" : "Fermer la liste");
+  fermer.setAttribute("aria-label", telephone ? tr("Retour à la carte") : tr("Fermer la liste"));
   fermer.innerHTML = telephone ? SVG_RETOUR : SVG_FERMER;
   fermer.addEventListener("click", () => fermerFiche());
   const tries = [...g.liste].sort((a, b) => `${a.date} ${a.heure || ""}`.localeCompare(`${b.date} ${b.heure || ""}`) || a.titre.localeCompare(b.titre));
   const c = g.commune;
-  const titre = el("h3", "titre-fiche", c ? `${c.communes.length > 1 ? "Communes" : "Commune"} de ${nomsCommunes(c.communes)} (${c.cp})` : `${tries.length} événements ici`);
+  const titre = el("h3", "titre-fiche", c ? tr("{1} de {2} ({3})", [c.communes.length > 1 ? tr("Communes") : tr("Commune"), nomsCommunes(c.communes), c.cp]) : tr("{1} événements ici", [tries.length]));
   titre.id = "titre-groupe";
   titre.tabIndex = -1;
-  const zoomer = el("button", "btn sec petit", c ? "Revenir à la zone de la carte" : "Zoomer sur la carte");
+  const zoomer = el("button", "btn sec petit", c ? tr("Revenir à la zone de la carte") : tr("Zoomer sur la carte"));
   zoomer.type = "button";
   zoomer.addEventListener("click", () => {
     const g2 = groupeOuvert;
@@ -483,8 +484,8 @@ function ouvrirGroupe(g, { sens = "avant" } = {}) {
   if (c) {
     const n = tries.length;
     corps.append(el("p", "note-commune", n
-      ? `${n} ${n > 1 ? "événements" : "événement"} ${quandPeriode()} dans ${c.communes.length > 1 ? "ces communes" : "toute la commune"}.`
-      : `Aucun événement ${quandPeriode()} dans ${c.communes.length > 1 ? "ces communes" : "la commune"}. Choisis une autre période au-dessus de la carte.`));
+      ? tr("{1} {2} {3} dans {4}.", [n, n > 1 ? tr("événements") : tr("événement"), quandPeriode(), c.communes.length > 1 ? tr("ces communes") : tr("toute la commune")])
+      : tr("Aucun événement {1} dans {2}. Choisis une autre période au-dessus de la carte.", [quandPeriode(), c.communes.length > 1 ? tr("ces communes") : tr("la commune")])));
   }
   corps.append(actions, liste);
   montrerPanneau([fermer, corps], titre, { sens });
@@ -502,7 +503,7 @@ function ouvrirFiche(e, { deplacer, depuisGroupe = false, sens = "avant" }) {
   fermer.type = "button";
   const telephone = !deuxColonnes.matches;
   const retour = telephone || !!groupeOuvert;
-  fermer.setAttribute("aria-label", groupeOuvert ? "Retour à la liste" : telephone ? "Retour à la carte" : "Fermer la fiche");
+  fermer.setAttribute("aria-label", groupeOuvert ? tr("Retour à la liste") : telephone ? tr("Retour à la carte") : tr("Fermer la fiche"));
   fermer.innerHTML = retour ? SVG_RETOUR : SVG_FERMER;
   fermer.addEventListener("click", () => (groupeOuvert ? ouvrirGroupe(groupeOuvert, { sens: "retour" }) : fermerFiche()));
 
@@ -512,7 +513,7 @@ function ouvrirFiche(e, { deplacer, depuisGroupe = false, sens = "avant" }) {
   if (e.photo) {
     const img = el("img");
     img.src = e.photo;
-    img.alt = e.source === "agenda" ? `Image de l'agenda, ${e.sourceNom || "commune"}` : "Photo de l'affiche";
+    img.alt = e.source === "agenda" ? tr("Image de l'agenda, {1}", [e.sourceNom || "commune"]) : tr("Photo de l'affiche");
     img.referrerPolicy = "no-referrer";
     img.addEventListener("error", () => { img.remove(); agrandir.remove(); aff.classList.remove("cliquable"); });
     // Toucher ou cliquer l'affiche l'agrandit à la taille de la fiche ; un second toucher la remet en place (Arnaud, 22 déc. 2026).
@@ -520,18 +521,18 @@ function ouvrirFiche(e, { deplacer, depuisGroupe = false, sens = "avant" }) {
     agrandir.type = "button";
     const icone = el("span");
     icone.innerHTML = SVG_AGRANDIR;
-    const mot = el("span", "", "Agrandir");
+    const mot = el("span", "", tr("Agrandir"));
     agrandir.append(icone, mot);
     agrandir.setAttribute("aria-expanded", "false");
-    agrandir.setAttribute("aria-label", "Agrandir l'affiche");
+    agrandir.setAttribute("aria-label", tr("Agrandir l'affiche"));
     const basculer = () => {
       const ouvert = !aff.classList.contains("deplie");
       // Hauteur visible de la fiche (téléphone : tout l'écran, ordinateur : le bloc de droite).
       aff.style.setProperty("--h-fiche", `${PANNEAU.clientHeight}px`);
       aff.classList.toggle("deplie", ouvert);
-      mot.textContent = ouvert ? "Réduire" : "Agrandir";
+      mot.textContent = ouvert ? tr("Réduire") : tr("Agrandir");
       agrandir.setAttribute("aria-expanded", String(ouvert));
-      agrandir.setAttribute("aria-label", ouvert ? "Réduire l'affiche" : "Agrandir l'affiche");
+      agrandir.setAttribute("aria-label", ouvert ? tr("Réduire l'affiche") : tr("Agrandir l'affiche"));
       if (ouvert) PANNEAU.scrollTo({ top: 0, behavior: "instant" });
     };
     agrandir.addEventListener("click", (ev) => { ev.stopPropagation(); basculer(); });
@@ -545,17 +546,17 @@ function ouvrirFiche(e, { deplacer, depuisGroupe = false, sens = "avant" }) {
 
   const corps = el("div", "corps");
   // Image d'un agenda communal : sa source toujours sous l'image (licence CC BY, décidé le 19 nov. 2026).
-  if (e.photo && e.source === "agenda") corps.append(el("p", "source-image", `Image : ${e.sourceNom || "agenda de la commune"}`));
+  if (e.photo && e.source === "agenda") corps.append(el("p", "source-image", tr("Image : {1}", [e.sourceNom || tr("agenda de la commune")])));
   const note = e.statut === "annule" ? "" : bientot(e, aujourdhui);
   if (note) corps.append(el("p", "note-quand", note));
   const bandeau =
-    e.statut === "reporte" ? `Reporté${e.dateInitiale ? ` (prévu le ${formatJour(e.dateInitiale).toLowerCase()})` : ""}`
-      : e.statut === "annule" ? "Annulé par l'organisateur"
-        : e.statut === "complet" ? "Complet" : null;
+    e.statut === "reporte" ? tr("Reporté{1}", [e.dateInitiale ? ` (prévu le ${formatJour(e.dateInitiale).toLowerCase()})` : ""])
+      : e.statut === "annule" ? tr("Annulé par l'organisateur")
+        : e.statut === "complet" ? tr("Complet") : null;
   if (bandeau) corps.append(el("p", "bandeau", bandeau));
   const pills = el("div", "pills");
   pills.append(ico(e.categorie, true), el("span", "pdate", pastilleDate(e, aujourdhui)));
-  if (e.certifie) pills.append(el("span", "certif", "✓ Certifié"));
+  if (e.certifie) pills.append(el("span", "certif", tr("✓ Certifié")));
   corps.append(pills);
   const titre = el("h3", "titre-fiche", e.titre);
   titre.id = "titre-fiche";
@@ -563,16 +564,16 @@ function ouvrirFiche(e, { deplacer, depuisGroupe = false, sens = "avant" }) {
   corps.append(titre);
 
   const dl = el("dl", "tableau");
-  rang(dl, "Lieu", e.adresseCachee ? `Secteur ${e.village} (adresse cachée)` : `${e.lieu ? `${e.lieu}, ` : ""}${adresseComplete(e)}`);
+  rang(dl, tr("Lieu"), e.adresseCachee ? tr("Secteur {1} (adresse cachée)", [e.village]) : `${e.lieu ? `${e.lieu}, ` : ""}${adresseComplete(e)}`);
   const quand = texteQuand(e);
-  if (quand) rang(dl, "Quand", quand);
-  rang(dl, "Entrée", texteEntree(e));
-  rang(dl, "Organisé par", e.organisateur);
+  if (quand) rang(dl, tr("Quand"), quand);
+  rang(dl, tr("Entrée"), texteEntree(e));
+  rang(dl, tr("Organisé par"), e.organisateur);
   corps.append(dl);
 
   const actions = el("div", "actions");
-  if (e.statut !== "annule") actions.append(el("span", "bientot", "J'y vais ! · bientôt dans l'appli"));
-  if (!e.adresseCachee) actions.append(lien(`https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lng}&travelmode=driving`, "Itinéraire ↗", "btn sec"));
+  if (e.statut !== "annule") actions.append(el("span", "bientot", tr("J'y vais ! · bientôt dans l'appli")));
+  if (!e.adresseCachee) actions.append(lien(`https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lng}&travelmode=driving`, tr("Itinéraire ↗"), "btn sec"));
   corps.append(actions);
 
   if (e.description) corps.append(el("p", "desc", e.description));
@@ -591,7 +592,7 @@ function ouvrirFiche(e, { deplacer, depuisGroupe = false, sens = "avant" }) {
   if (proches.length) {
     const liste = el("div", "proches");
     liste.append(...proches.map(carteProche));
-    corps.append(el("h4", "", "À proximité"), liste);
+    corps.append(el("h4", "", tr("À proximité")), liste);
   }
   contenu.push(corps);
 
@@ -661,7 +662,7 @@ liste(choixWe, { declencheur: $("#puce-we") });
 function choisirMode(m) {
   mode = m;
   // La puce du week-end garde son nom choisi (« Ce week-end » ou « Week-end prochain ») et s'allume pour les deux.
-  $("#puce-we-t").textContent = m === "prochain" ? "Week-end prochain" : "Ce week-end";
+  $("#puce-we-t").textContent = m === "prochain" ? tr("Week-end prochain") : tr("Ce week-end");
   // Hors week-end (Aujourd'hui, Autre date), le menu n'a rien de choisi : chaque choix compte, même « Ce week-end ».
   choixWe.value = m === "prochain" || m === "weekend" ? m : "";
   puces.forEach((p) => {
@@ -669,7 +670,7 @@ function choisirMode(m) {
     p.classList.toggle("actif", oui);
     p.setAttribute("aria-pressed", oui ? "true" : "false");
   });
-  puceDate.textContent = m === "date" && dateChoisie ? formatJour(dateChoisie) : "Autre date";
+  puceDate.textContent = m === "date" && dateChoisie ? formatJour(dateChoisie) : tr("Autre date");
   communeEnAttente = groupeOuvert?.commune ?? null;
   fermerFiche();
   chargerEvenements();
@@ -753,7 +754,7 @@ async function rechercher() {
     b.type = "button";
     b.setAttribute("role", "option");
     const t = el("span");
-    t.append(el("span", "", `${communes.length > 1 ? "Les communes de" : "Toute la commune de"} ${nomsCommunes(communes)}`), el("br"), el("small", "", "Carte et liste de tous ses villages"));
+    t.append(el("span", "", `${communes.length > 1 ? tr("Les communes de") : tr("Toute la commune de")} ${nomsCommunes(communes)}`), el("br"), el("small", "", tr("Carte et liste de tous ses villages")));
     const ic = el("span", "ico-commune", "🗺️");
     ic.setAttribute("aria-hidden", "true");
     b.append(ic, t);
@@ -766,7 +767,7 @@ async function rechercher() {
     items.push(li);
   }
   if (ls.length) {
-    items.push(el("li", "groupe", "Villages"));
+    items.push(el("li", "groupe", tr("Villages")));
     for (const l of ls) {
       const li = el("li");
       li.setAttribute("role", "presentation");
@@ -785,7 +786,7 @@ async function rechercher() {
     }
   }
   if (evs.length) {
-    items.push(el("li", "groupe", "Événements"));
+    items.push(el("li", "groupe", tr("Événements")));
     for (const e of evs) {
       const li = el("li");
       li.setAttribute("role", "presentation");
@@ -803,7 +804,7 @@ async function rechercher() {
       items.push(li);
     }
   }
-  if (!items.length) items.push(el("li", "vide", "Aucun village ni événement à venir ne correspond."));
+  if (!items.length) items.push(el("li", "vide", tr("Aucun village ni événement à venir ne correspond.")));
   sugg.replaceChildren(...items);
   sugg.hidden = false;
   champ.setAttribute("aria-expanded", "true");

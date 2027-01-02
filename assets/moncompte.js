@@ -1,6 +1,7 @@
 // Page « Profil » (ex-« Mon compte », choix 1 d'Arnaud du 24 nov. 2026, renommée le 1er déc. 2026) : se connecter avec le même compte que l'appli,
 // voir son profil et ses événements publiés, se déconnecter, supprimer son compte (comme dans l'appli).
 // Les règles d'accès de la base (RLS) ne donnent que MES événements et MON profil.
+import { tr } from "./langue.js";
 import { CATEGORIES, COLONNES, svgIcone, aujourdhuiBelgique, depuisLigne, pastilleDate } from "./lokal.js";
 import { sb, moi, seDeconnecter, etatMien, trierMiens } from "./compte.js";
 import { $, erreur, occupe, brancherConnexion } from "./connexion.js";
@@ -22,10 +23,10 @@ function el(tag, cls, txt) {
 
 function montrer(vue) {
   for (const v of VUES) $("#" + v).hidden = v !== vue;
-  if (vue !== "connexion") $("#t-cnx").textContent = "Connecte-toi";
+  if (vue !== "connexion") $("#t-cnx").textContent = tr("Connecte-toi");
   for (const v of BLOCS_COMPTE) $("#" + v).hidden = vue !== "compte";
   const lien = $("#lien-compte");
-  if (lien) lien.textContent = vue === "compte" ? "Profil" : "Se connecter";
+  if (lien) lien.textContent = vue === "compte" ? tr("Profil") : tr("Se connecter");
   if (vue === "chargement" || document.activeElement === document.body) return;
   $(vue === "compte" ? "#t-compte" : `#${vue} h2, #${vue} input`)?.focus?.({ preventScroll: false });
 }
@@ -55,10 +56,10 @@ async function lancer(message) {
   const infos = $("#infos");
   infos.replaceChildren();
   const p = compte.profil;
-  if (p) rang(infos, "Nom (privé)", `${p.prenom} ${p.nom}`);
-  rang(infos, "Pseudo", p?.pseudo?.trim() || "pas encore de pseudo");
+  if (p) rang(infos, tr("Nom (privé)"), `${p.prenom} ${p.nom}`);
+  rang(infos, tr("Pseudo"), p?.pseudo?.trim() || tr("pas encore de pseudo"));
   if (compte.email) rang(infos, "E-mail", compte.email);
-  rang(infos, "Connexion", `avec ${FOURNISSEURS[compte.fournisseur] ?? compte.fournisseur}`);
+  rang(infos, tr("Connexion"), `avec ${FOURNISSEURS[compte.fournisseur] ?? compte.fournisseur}`);
   const msg = $("#message-compte");
   msg.textContent = message;
   msg.hidden = !message;
@@ -85,7 +86,7 @@ function ligneMien(e) {
   if (etat.texte) pills.append(el("span", `etat${etat.alerte ? " alerte" : ""}`, etat.texte));
   corps.append(pills, el("b", "", e.titre), el("small", "", [e.lieu, e.village].filter(Boolean).join(" · ")));
   if (etat.carte) {
-    const a = el("a", "", "Voir sur la carte");
+    const a = el("a", "", tr("Voir sur la carte"));
     a.href = `./?e=${encodeURIComponent(e.id)}#carte`; // relatif : marche aussi dans l'aperçu caché
     corps.append(a);
   }
@@ -112,13 +113,13 @@ async function chargerMiens() {
     if (error) throw error;
     const liste = (data ?? []).map((l) => ({ ...depuisLigne(l), visibilite: l.visibilite, prive: !!l.prive }));
     const { miens, scannes } = trierMiens(liste, aujourdhui);
-    remplir("miens", miens, scannes.length ? "Tu n'as encore publié aucun événement toi-même." : "Tu n'as encore publié aucun événement.");
+    remplir("miens", miens, scannes.length ? tr("Tu n'as encore publié aucun événement toi-même.") : tr("Tu n'as encore publié aucun événement."));
     if (scannes.length) {
       remplir("scannes", scannes, "");
       $("#d-scannes").hidden = false;
     }
   } catch {
-    zone.replaceChildren(el("p", "vide", "Tes événements n'ont pas pu être chargés. Réessaie dans un moment."));
+    zone.replaceChildren(el("p", "vide", tr("Tes événements n'ont pas pu être chargés. Réessaie dans un moment.")));
   }
 }
 
@@ -147,7 +148,7 @@ const supprimerCompte = (bouton) => occupe(bouton, async () => {
   const bloc = $("#supprimer");
   try {
     const id = compte?.id;
-    if (!id) throw new Error("Pas de compte");
+    if (!id) throw new Error(tr("Pas de compte"));
     for (const seau of ["photos-profil", "affiches"]) {
       // Une photo qui ne s'efface pas : on s'arrête avant de supprimer le compte, pour ne rien laisser derrière.
       const { data: fichiers, error: e1 } = await sb().storage.from(seau).list(id, { limit: 1000 });
@@ -165,10 +166,10 @@ const supprimerCompte = (bouton) => occupe(bouton, async () => {
     erreur(bloc, "");
     montrer("connexion");
     const t = $("#t-cnx");
-    t.textContent = "Ton compte est supprimé";
+    t.textContent = tr("Ton compte est supprimé");
   } catch {
     if (fenetre.open) fenetre.close();
-    erreur(bloc, "La suppression n'a pas marché. Réessaie.");
+    erreur(bloc, tr("La suppression n'a pas marché. Réessaie."));
   }
 });
 
@@ -185,5 +186,5 @@ try {
   // Supabase pas chargé : message ci-dessous
 }
 demarrer().catch(() => {
-  $("#chargement").textContent = "La page ne se charge pas. Vérifie ta connexion et recharge la page.";
+  $("#chargement").textContent = tr("La page ne se charge pas. Vérifie ta connexion et recharge la page.");
 });

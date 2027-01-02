@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://ggubfbpiqmbzakyywezf.supabase.co; connect-src 'self' https://ggubfbpiqmbzakyywezf.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex">
+<title>Profile · Lokal</title>
+<meta name="description" content="Your Lokal profile on the website: your account, your published events, your organiser space, log out or delete your account.">
+<link rel="canonical" href="https://lokalapp.be/en/compte">
+<link rel="alternate" hreflang="fr" href="https://lokalapp.be/compte">
+<link rel="alternate" hreflang="nl" href="https://lokalapp.be/nl/compte">
+<link rel="alternate" hreflang="en" href="https://lokalapp.be/en/compte">
+<link rel="alternate" hreflang="x-default" href="https://lokalapp.be/compte">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lokal">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://lokalapp.be/en/compte">
+<meta property="og:title" content="Profile · Lokal">
+<meta property="og:description" content="Your Lokal profile on the website: your account, your published events, your organiser space, log out or delete your account.">
+<meta property="og:image" content="https://lokalapp.be/partage.png">
+<link rel="preload" href="/assets/polices/rubik-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/assets/images/icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/images/icone-180.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/pages.css">
+<link rel="stylesheet" href="/assets/ajouter.css">
+<link rel="stylesheet" href="/assets/compte.css">
+<script src="/assets/supabase/supabase-2.119.0.js" defer></script>
+<script type="module" src="/assets/page.js"></script>
+<script type="module" src="/assets/moncompte.js"></script>
+</head>
+<body>
+
+<header class="tete cadre">
+  <a class="marque" href="/en/" aria-label="Lokal, home"><img src="/assets/images/lokal.png" width="360" height="114" alt="Lokal."></a>
+  <nav class="nav" aria-label="Menu">
+    <a class="lien" href="/en/#carte">The map</a>
+    <a class="lien" href="/en/organisateurs">Organisers</a>
+    <a class="lien" href="/en/communes">Municipalities and venues</a>
+    <span class="bientot petit">Coming soon on Android and iPhone</span>
+    <span class="langues" translate="no" role="group" aria-label="Langue · Taal · Language"><a href="/compte" hreflang="fr" lang="fr" title="Français" data-langue="fr">FR</a><i aria-hidden="true">·</i><a href="/nl/compte" hreflang="nl" lang="nl" title="Nederlands" data-langue="nl">NL</a><i aria-hidden="true">·</i><b lang="en" aria-current="true" title="English">EN</b></span>
+    <a class="btn petit lien-compte" href="/en/compte" id="lien-compte" aria-current="page">Log in</a>
+  </nav>
+</header>
+
+<main class="page cadre">
+<div class="page-tete">
+  <p class="kicker">Your Lokal account</p>
+  <h1>Profile</h1>
+  <p class="intro">The same account as in the app.</p>
+</div>
+<div class="compte-grille" id="mon-compte">
+  <p class="bloc chargement" id="chargement" role="status">One moment…</p>
+
+  <!-- 1. Connexion (le même compte que dans l'appli) -->
+  <section class="bloc carte-compte" id="connexion" hidden aria-labelledby="t-cnx">
+    <h2 class="cs-titre" id="t-cnx">Log in</h2>
+    <p class="intro">With your Lokal account, the same one as in the app.</p>
+<!-- F1 (Arnaud, 29 déc. 2026) : « Continuer avec Facebook » caché tant que Meta n'a pas vérifié l'entreprise (seul Arnaud peut s'y connecter). Retirer « hidden » pour le remettre. -->
+    <div class="cs-boutons"><button class="btn" type="button" data-fournisseur="google">Continue with Google</button><button class="btn sec" type="button" data-fournisseur="facebook" hidden>Continue with Facebook</button></div>
+    <p class="ou"><span>or with your email</span></p>
+    <form class="champs" id="f-cnx" novalidate>
+      <label class="f"><span>Email</span><input class="champ" name="email" type="email" autocomplete="email" maxlength="80" required></label>
+      <label class="f"><span>Password</span><input class="champ" name="mdp" type="password" autocomplete="current-password" maxlength="72" required></label>
+      <p class="erreur" role="alert" hidden></p>
+      <div class="f-bas"><button class="btn" type="submit">Log in</button><button class="lien-btn" type="button" data-vers="oubli">Forgot password?</button></div>
+    </form>
+    <p class="note-f">No account yet? <button class="lien-btn" type="button" data-vers="creer">Create one here in one minute</button></p>
+  </section>
+
+  <!-- 2. Créer un compte -->
+  <section class="bloc carte-compte" id="creer" hidden aria-labelledby="t-creer">
+    <h2 class="cs-titre" id="t-creer">Create your account</h2>
+    <form class="champs" id="f-creer" novalidate>
+      <div class="f-ligne"><label class="f"><span>First name</span><input class="champ" name="prenom" maxlength="24" autocomplete="given-name"></label><label class="f"><span>Last name</span><input class="champ" name="nom" maxlength="30" autocomplete="family-name"></label></div>
+      <p class="note-f">Your first and last name stay private. Others see your username, or your first name and the initial of your last name.</p>
+      <label class="f"><span>Username (optional)</span><input class="champ" name="pseudo" maxlength="24" autocomplete="off" placeholder="e.g. lulu_bure"></label>
+      <label class="f"><span>Email</span><input class="champ" name="email" type="email" maxlength="80" autocomplete="email" placeholder="you@example.be"></label>
+      <label class="f"><span>Password</span><input class="champ" name="mdp" type="password" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></label>
+      <p class="note-f">Lokal is open from age 13. By creating your account, you accept the <a href="/en/infos-legales#conditions" target="_blank" rel="noopener">terms of use</a> and the <a href="/en/infos-legales#confidentialite" target="_blank" rel="noopener">privacy policy</a>.</p>
+      <p class="erreur" role="alert" hidden></p>
+      <div class="f-bas"><button class="btn" type="submit">Create my account</button><button class="lien-btn" type="button" data-vers="connexion">I already have an account</button></div>
+    </form>
+  </section>
+
+  <!-- 3. Code reçu par e-mail -->
+  <section class="bloc carte-compte" id="code" hidden aria-labelledby="t-code">
+    <h2 class="cs-titre" id="t-code">Confirm your email</h2>
+    <p class="intro">We sent you a 6-digit code. Check your spam folder too.</p>
+    <form class="champs" id="f-code" novalidate>
+      <label class="f"><span>Code received by email</span><input class="champ code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+      <p class="erreur" role="alert" hidden></p>
+      <div class="f-bas"><button class="btn" type="submit">Confirm</button><button class="lien-btn" type="button" id="renvoyer">Send a new code</button><button class="lien-btn" type="button" data-vers="creer">Change email</button></div>
+    </form>
+  </section>
+
+  <!-- 4. Mot de passe oublié -->
+  <section class="bloc carte-compte" id="oubli" hidden aria-labelledby="t-oubli">
+    <h2 class="cs-titre" id="t-oubli">Forgot password</h2>
+    <form class="champs" id="f-oubli" novalidate>
+      <label class="f"><span>Your account email</span><input class="champ" name="email" type="email" maxlength="80" autocomplete="email"></label>
+      <div class="oubli-suite" hidden>
+        <label class="f"><span>Code received by email</span><input class="champ code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+        <label class="f"><span>New password</span><input class="champ" name="mdp" type="password" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></label>
+      </div>
+      <p class="erreur" role="alert" hidden></p>
+      <div class="f-bas"><button class="btn" type="submit">Get a code</button><button class="lien-btn" type="button" data-vers="connexion">Back</button></div>
+    </form>
+  </section>
+
+  <!-- Deux colonnes indépendantes sur ordinateur : pas d'espace vide sous « Mes événements » (Arnaud, 3 déc. 2026).
+       Téléphone et tablette : une seule colonne (compte, bouton, mes événements, espace créateur, supprimer). -->
+  <div class="col-compte col-gauche">
+    <!-- Le bouton au-dessus du bloc « Mes événements » (capture d'Arnaud du 3 déc. 2026). -->
+    <div class="ajout-haut"><a class="btn" href="/en/ajouter">+ Add an event</a></div>
+  <section class="bloc carte-compte miens" id="miens" hidden aria-labelledby="t-miens">
+    <!-- Deux listes qui se déplient (demande d'Arnaud du 24 nov. 2026), repliées au départ, avec leur nombre. -->
+    <details class="depliant" id="d-miens">
+      <summary><h2 class="cs-titre" id="t-miens">My events</h2><span class="nombre" id="n-miens" hidden></span></summary>
+      <div id="liste-miens" class="liste-miens"></div>
+    </details>
+    <details class="depliant" id="d-scannes" hidden>
+      <summary><h2 class="cs-titre">Scanned by you</h2><span class="nombre" id="n-scannes"></span></summary>
+      <div id="liste-scannes" class="liste-miens"></div>
+    </details>
+  </section>
+
+  <!-- Espace créateur : le même que dans l'appli (Arnaud, 1er déc. 2026) -->
+  <section class="bloc carte-compte createur" id="createur" hidden aria-labelledby="t-createur">
+    <div><p class="kicker">for organisers…</p><h2 class="cs-titre" id="t-createur">Organiser space</h2></div>
+    <div class="cr-invitations" id="cr-invitations"></div>
+    <div class="cr-corps" id="cr-corps"></div>
+  </section>
+  </div>
+  <div class="col-compte col-droite">
+  <!-- 5. Profil : mon compte -->
+  <section class="bloc carte-compte profil-compte" id="compte" hidden aria-labelledby="t-compte">
+    <div class="connecte"><span>Logged in · <b id="mon-nom"></b></span><button class="lien-btn" type="button" id="deconnexion">Log out</button></div>
+    <h2 class="cs-titre" id="t-compte" tabindex="-1">My account</h2>
+    <dl class="infos-compte" id="infos"></dl>
+    <p class="note-f">Your first and last name stay private. Others see your username, or your first name and the initial of your last name. To change your username or photo: in the app, Profile.</p>
+    <p class="note-f" id="message-compte" role="status" hidden></p>
+    <div id="lien-admin" hidden><a class="btn" href="/admin">Open Lokal Admin</a></div>
+  </section>
+
+  <section class="bloc carte-compte danger-compte" id="supprimer" hidden aria-labelledby="t-supprimer">
+    <h2 class="cs-titre" id="t-supprimer">Delete my account</h2>
+    <p class="note-f">Your account, profile, events and outings are erased for good, in the app too. This cannot be undone.</p>
+    <p class="erreur" role="alert" hidden></p>
+    <div><button class="btn danger" type="button" id="bouton-supprimer">Delete my account</button></div>
+    <p class="note-f">Hold the button down to delete.</p>
+    <p class="maintien-aide" id="aide-supprimer" role="status" hidden></p>
+  </section>
+  </div>
+</div>
+
+<dialog class="bloc fenetre-compte" id="confirmer" aria-labelledby="t-confirmer">
+  <h2 class="cs-titre" id="t-confirmer">Delete your account?</h2>
+  <p class="note-f">Your account, profile, events and outings are erased for good. This cannot be undone.</p>
+  <div class="f-bas"><button class="btn danger" type="button" id="oui-supprimer">Delete</button><button class="btn sec" type="button" id="non-supprimer">Cancel</button></div>
+</dialog>
+<p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+</main>
+
+<footer class="pied cadre">
+  <div class="pied-grille">
+    <div class="pied-marque">
+      <img src="/assets/images/lokal.png" width="360" height="114" alt="Lokal.">
+      <p>Your Lokal agenda in your pocket. Every outing around you, in Belgium.</p>
+    </div>
+    <div><h2>The app</h2><ul><li><span>Coming soon on Android and iPhone</span></li><li><a href="/en/#carte">The map</a></li></ul></div>
+    <div><h2>Organisers</h2><ul><li><a href="/en/organisateurs">Add an event</a></li><li><a href="/en/communes">Municipalities and venues</a></li><li><a href="mailto:contact@lokalapp.be">contact@lokalapp.be</a></li></ul></div>
+    <div><h2>Info</h2><ul><li><a href="/en/compte">Profile</a></li><li><a href="/en/supprimer-compte">Delete my account</a></li></ul></div>
+  </div>
+  <div class="bas"><span>© 2026 Lokal · Map © OpenStreetMap contributors</span><a class="lien-legal" href="/en/infos-legales">Legal information</a><button class="haut" id="haut" type="button"><span class="rond petit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></span>Back to top</button></div>
+</footer>
+
+</body>
+</html>

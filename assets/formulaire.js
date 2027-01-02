@@ -1,23 +1,24 @@
 // « Ajouter un événement » sur le site : les mêmes règles que le formulaire de l'appli (src/app/evenement/formulaire.tsx).
 // Fonctions sans écran, testées automatiquement (tests/formulaire.test.mjs).
+import { tr } from "./langue.js";
 import { ajouterJours, isoLocal, chercherLieux, distanceKm } from "./lokal.js";
 
 // Les règles du prototype, dans le même ordre. Renvoie le message et le champ fautif.
 export function verifier(s) {
-  if (!s.titre.trim()) return { message: "Ajoute un titre pour publier.", champ: "titre" };
-  if (!s.categorie) return { message: "Choisis le type de sortie pour publier.", champ: "categorie" };
-  if (!s.date) return { message: "Ajoute une date pour publier.", champ: "date" };
-  if (!s.village.trim()) return { message: "Ajoute le village pour publier.", champ: "village" };
-  if (s.codePostal.trim() && !/^\d{4}$/.test(s.codePostal.trim())) return { message: "Le code postal doit avoir 4 chiffres.", champ: "codePostal" };
-  if (s.payant && !s.prix.some((p) => p.montant.trim() !== "")) return { message: "Indique au moins un prix, ou décoche « Entrée payante ».", champ: "prix" };
-  if (s.payant && s.prix.some((p) => p.montant.trim() !== "" && !(Number.isFinite(Number(p.montant.replace(",", "."))) && Number(p.montant.replace(",", ".")) >= 0))) return { message: "Un prix n'est pas un nombre.", champ: "prix" };
+  if (!s.titre.trim()) return { message: tr("Ajoute un titre pour publier."), champ: "titre" };
+  if (!s.categorie) return { message: tr("Choisis le type de sortie pour publier."), champ: "categorie" };
+  if (!s.date) return { message: tr("Ajoute une date pour publier."), champ: "date" };
+  if (!s.village.trim()) return { message: tr("Ajoute le village pour publier."), champ: "village" };
+  if (s.codePostal.trim() && !/^\d{4}$/.test(s.codePostal.trim())) return { message: tr("Le code postal doit avoir 4 chiffres."), champ: "codePostal" };
+  if (s.payant && !s.prix.some((p) => p.montant.trim() !== "")) return { message: tr("Indique au moins un prix, ou décoche « Entrée payante »."), champ: "prix" };
+  if (s.payant && s.prix.some((p) => p.montant.trim() !== "" && !(Number.isFinite(Number(p.montant.replace(",", "."))) && Number(p.montant.replace(",", ".")) >= 0))) return { message: tr("Un prix n'est pas un nombre."), champ: "prix" };
   return null;
 }
 
 // ---- Événements récurrents (lot 4) : chaque semaine, toutes les 2 semaines, chaque mois au même rang ----
 export const MAX_DATES_SERIE = 26;
 export const DUREE_SERIE_JOURS = 61;
-export const REPETITIONS = [["", "Une seule fois"], ["7", "Chaque semaine"], ["14", "Toutes les 2 semaines"], ["m", "Chaque mois"]];
+export const REPETITIONS = [["", tr("Une seule fois")], ["7", tr("Chaque semaine")], ["14", tr("Toutes les 2 semaines")], ["m", tr("Chaque mois")]];
 
 const versDate = (iso) => {
   const [a, m, j] = iso.split("-").map(Number);
@@ -141,7 +142,7 @@ export function versLigne(e) {
     lat: e.lat,
     lng: e.lng,
     description: vide(e.description),
-    prix: e.prix.map((p) => ({ nom: p.nom.trim() || "Entrée", montant: p.montant })),
+    prix: e.prix.map((p) => ({ nom: p.nom.trim() || tr("Entrée"), montant: p.montant })),
     photo: e.photo,
     statut: "prevu",
     date_initiale: null,
@@ -155,13 +156,13 @@ export function versLigne(e) {
 }
 
 export const lirePrix = (lignes) =>
-  lignes.filter((p) => p.montant.trim() !== "").map((p) => ({ nom: p.nom.trim() || "Entrée", montant: Number(p.montant.replace(",", ".")) }));
+  lignes.filter((p) => p.montant.trim() !== "").map((p) => ({ nom: p.nom.trim() || tr("Entrée"), montant: Number(p.montant.replace(",", ".")) }));
 
 export function messageErreur(e) {
   const m = e && typeof e === "object" && "message" in e ? String(e.message) : "";
-  if (/Limite de 20/.test(m)) return "Tu as déjà publié 20 événements aujourd'hui. Réessaie demain.";
-  if (/network|fetch|Failed/i.test(m)) return "Pas de connexion. Vérifie ton internet et réessaie.";
-  return "Ça n'a pas marché. Réessaie dans un instant.";
+  if (/Limite de 20/.test(m)) return tr("Tu as déjà publié 20 événements aujourd'hui. Réessaie demain.");
+  if (/network|fetch|Failed/i.test(m)) return tr("Pas de connexion. Vérifie ton internet et réessaie.");
+  return tr("Ça n'a pas marché. Réessaie dans un instant.");
 }
 
 // L'affiche : réduite à 1400 px de large au maximum, en JPEG (comme l'appli), avant l'envoi.

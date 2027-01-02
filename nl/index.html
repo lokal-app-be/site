@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://ggubfbpiqmbzakyywezf.supabase.co https://www.odwb.be https://agendabrussels2.imgix.net; connect-src 'self' https://ggubfbpiqmbzakyywezf.supabase.co https://tiles.openfreemap.org; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Lokal · Uitstappen in je buurt, op een kaart</title>
+<meta name="description" content="Fuiven, dorpsfeesten, cultuur, sport, spelletjes: Lokal toont op een kaart alle uitstappen in je buurt in België. Je Lokal-agenda op zak.">
+<link rel="canonical" href="https://lokalapp.be/nl/">
+<link rel="alternate" hreflang="fr" href="https://lokalapp.be/">
+<link rel="alternate" hreflang="nl" href="https://lokalapp.be/nl/">
+<link rel="alternate" hreflang="en" href="https://lokalapp.be/en/">
+<link rel="alternate" hreflang="x-default" href="https://lokalapp.be/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lokal">
+<meta property="og:locale" content="nl_BE">
+<meta property="og:url" content="https://lokalapp.be/nl/">
+<meta property="og:title" content="Lokal · Uitstappen in je buurt, op een kaart">
+<meta property="og:description" content="Fuiven, dorpsfeesten, cultuur, sport, spelletjes: alle uitstappen in je buurt in België. Je Lokal-agenda op zak.">
+<meta property="og:image" content="https://lokalapp.be/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Lokal">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/polices/rubik-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/assets/images/icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/images/icone-180.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/accueil.css">
+<script type="module" src="/assets/page.js"></script>
+<script type="module" src="/assets/accueil.js"></script>
+</head>
+<body>
+
+<header class="tete cadre">
+  <a class="marque" href="/nl/" aria-label="Lokal, startpagina"><img src="/assets/images/lokal.png" width="360" height="114" alt="Lokal."></a>
+  <nav class="nav" aria-label="Menu">
+    <a class="lien" href="#carte">De kaart</a>
+    <a class="lien" href="/nl/organisateurs">Organisatoren</a>
+    <a class="lien" href="/nl/communes">Gemeenten en zalen</a>
+    <span class="bientot petit">Binnenkort op Android en iPhone</span>
+    <span class="langues" translate="no" role="group" aria-label="Langue · Taal · Language"><a href="/" hreflang="fr" lang="fr" title="Français" data-langue="fr">FR</a><i aria-hidden="true">·</i><b lang="nl" aria-current="true" title="Nederlands">NL</b><i aria-hidden="true">·</i><a href="/en/" hreflang="en" lang="en" title="English" data-langue="en">EN</a></span>
+    <a class="btn petit lien-compte" href="/nl/compte" id="lien-compte">Aanmelden</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero cadre" aria-roledescription="carrousel" aria-label="Ontdek Lokal">
+  <div class="piste" id="piste" tabindex="0" aria-live="polite">
+
+    <article class="slide" aria-roledescription="dia" aria-label="1 van 4">
+      <div class="texte">
+        <p class="kicker">Vanavond, morgen, dit weekend…</p>
+        <h1>Alle uitstappen in je buurt, <em>op één kaart</em></h1>
+        <p>Fuiven, dorpsfeesten, cultuur, sport, spelletjes. Lokal brengt alles samen wat er bij jou in de buurt gebeurt, overal in België.</p>
+        <div class="boutons"><a class="btn" href="#carte">Bekijk de kaart</a></div>
+      </div>
+      <div class="collage" aria-hidden="true">
+        <div class="photo"><img src="/assets/images/carte-tellin.webp" width="640" height="500" alt=""></div>
+        <div class="evc c2"><span class="ico" data-icone="sport"></span><div class="evc-t"><div class="pills"><span class="pdate">ZA. · 18:30</span><span class="certif">✓ Officieel</span></div><b>Nachttrail met hoofdlamp</b><small>Plein van Resteigne · 2,9 km</small></div></div>
+      </div>
+    </article>
+
+    <article class="slide" aria-roledescription="dia" aria-label="2 van 4">
+      <div class="texte">
+        <p class="kicker">In één minuut…</p>
+        <h2>Installeer Lokal, <em>het is gratis</em></h2>
+        <ol class="etapes">
+          <li>Scan de QR-code met je telefoon, of zoek « Lokal » in de Play Store of de App Store.</li>
+          <li>Open de app: de kaart verschijnt meteen.</li>
+          <li>Geef toegang tot je locatie, of kies je dorp.</li>
+        </ol>
+        <!-- Les QR codes restent floutés et sans lien tant que l'appli n'est pas sur les stores (règle d'Arnaud). -->
+        <div class="qrs">
+          <div class="qr"><div class="qr-img"><img src="/assets/images/qr-attente.svg" width="104" height="104" alt=""><span class="qr-voile">Actief bij de lancering</span></div><b>Google Play</b><small>Android</small></div>
+          <div class="qr"><div class="qr-img"><img src="/assets/images/qr-attente.svg" width="104" height="104" alt=""><span class="qr-voile">Actief bij de lancering</span></div><b>App Store</b><small>iPhone</small></div>
+        </div>
+      </div>
+      <div class="collage" aria-hidden="true">
+        <div class="capture"><img src="/assets/images/appli-carte.webp" width="480" height="700" alt=""></div>
+        <div class="rond-gratuit"><b>Gratis</b><small>Android en iPhone</small></div>
+      </div>
+    </article>
+
+    <article class="slide" id="organisateurs" aria-roledescription="dia" aria-label="3 van 4">
+      <div class="texte">
+        <p class="kicker">Bal, eetfestijn, toernooi…</p>
+        <h2>Zet je evenement <em>in de kijker</em></h2>
+        <p>Bal, eetfestijn, toernooi, concert: publiceer het via de site of de app, in één minuut. Het verschijnt op de kaart, gemarkeerd als « Officieel », met je affiche.</p>
+        <div class="boutons"><a class="btn" href="/nl/organisateurs">Hoe voeg ik mijn evenement toe</a></div>
+      </div>
+      <div class="collage" aria-hidden="true">
+        <div class="affiche-b"><div class="aff"><span>Nachttrail met hoofdlamp</span><small>Za. · 18:30 · Plein van Resteigne</small></div>
+          <div class="sous"><div class="pills"><span class="ico petit" data-icone="sport"></span><span class="pdate">ZA. · 18:30</span><span class="certif">✓ Officieel</span></div><b>Nachttrail met hoofdlamp</b>
+          <div class="duo"><span class="btn">Ik ga!</span><span class="btn sec">Interesse</span></div></div></div>
+      </div>
+    </article>
+
+    <article class="slide" id="communes" aria-roledescription="dia" aria-label="4 van 4">
+      <div class="texte">
+        <p class="kicker">Gemeente, zaal, professional?</p>
+        <h2>Uw Lokal-agenda <em>op uw website</em></h2>
+        <p>Een Lokal-agenda die u rechtstreeks op uw site plaatst. Uw evenementen zijn er altijd up-to-date.</p>
+        <div class="boutons"><a class="btn" href="/nl/communes">Bekijk de module</a><a class="btn sec" href="mailto:contact@lokalapp.be?subject=Demande%20de%20devis%20%3A%20agenda%20Lokal%20sur%20notre%20site">Vraag een offerte aan</a></div>
+        <p class="adresse">of schrijf naar <b>contact@lokalapp.be</b></p>
+      </div>
+      <div class="collage" aria-hidden="true">
+        <div class="navig">
+          <div class="barre"><i></i><i></i><i></i><span class="url">uw-gemeente.be/agenda</span></div>
+          <div class="site">
+            <div class="site-tete"><b>Gemeente Tellin</b><span>Agenda · met Lokal</span></div>
+            <div class="evc"><span class="ico" data-icone="fete"></span><div class="evc-t"><div class="pills"><span class="pdate">VR. · 20:00</span></div><b>Eetfestijn van de voetbalclub</b><small>Zaal van Bure</small></div></div>
+            <div class="evc"><span class="ico" data-icone="culture"></span><div class="evc-t"><div class="pills"><span class="pdate">ZA. · 14:00</span><span class="certif">✓ Officieel</span></div><b>Kerstmarkt</b><small>Plein van Resteigne</small></div></div>
+            <div class="evc"><span class="ico" data-icone="jeux"></span><div class="evc-t"><div class="pills"><span class="pdate">ZO. · 15:00</span></div><b>Spelletjesnamiddag</b><small>Grupont</small></div></div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="cmd">
+    <div class="points" id="points" role="tablist" aria-label="Kies een dia"></div>
+    <div class="fleches">
+      <button class="rond" id="prec" type="button" aria-label="Vorige dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="rond" id="suiv" type="button" aria-label="Volgende dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <a class="vers-carte" href="#carte">De kaart van de evenementen
+    <span class="f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg></span>
+  </a>
+</section>
+
+<section class="sec-carte cadre" id="carte" aria-labelledby="titre-carte">
+  <div class="barre-carte">
+    <h2 class="titre-carte" id="titre-carte">De kaart van de evenementen</h2>
+    <div class="recherche" role="search">
+      <label for="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span class="cache">Zoek een dorp of een evenement</span>
+        <input id="q" type="search" role="combobox" autocomplete="off" placeholder="Dorp, postcode of evenement" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false" enterkeyhint="search"></label>
+      <ul class="suggestions" id="suggestions" role="listbox" aria-label="Resultaten" hidden></ul>
+    </div>
+    <div class="puces" role="group" aria-label="Wanneer">
+      <button type="button" class="chip" data-mode="today" aria-pressed="false">Vandaag</button>
+      <!-- « Ce week-end » devient un menu : Ce week-end ou Week-end prochain (proposition d'Arnaud du 4 déc. 2026, comme l'appli). -->
+      <span class="puce-we"><button type="button" class="chip actif" data-mode="weekend" aria-pressed="true" id="puce-we"><span id="puce-we-t">Dit weekend</span><svg class="fleche-we" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><select id="choix-we" aria-label="Welk weekend?"><option value="" hidden disabled>Welk weekend?</option><option value="weekend">Dit weekend</option><option value="prochain">Volgend weekend</option></select></span>
+      <span class="puce-date"><button type="button" class="chip" data-mode="date" aria-pressed="false" id="puce-date">Andere datum</button><input type="date" id="autre-date" aria-label="Kies een andere datum"></span>
+    </div>
+    <a class="btn ajouter" href="/nl/ajouter">+ Evenement toevoegen</a>
+  </div>
+
+  <div class="zone" id="zone">
+    <div class="bloc carte" id="map" role="region" aria-label="Kaart van de evenementen">
+      <p class="etat-carte charge" id="etat-carte" role="status">Uitstappen laden…</p>
+      <div class="boutons-carte">
+        <div class="zoom" role="group" aria-label="Zoom van de kaart">
+          <button class="rond" id="zoom-plus" type="button" aria-label="Inzoomen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="rond" id="zoom-moins" type="button" aria-label="Uitzoomen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <aside class="bloc panneau" id="panneau" hidden aria-label="Fiche van het evenement"></aside>
+  </div>
+</section>
+</main>
+
+<footer class="pied cadre">
+  <div class="pied-grille">
+    <div class="pied-marque">
+      <img src="/assets/images/lokal.png" width="360" height="114" alt="Lokal.">
+      <p>Je Lokal-agenda op zak. Alle uitstappen in je buurt, in België.</p>
+    </div>
+    <div><h2>De app</h2><ul><li><span>Binnenkort op Android en iPhone</span></li><li><a href="/nl/#carte">De kaart</a></li></ul></div>
+    <div><h2>Organisatoren</h2><ul><li><a href="/nl/organisateurs">Evenement toevoegen</a></li><li><a href="/nl/communes">Gemeenten en zalen</a></li><li><a href="mailto:contact@lokalapp.be">contact@lokalapp.be</a></li></ul></div>
+    <div><h2>Info</h2><ul><li><a href="/nl/compte">Profiel</a></li><li><a href="/nl/supprimer-compte">Mijn account verwijderen</a></li></ul></div>
+  </div>
+  <div class="bas"><span>© 2026 Lokal · Kaart © OpenStreetMap-bijdragers</span><a class="lien-legal" href="/nl/infos-legales">Juridische informatie</a><button class="haut" id="haut" type="button"><span class="rond petit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></span>Terug naar boven</button></div>
+</footer>
+
+</body>
+</html>

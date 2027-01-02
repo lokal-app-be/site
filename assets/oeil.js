@@ -1,6 +1,7 @@
 // Accessibilité et confort, communs à toutes les pages (Arnaud, 20 déc. 2026) :
 // 1. un œil dans chaque case « Mot de passe » pour voir ce qu'on a tapé (utile sur téléphone) ;
 // 2. un lien caché « Aller au contenu », visible seulement quand on navigue au clavier.
+import { tr } from "./langue.js";
 const SVG = "http://www.w3.org/2000/svg";
 
 function icone(ouvert) {
@@ -30,7 +31,7 @@ export function ajouterOeil(champ) {
   const montrer = (visible) => {
     champ.type = visible ? "text" : "password";
     bouton.setAttribute("aria-pressed", String(visible));
-    bouton.setAttribute("aria-label", visible ? "Masquer le mot de passe" : "Afficher le mot de passe");
+    bouton.setAttribute("aria-label", visible ? tr("Masquer le mot de passe") : tr("Afficher le mot de passe"));
     bouton.replaceChildren(icone(!visible));
   };
   bouton.addEventListener("click", () => montrer(champ.type === "password"));
@@ -48,7 +49,7 @@ export function ajouterAllerAuContenu() {
   const lien = document.createElement("a");
   lien.className = "aller-contenu";
   lien.href = `#${principal.id}`;
-  lien.textContent = "Aller au contenu";
+  lien.textContent = tr("Aller au contenu");
   document.body.prepend(lien);
 }
 
